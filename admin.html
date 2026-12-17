@@ -1160,6 +1160,17 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
   .card-head { padding: 12px 14px; }
   .card-body { padding: 14px; }
 }
+/* per-game platform picker */
+.game-plat-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.game-plat-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--border-2); border-radius: 11px; background: #0b1321; transition: border-color .12s, background .12s; }
+.game-plat-row:has(.gp-on:checked) { border-color: rgba(91,150,255,.38); background: rgba(91,150,255,.07); }
+.game-plat-row .gp-game { display: flex; align-items: center; gap: 9px; font-size: 12.5px; font-weight: 550; color: var(--text); cursor: pointer; min-width: 0; }
+.game-plat-row .gp-game span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gp-plats { display: flex; gap: 6px; flex-shrink: 0; }
+.gp-plats label { display: flex; align-items: center; gap: 5px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; background: rgba(148,163,184,.06); color: #b9c8df; font-size: 11.5px; cursor: pointer; transition: border-color .12s, background .12s, color .12s; }
+.gp-plats label:has(input:checked) { border-color: rgba(91,150,255,.45); background: rgba(91,150,255,.16); color: #fff; }
+.gp-plats label:has(input:disabled) { opacity: .35; cursor: not-allowed; }
+.gp-plats input { min-height: 0; margin: 0; }
 </style>
 </head>
 <body>
@@ -1179,21 +1190,37 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="gamesModalTitle">
       <h3 id="gamesModalTitle">แก้เกม &amp; แพลตฟอร์มที่ผูกกับคีย์</h3>
       <div id="gamesModalKey" class="sub mono" style="margin-bottom:10px"></div>
-      <div class="chip-checks" id="gamesModalPick">
-        <label><input type="checkbox" value="shootingpoint" /> ShootingPoint (PB)</label>
-        <label><input type="checkbox" value="sfgo" /> Special Force GO (SFGO)</label>
-        <label><input type="checkbox" value="pbmobile" /> PBMobile.ch (INDO)</label>
-        <label><input type="checkbox" value="sdplus" /> SDPLUS (SF Plus)</label>
-      </div>
-      <div class="sub" style="margin-top:6px">ติ๊กครบทุกช่อง = ใช้ได้ทุกเกม · ไม่ติ๊กเลย = ไม่ผูกเกม (คีย์ใช้ไม่ได้)</div>
-      <div class="field" style="margin-top:12px">
-        <span>แพลตฟอร์มของคีย์ (ใช้กรองลิงก์ดาวน์โหลด)</span>
-        <div class="chip-checks" id="gamesModalPlatformPick">
-          <label><input type="checkbox" value="pc" /> PC (Windows)</label>
-          <label><input type="checkbox" value="mobile" /> Mobile (Android APK)</label>
+      <div class="game-plat-list" id="gamesModalPick">
+        <div class="game-plat-row" data-game="shootingpoint">
+          <label class="gp-game"><input type="checkbox" class="gp-on" value="shootingpoint" /> <span>ShootingPoint (PB)</span></label>
+          <div class="gp-plats">
+            <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" /> PC</label>
+            <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" /> Mobile</label>
+          </div>
         </div>
-        <div class="sub" style="margin-top:6px">ติ๊กแพลตฟอร์มที่คีย์นี้ใช้ได้ · ติ๊กทั้ง 2 ช่อง = ทุกแพลตฟอร์ม</div>
+        <div class="game-plat-row" data-game="sfgo">
+          <label class="gp-game"><input type="checkbox" class="gp-on" value="sfgo" /> <span>Special Force GO (SFGO)</span></label>
+          <div class="gp-plats">
+            <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" /> PC</label>
+            <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" /> Mobile</label>
+          </div>
+        </div>
+        <div class="game-plat-row" data-game="pbmobile">
+          <label class="gp-game"><input type="checkbox" class="gp-on" value="pbmobile" /> <span>PBMobile.ch (INDO)</span></label>
+          <div class="gp-plats">
+            <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" /> PC</label>
+            <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" /> Mobile</label>
+          </div>
+        </div>
+        <div class="game-plat-row" data-game="sdplus">
+          <label class="gp-game"><input type="checkbox" class="gp-on" value="sdplus" /> <span>SDPLUS (SF Plus)</span></label>
+          <div class="gp-plats">
+            <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" /> PC</label>
+            <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" /> Mobile</label>
+          </div>
+        </div>
       </div>
+      <div class="sub" style="margin-top:6px">ติ๊กเกมที่ผูกกับคีย์ และเลือกแพลตฟอร์มของ <b>แต่ละเกม</b> · ติ๊กทั้ง PC และ Mobile ของเกมนั้น = ใช้ได้ทุกแพลตฟอร์ม</div>
       <div class="row" style="justify-content:flex-end;margin-top:14px">
         <button type="button" id="btnGamesCancel" class="btn ghost">ยกเลิก</button>
         <button type="button" id="btnGamesSave" class="btn primary">บันทึก</button>
@@ -1880,6 +1907,26 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
   const gameBadges = (k) => keyGames(k).map((g) => gameBadge(g)).join(' ');
   const PLATFORM_ADMIN_TH = { pc: 'PC (Windows)', mobile: 'Mobile (Android APK)' };
   const platText = (v) => PLATFORM_ADMIN_TH[String(v || '').toLowerCase()] || 'ทุกแพลตฟอร์ม';
+  const parseKeyGamePlatforms = (k) => {
+    let m = k && k.game_platforms;
+    if (typeof m === 'string') { try { m = JSON.parse(m || '{}'); } catch { m = {}; } }
+    return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+  };
+  const gamePlatOf = (k, g) => {
+    const m = parseKeyGamePlatforms(k);
+    if (Object.prototype.hasOwnProperty.call(m, g)) {
+      const v = String(m[g] || '').toLowerCase();
+      return (v === 'pc' || v === 'mobile') ? v : '';
+    }
+    const v = String(k && k.platform || '').toLowerCase();
+    return (v === 'pc' || v === 'mobile') ? v : '';
+  };
+  const gamePlatShort = (v) => v === 'pc' ? 'PC' : v === 'mobile' ? 'Mobile' : 'PC+Mobile';
+  const keyPlatformSummary = (k) => {
+    const games = keyGames(k);
+    if (!games.length) return platText(k && k.platform);
+    return games.map((g) => `${gameMeta(g).short}:${gamePlatShort(gamePlatOf(k, g))}`).join(' · ');
+  };
   const gameListText = (raw) => { const v = String(raw || '').trim(); if (v === '*') return 'ทุกเกม'; if (v === 'none') return 'ไม่ผูกเกม'; return v.split(/[,+]/).filter(Boolean).map((g) => gameMeta(g).label).join(', ') || '-'; };
   const logDetailText = (d) => String(d || '').replace(/\bgames=([^\s]+)/g, (_, v) => 'เกม: ' + gameListText(v)).replace(/\bgame=([^\s]+)/g, (_, v) => 'เกม: ' + gameListText(v)).replace(/\bwrong_game:([^\s]+)->want:([^\s]+)/g, (_, a, b) => 'ไม่ตรงเกม: ' + gameListText(a) + ' -> ' + gameMeta(b).label);
 
@@ -2653,7 +2700,7 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
       else if (st !== 'all' && k.status !== st) return false;
       if (gm !== 'all' && !keyGames(k).includes(gm)) return false;
       if (!q) return true;
-      return [k.key_code, k.note, k.hwid, k.last_ip, k.ban_reason, k.discord_id, k.hwid_reset_code, k.platform, platText(k.platform), keyGames(k).map((g) => gameMeta(g).label).join(' ')]
+      return [k.key_code, k.note, k.hwid, k.last_ip, k.ban_reason, k.discord_id, k.hwid_reset_code, k.platform, k.game_platforms, platText(k.platform), keyPlatformSummary(k), keyGames(k).map((g) => gameMeta(g).label).join(' ')]
         .some((v) => String(v || '').toLowerCase().includes(q));
     });
 
@@ -2681,7 +2728,7 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
       return `
         <tr>
           <td><span class="key-cell">${esc(k.key_code)}</span>${k.created_at ? `<span class="sub">สร้าง ${fmtTs(k.created_at)}</span>` : ''}</td>
-          <td><button type="button" class="game-edit" data-act="games" data-key="${esc(k.key_code)}" title="คลิกเพื่อแก้เกมที่ผูกกับคีย์">${gameBadges(k)}</button><span class="sub">${esc(platText(k.platform))}</span></td>
+          <td><button type="button" class="game-edit" data-act="games" data-key="${esc(k.key_code)}" title="คลิกเพื่อแก้เกม & แพลตฟอร์มที่ผูกกับคีย์">${gameBadges(k)}</button><span class="sub">${esc(keyPlatformSummary(k))}</span></td>
           <td class="mono">${esc(k.plan)}${bonus}</td>
           <td><span class="badge ${badgeCls}">${badgeTxt}</span>${reason}</td>
           <td class="mono muted" title="${esc(k.hwid || '')}">${short(k.hwid)}${Number(k.hwid_lock) === 0 ? '<span class="sub" style="color:var(--warn)">ไม่ล็อก HWID</span>' : ''}</td>
@@ -2868,30 +2915,54 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
     const record = allKeys.find((x) => x.key_code === key) || {};
     const list = keyGames(record);
     $('gamesModalKey').textContent = key;
-    document.querySelectorAll('#gamesModalPick input').forEach((x) => { x.checked = list.includes(x.value); });
-    const plat = String(record.platform || '').toLowerCase();
-    const platPicked = (plat === 'pc' || plat === 'mobile') ? [plat] : ['pc', 'mobile'];
-    document.querySelectorAll('#gamesModalPlatformPick input').forEach((x) => { x.checked = platPicked.includes(x.value); });
+    document.querySelectorAll('#gamesModalPick .game-plat-row').forEach((row) => {
+      const g = row.dataset.game;
+      const on = row.querySelector('.gp-on');
+      const pickedGame = list.includes(g);
+      on.checked = pickedGame;
+      const plat = gamePlatOf(record, g);
+      const pc = row.querySelector('.gp-plat[value="pc"]');
+      const mob = row.querySelector('.gp-plat[value="mobile"]');
+      pc.checked = plat === '' || plat === 'pc';
+      mob.checked = plat === '' || plat === 'mobile';
+      pc.disabled = !pickedGame;
+      mob.disabled = !pickedGame;
+    });
     $('gamesModal').classList.remove('hidden');
   }
   const closeGamesEditor = () => $('gamesModal').classList.add('hidden');
   $('btnGamesCancel').addEventListener('click', closeGamesEditor);
   $('gamesModal').addEventListener('click', (e) => { if (e.target === $('gamesModal')) closeGamesEditor(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGamesEditor(); });
+  $('gamesModalPick').addEventListener('change', (e) => {
+    const on = e.target.closest('.gp-on');
+    if (!on) return;
+    const row = on.closest('.game-plat-row');
+    const plats = [...row.querySelectorAll('.gp-plat')];
+    plats.forEach((p) => { p.disabled = !on.checked; });
+    if (on.checked && !plats.some((p) => p.checked)) plats.forEach((p) => { p.checked = true; });
+  });
   $('btnGamesSave').addEventListener('click', async () => {
-    const picked = [...document.querySelectorAll('#gamesModalPick input:checked')].map((x) => x.value);
-    const totalGames = document.querySelectorAll('#gamesModalPick input').length;
-    const games = !picked.length ? 'none' : (picked.length === totalGames ? '*' : picked.join(','));
-    const platPicked = [...document.querySelectorAll('#gamesModalPlatformPick input:checked')].map((x) => x.value);
-    if (!platPicked.length) { showToast('เลือกแพลตฟอร์มอย่างน้อย 1 ช่อง', true); return; }
-    const platform = platPicked.length === 2 ? '' : platPicked[0];
+    const rows = [...document.querySelectorAll('#gamesModalPick .game-plat-row')];
+    const pickedRows = rows.filter((row) => row.querySelector('.gp-on').checked);
+    const picked = pickedRows.map((row) => row.dataset.game);
+    const games = !picked.length ? 'none' : (picked.length === rows.length ? '*' : picked.join(','));
+    const gamePlatforms = {};
+    for (const row of pickedRows) {
+      const g = row.dataset.game;
+      const plats = [...row.querySelectorAll('.gp-plat:checked')].map((x) => x.value);
+      if (!plats.length) {
+        showToast('เลือกแพลตฟอร์มของเกม ' + gameMeta(g).label + ' อย่างน้อย 1 ช่อง', true);
+        return;
+      }
+      gamePlatforms[g] = plats.length === 2 ? '' : plats[0];
+    }
     setLoading(true, 'กำลังแก้เกม & แพลตฟอร์มที่ผูก...');
     try {
-      await api('/api/admin/keys/games', { method: 'POST', body: JSON.stringify({ key: gamesEditKey, games }) });
-      await api('/api/admin/keys/platform', { method: 'POST', body: JSON.stringify({ key: gamesEditKey, platform }) });
+      await api('/api/admin/keys/games', { method: 'POST', body: JSON.stringify({ key: gamesEditKey, games, game_platforms: gamePlatforms }) });
       await Promise.all([loadKeys(), loadLogs()]);
       closeGamesEditor();
-      showToast('บันทึกเกม & แพลตฟอร์มแล้ว: ' + gamesEditKey + ' · ' + platText(platform));
+      showToast('บันทึกเกม & แพลตฟอร์มแล้ว: ' + gamesEditKey);
     } catch (e) {
       showToast('แก้ไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
     } finally { setLoading(false); }

@@ -20,7 +20,8 @@ create table if not exists pb.keys (
   hwid_lock integer not null default 1,
   discord_id text not null default '',
   hwid_reset_code text not null default '',
-  platform text not null default ''
+  platform text not null default '',
+  game_platforms text not null default ''
 );
 create index if not exists idx_keys_status on pb.keys(status);
 create index if not exists idx_keys_discord_id on pb.keys(discord_id);
