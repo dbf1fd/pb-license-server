@@ -1507,6 +1507,18 @@ tbody tr:hover { background: #14202c; }
   .quick-btn { height: 30px; font-size: 11px; padding: 0 9px; }
 }
 </style>
+<style id="ux-customer">
+.cust-btn { display: flex; align-items: center; gap: 8px; background: transparent; border: 0; padding: 0; cursor: pointer; color: inherit; text-align: left; font: inherit; border-radius: 4px; max-width: 230px; }
+.cust-btn:hover .cust-name { color: #4da3ff; text-decoration: underline; }
+.cust-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #1b2a3a; border: 1px solid #2a3d50; }
+.cust-avatar.fallback { display: inline-flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 11px; color: #9fb1c4; }
+.cust-name { display: block; font-weight: 600; color: #e6f0fa; font-size: 12px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cust-btn .sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cust-profile { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border-2); border-radius: 6px; background: #0c141c; }
+.cust-profile .cust-avatar { width: 48px; height: 48px; }
+.cust-profile .cp-name { font-size: 14px; font-weight: 700; color: #fff; }
+.cust-profile .cp-sub { font-size: 11px; color: #8fa3b8; font-family: var(--mono); margin-top: 2px; }
+</style>
 </head>
 <body>
   <div id="orderDetailModal" class="overlay hidden" style="z-index:70">
@@ -2093,6 +2105,10 @@ tbody tr:hover { background: #14202c; }
         </div>
 
         <div class="tool-pane hidden" data-pane="orders">
+        <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:12px">
+          <div class="stat ok"><div class="stat-label">รายได้จากออเดอร์ ✅ ชำระแล้ว</div><div id="orderRevenue" class="stat-val">0 ฿</div></div>
+          <div class="stat"><div class="stat-label">ออเดอร์ ✅ ชำระแล้ว</div><div id="orderPaidCount" class="stat-val">0</div></div>
+        </div>
         <div class="card">
           <div class="card-head">
             <h2>ตั้งค่าการขายอัตโนมัติ</h2>
@@ -3766,12 +3782,20 @@ tbody tr:hover { background: #14202c; }
       }
       const list = data.orders || [];
       currentOrders = list;
+      const rev = data.revenue || {};
+      if ($('orderRevenue')) $('orderRevenue').textContent = Number(rev.total || 0).toLocaleString('th-TH') + ' ฿';
+      if ($('orderPaidCount')) $('orderPaidCount').textContent = Number(rev.paid_count || 0).toLocaleString('th-TH');
       $('ordersBody').innerHTML = list.length ? list.map((o) => {
+        const custName = o.discord_display_name || o.discord_username || 'ลูกค้า';
+        const custSub = o.discord_username ? '@' + o.discord_username : 'ID ' + (o.discord_id || '-');
+        const avatarHtml = o.discord_avatar
+          ? `<img class="cust-avatar" src="${esc(o.discord_avatar)}" alt="" loading="lazy" />`
+          : `<span class="cust-avatar fallback">${esc(String(custName || o.discord_id || '?').slice(0, 1).toUpperCase())}</span>`;
         const games = o.games === '*' ? 'ทุกเกม' : String(o.games || o.game || '').split(',').filter(Boolean).map((g) => gameMeta(g).label || g).join(', ');
         const canDecide = o.status === 'pending';
         return `<tr>
           <td class="mono">${esc(o.order_code)}<div class="sub">${fmtTs(o.created_at)}</div></td>
-          <td>@${esc(o.discord_id)}<div class="sub">${esc(o.discord_username || '')}</div></td>
+          <td><button type="button" class="cust-btn" data-order-detail="${esc(o.order_code)}" title="คลิกดูรายละเอียดลูกค้า / คำสั่งซื้อ">${avatarHtml}<span><span class="cust-name">${esc(custName)}</span><span class="sub mono">${esc(custSub)}</span></span></button></td>
           <td class="mono">${esc(PLAN_LABEL_ADMIN[o.plan] || o.plan)}<div class="sub">${esc(games)}</div>${o.platform ? `<div class="sub">${esc(platText(o.platform))}</div>` : ''}${o.pay_method ? `<div class="sub">${esc(ORDER_CHANNEL_TH[o.pay_method] || o.pay_method)}</div>` : ''}</td>
           <td class="mono">${esc(String(o.price))} ฿</td>
           <td>${ORDER_STATUS_TH[o.status] || esc(o.status)}${o.note ? `<div class="sub">${esc(o.note)}</div>` : ''}</td>
@@ -3805,8 +3829,9 @@ tbody tr:hover { background: #14202c; }
       ['ราคา', `${o.price ?? '-'} บาท`],
       ['เกม', games || o.game || '-'],
       ['แพลตฟอร์ม', o.platform ? platText(o.platform) : 'ทุกแพลตฟอร์ม'],
-      ['ผู้ซื้อ Discord ID', o.discord_id || '-'],
+      ['ชื่อที่แสดง Discord', o.discord_display_name || o.discord_username || '-'],
       ['ชื่อผู้ใช้ Discord', o.discord_username || '-'],
+      ['ผู้ซื้อ Discord ID', o.discord_id || '-'],
       ['Channel ID (ห้องคำสั่งซื้อ)', o.channel_id || '-'],
       ['คีย์ที่ออก', o.key_code || '-'],
       ['เลขอ้างอิงสลิป / voucher', o.slip_ref || '-'],
@@ -3819,7 +3844,13 @@ tbody tr:hover { background: #14202c; }
     const kv = (k, v, mono) => `<div style="display:grid;grid-template-columns:180px 1fr;gap:8px;padding:4px 0;border-bottom:1px solid var(--border)"><span class="sub">${esc(k)}</span><span class="${mono ? 'mono' : ''}" style="word-break:break-word">${esc(String(v ?? '-'))}</span></div>`;
     const monoKeys = new Set(['รหัสคำสั่งซื้อ','ผู้ซื้อ Discord ID','Channel ID (ห้องคำสั่งซื้อ)','คีย์ที่ออก','เลขอ้างอิงสลิป / voucher']);
     $('orderDetailTitle').textContent = '🧾 คำสั่งซื้อ ' + o.order_code;
+    const custName = o.discord_display_name || o.discord_username || 'ลูกค้า';
+    const custAvatar = o.discord_avatar
+      ? `<img class="cust-avatar" src="${esc(o.discord_avatar)}" alt="" />`
+      : `<span class="cust-avatar fallback">${esc(String(custName || o.discord_id || '?').slice(0, 1).toUpperCase())}</span>`;
+    const profileHtml = `<div class="cust-profile">${custAvatar}<div><div class="cp-name">${esc(custName)}</div><div class="cp-sub">${o.discord_username ? '@' + esc(o.discord_username) + ' · ' : ''}ID ${esc(o.discord_id || '-')}</div></div></div>`;
     $('orderDetailBody').innerHTML =
+      profileHtml +
       `<div class="preview-label">ข้อมูลคำสั่งซื้อ</div>` +
       rows.map(([k, v]) => kv(k, v, monoKeys.has(k))).join('') +
       `<div class="preview-label" style="margin-top:12px">รายละเอียดสลิป / ซอง (slip_detail)</div>` +
