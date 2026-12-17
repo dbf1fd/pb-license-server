@@ -4137,19 +4137,13 @@ var worker_default = {
         });
         const alertTarget = env.DISCORD_GUARD_ALERT_WEBHOOK || "";
         if (alertTarget && !isTest) {
-          const gm = /guard=([A-Za-z0-9_.-]+)/.exec(detail);
-          const sm = /sha=([0-9a-f]+)/i.exec(detail);
           await postWebhook(alertTarget, {
-            content: "@everyone ⚠️ **หยุดเล่นด่วน!** ระบบตรวจพบว่า guard ของเกม **ShootingPoint** มีการอัปเดต\nกรุณาหยุดเล่นทันที และรอประกาศจากแอดมินก่อนกลับเข้าเล่น",
+            content: "@everyone ⚠️ **หยุดเล่นด่วน!** ระบบตรวจพบการเปลี่ยนแปลงของเกม **ShootingPoint**\nกรุณาหยุดเล่นทันที และรอประกาศจากแอดมินก่อนกลับเข้าเล่น",
             allowed_mentions: { parse: ["everyone"] },
             embeds: [{
-              title: "⛔ พบการเปลี่ยนแปลง guard ของเกม ShootingPoint",
-              description: "กรุณาหยุดเล่นและรอแอดมินตรวจสอบ/ประกาศก่อนกลับเข้าเล่น",
+              title: "⛔ ประกาศสำคัญ: พบการเปลี่ยนแปลงของเกม ShootingPoint",
+              description: "กรุณาหยุดเล่นชั่วคราวและรอประกาศจากแอดมินก่อนกลับเข้าเล่น",
               color: 15158332,
-              fields: [
-                { name: "ไฟล์ guard", value: gm ? gm[1] : "-", inline: true },
-                { name: "SHA-256", value: sm ? sm[1] : "-", inline: true }
-              ],
               timestamp: new Date().toISOString(),
               footer: { text: "PBStealth • ประกาศลูกค้า" }
             }]
