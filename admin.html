@@ -1519,6 +1519,12 @@ tbody tr:hover { background: #14202c; }
 .cust-profile .cp-name { font-size: 14px; font-weight: 700; color: #fff; }
 .cust-profile .cp-sub { font-size: 11px; color: #8fa3b8; font-family: var(--mono); margin-top: 2px; }
 </style>
+<style id="ux-customer2">
+.cust-btn.compact { gap: 6px; max-width: 190px; }
+.cust-btn.compact .cust-avatar { width: 22px; height: 22px; }
+.cust-btn.compact .cust-name { font-size: 11.5px; }
+#customerModal .cust-profile { margin-bottom: 0; }
+</style>
 </head>
 <body>
   <div id="orderDetailModal" class="overlay hidden" style="z-index:70">
@@ -1529,7 +1535,16 @@ tbody tr:hover { background: #14202c; }
       </div>
       <div id="orderDetailBody" style="margin-top:10px"></div>
     </div>
-  </div>  <div id="loadingOverlay" class="overlay hidden"><div class="spinner"></div><span id="loadingText">[SYSTEM] กำลังโหลด...</span></div>
+  </div>  <div id="customerModal" class="overlay hidden" style="z-index:85">
+    <div class="modal-card" role="dialog" aria-modal="true" style="width:min(440px,100%)">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px">
+        <h3>โปรไฟล์ลูกค้า</h3>
+        <button id="btnCustomerClose" class="btn ghost xs">ปิด</button>
+      </div>
+      <div id="customerBody" style="margin-top:12px"></div>
+    </div>
+  </div>
+  <div id="loadingOverlay" class="overlay hidden"><div class="spinner"></div><span id="loadingText">[SYSTEM] กำลังโหลด...</span></div>
   <div id="toast" class="toast"></div>
   <div id="hmTip" class="hm-tip"></div>
 
@@ -1895,7 +1910,7 @@ tbody tr:hover { background: #14202c; }
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>เวลา</th><th>โปรแกรม</th><th>การกระทำ</th><th>คีย์</th><th>HWID</th><th>IP</th><th>รายละเอียด</th></tr></thead>
+              <thead><tr><th>เวลา</th><th>โปรแกรม</th><th>การกระทำ</th><th>คีย์</th><th>ลูกค้า</th><th>HWID</th><th>IP</th><th>รายละเอียด</th></tr></thead>
               <tbody id="logsBody"></tbody>
             </table>
           </div>
@@ -2304,6 +2319,48 @@ tbody tr:hover { background: #14202c; }
     if (!games.length) return platText(k && k.platform);
     return games.map((g) => `${gameMeta(g).short}:${gamePlatShort(gamePlatOf(k, g))}`).join(' · ');
   };
+  const customerChip = (o, compact = false) => {
+    const id = String(o.discord_id || o.id || '');
+    const username = String(o.discord_username || o.username || '');
+    const name = String(o.discord_display_name || o.name || username || (id ? 'ID ' + id : 'ลูกค้า'));
+    const avatar = String(o.discord_avatar || o.avatar || '');
+    const sub = username ? '@' + username : (id ? 'ID ' + id : '');
+    const av = avatar
+      ? `<img class="cust-avatar" src="${esc(avatar)}" alt="" loading="lazy" />`
+      : `<span class="cust-avatar fallback">${esc(String(name || id || '?').slice(0, 1).toUpperCase())}</span>`;
+    return `<button type="button" class="cust-btn${compact ? ' compact' : ''}" data-customer-id="${esc(id)}" data-customer-name="${esc(name)}" data-customer-username="${esc(username)}" data-customer-avatar="${esc(avatar)}" title="คลิกดูโปรไฟล์ลูกค้า">${av}<span><span class="cust-name">${esc(name)}</span><span class="sub mono">${esc(sub)}</span></span></button>`;
+  };
+  const openCustomerModal = (d) => {
+    const id = String(d.id || '');
+    const name = String(d.name || d.username || 'ลูกค้า');
+    const username = String(d.username || '');
+    const avatar = String(d.avatar || '');
+    const av = avatar
+      ? `<img class="cust-avatar" src="${esc(avatar)}" alt="" style="width:64px;height:64px" />`
+      : `<span class="cust-avatar fallback" style="width:64px;height:64px;font-size:20px">${esc(String(name || id || '?').slice(0, 1).toUpperCase())}</span>`;
+    $('customerModal').dataset.cid = id;
+    $('customerBody').innerHTML =
+      `<div class="cust-profile">${av}<div><div class="cp-name">${esc(name)}</div><div class="cp-sub">${username ? '@' + esc(username) + ' · ' : ''}ID ${esc(id || '-')}</div></div></div>` +
+      `<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">` +
+      (id ? `<a class="btn primary xs" href="https://discord.com/users/${encodeURIComponent(id)}" target="_blank" rel="noopener">เปิดโปรไฟล์ใน Discord</a><button type="button" class="btn ghost xs" id="btnCopyCustomerId">คัดลอก Discord ID</button>` : '') +
+      `</div>`;
+    $('customerModal').classList.remove('hidden');
+  };
+  const closeCustomerModal = () => $('customerModal').classList.add('hidden');
+  $('btnCustomerClose').addEventListener('click', closeCustomerModal);
+  $('customerModal').addEventListener('click', (e) => { if (e.target === $('customerModal')) closeCustomerModal(); });
+  $('customerModal').addEventListener('click', (e) => {
+    if (e.target.closest('#btnCopyCustomerId')) {
+      navigator.clipboard?.writeText($('customerModal').dataset.cid || '').catch(() => {});
+      showToast('คัดลอก Discord ID แล้ว');
+    }
+  });
+  document.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-customer-id]');
+    if (!chip) return;
+    openCustomerModal({ id: chip.dataset.customerId, name: chip.dataset.customerName, username: chip.dataset.customerUsername, avatar: chip.dataset.customerAvatar });
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCustomerModal(); });
   const gameListText = (raw) => { const v = String(raw || '').trim(); if (v === '*') return 'ทุกเกม'; if (v === 'none') return 'ไม่ผูกเกม'; return v.split(/[,+]/).filter(Boolean).map((g) => gameMeta(g).label).join(', ') || '-'; };
   const logDetailText = (d) => String(d || '').replace(/\bgames=([^\s]+)/g, (_, v) => 'เกม: ' + gameListText(v)).replace(/\bgame=([^\s]+)/g, (_, v) => 'เกม: ' + gameListText(v)).replace(/\bwrong_game:([^\s]+)->want:([^\s]+)/g, (_, a, b) => 'ไม่ตรงเกม: ' + gameListText(a) + ' -> ' + gameMeta(b).label);
 
@@ -2504,11 +2561,12 @@ tbody tr:hover { background: #14202c; }
           <td>${l.game ? gameBadge(l.game) + ' <span class="muted">' + esc(gameMeta(l.game).label) + '</span>' : '<span class="muted">-</span>'}</td>
           <td>${ACTION_TH[l.action] || esc(l.action)}</td>
           <td class="mono">${esc(l.key_code || '-')}</td>
+          <td>${l.discord_id ? customerChip({ discord_id: l.discord_id, discord_username: l.discord_username, discord_display_name: l.discord_display_name, discord_avatar: l.discord_avatar }, true) : '<span class="muted">-</span>'}</td>
           <td class="mono muted">${short(l.hwid)}</td>
           <td class="mono muted">${esc(l.ip || '-')}</td>
           <td class="muted">${esc(logDetailText(l.detail || '-'))}</td>
         </tr>`).join('')
-      : '<tr><td colspan="7" class="empty">-- ยังไม่มีประวัติการใช้งาน --</td></tr>';
+      : '<tr><td colspan="8" class="empty">-- ยังไม่มีประวัติการใช้งาน --</td></tr>';
   }
 
   async function loadReleases() { /* removed old pb-native version UI */ }
@@ -3089,7 +3147,7 @@ tbody tr:hover { background: #14202c; }
       else if (st !== 'all' && k.status !== st) return false;
       if (gm !== 'all' && !keyGames(k).includes(gm)) return false;
       if (!q) return true;
-      return [k.key_code, k.note, k.hwid, k.last_ip, k.ban_reason, k.discord_id, k.hwid_reset_code, k.platform, k.game_platforms, platText(k.platform), keyPlatformSummary(k), keyGames(k).map((g) => gameMeta(g).label).join(' ')]
+      return [k.key_code, k.note, k.hwid, k.last_ip, k.ban_reason, k.discord_id, k.discord_username, k.discord_display_name, k.hwid_reset_code, k.platform, k.game_platforms, platText(k.platform), keyPlatformSummary(k), keyGames(k).map((g) => gameMeta(g).label).join(' ')]
         .some((v) => String(v || '').toLowerCase().includes(q));
     });
 
@@ -3125,7 +3183,7 @@ tbody tr:hover { background: #14202c; }
           <td class="muted" ${isExpired ? 'style="color:var(--crit);font-weight:600"' : ''}>
             ${fmtTs(k.expires_at)}<span class="sub">${remainText(k.expires_at)}</span>
           </td>
-          <td title="${esc(k.note || '')}">${esc(k.note || '-')}${k.discord_id ? `<span class="sub">DISCORD ${esc(k.discord_id)}</span>` : ''}${k.hwid_reset_code ? `<span class="sub">RESET ${esc(k.hwid_reset_code)}</span>` : ''}</td>
+          <td title="${esc(k.note || '')}">${esc(k.note || '-')}${k.discord_id ? `<div style="margin-top:5px">${customerChip({ discord_id: k.discord_id, discord_username: k.discord_username, discord_display_name: k.discord_display_name, discord_avatar: k.discord_avatar }, true)}</div>` : ''}${k.hwid_reset_code ? `<span class="sub">RESET ${esc(k.hwid_reset_code)}</span>` : ''}</td>
           <td>
             <div class="actions">
               ${actionBtn('copy', k.key_code)}
