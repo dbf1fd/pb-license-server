@@ -1160,7 +1160,7 @@ var PANEL_BUTTONS = {
   ticket_buy: { type: 2, style: 3, label: "\u0E0B\u0E37\u0E49\u0E2D / \u0E15\u0E48\u0E2D\u0E2D\u0E32\u0E22\u0E38\u0E04\u0E35\u0E22\u0E4C", emoji: { name: "\u{1F6D2}" }, custom_id: "ticket_buy" },
   panel_edit_btn: { type: 2, style: 2, label: "\u0E41\u0E01\u0E49\u0E44\u0E02\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E1C\u0E07", emoji: { name: "\u2699\uFE0F" }, custom_id: "panel_edit_btn" },
   my_keys_btn: { type: 2, style: 1, label: "คีย์ที่ใช้งานได้", emoji: { name: "\u{1F511}" }, custom_id: "my_keys_btn" },
-  rental_download_btn: { type: 2, style: 1, label: "ดาวน์โหลดโปรแกรม (ลูกค้าเช่า)", emoji: { name: "\u{1F4E5}" }, custom_id: "rental_download_btn" }
+  rental_download_btn: { type: 2, style: 1, label: "รับโปรแกรม", emoji: { name: "\u{1F4E5}" }, custom_id: "rental_download_btn" }
 };
 var DEFAULT_PANEL_BUTTONS = ["ticket_hwid", "key_check_btn", "key_download_btn", "my_keys_btn", "ticket_support", "ticket_buy"];
 function panelButtonRows(ids) {
@@ -1436,18 +1436,21 @@ function buildMainPanel(cfg = {}) {
   const out = {
     embeds: [
       {
-        title: cfg.title || "\u{1F3AE} YORU \u2022 \u0E28\u0E39\u0E19\u0E22\u0E4C\u0E1A\u0E23\u0E34\u0E01\u0E32\u0E23\u0E25\u0E39\u0E01\u0E04\u0E49\u0E32",
+        title: cfg.title || "🎮 YORU • ศูนย์บริการลูกค้า",
         color: BRAND_COLOR,
         description: cfg.description || [
-          "\u0E22\u0E34\u0E19\u0E14\u0E35\u0E15\u0E49\u0E2D\u0E19\u0E23\u0E31\u0E1A\u0E2A\u0E39\u0E48\u0E23\u0E30\u0E1A\u0E1A\u0E1A\u0E23\u0E34\u0E01\u0E32\u0E23\u0E2D\u0E31\u0E15\u0E42\u0E19\u0E21\u0E31\u0E15\u0E34 **24 \u0E0A\u0E31\u0E48\u0E27\u0E42\u0E21\u0E07** \u2014 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E21\u0E19\u0E39\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07\u0E44\u0E14\u0E49\u0E40\u0E25\u0E22\u0E04\u0E23\u0E31\u0E1A",
+          "สวัสดีครับ 👋 เลือกปุ่มด้านล่างได้เลย",
           "",
-          "\u{1F504} **\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15 HWID** \u2014 \u0E22\u0E49\u0E32\u0E22\u0E04\u0E35\u0E22\u0E4C\u0E44\u0E1B\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48 \u0E17\u0E33\u0E40\u0E2D\u0E07\u0E44\u0E14\u0E49\u0E17\u0E31\u0E19\u0E17\u0E35",
-          "\u23F1\uFE0F **\u0E40\u0E0A\u0E47\u0E04\u0E2A\u0E16\u0E32\u0E19\u0E30\u0E04\u0E35\u0E22\u0E4C** \u2014 \u0E14\u0E39\u0E40\u0E27\u0E25\u0E32\u0E04\u0E07\u0E40\u0E2B\u0E25\u0E37\u0E2D / \u0E41\u0E1E\u0E47\u0E01\u0E40\u0E01\u0E08 / \u0E2A\u0E16\u0E32\u0E19\u0E30\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07",
-          "\u{1F4E5} **\u0E23\u0E31\u0E1A\u0E42\u0E1B\u0E23\u0E41\u0E01\u0E23\u0E21** \u2014 \u0E01\u0E23\u0E2D\u0E01\u0E04\u0E35\u0E22\u0E4C\u0E41\u0E25\u0E49\u0E27\u0E23\u0E31\u0E1A\u0E25\u0E34\u0E07\u0E01\u0E4C\u0E14\u0E32\u0E27\u0E19\u0E4C\u0E42\u0E2B\u0E25\u0E14\u0E15\u0E32\u0E21\u0E40\u0E01\u0E21\u0E02\u0E2D\u0E07\u0E04\u0E35\u0E22\u0E4C",
-          "\u{1F6E0}\uFE0F **\u0E41\u0E08\u0E49\u0E07\u0E1B\u0E31\u0E0D\u0E2B\u0E32** \u2014 \u0E40\u0E1B\u0E34\u0E14\u0E2B\u0E49\u0E2D\u0E07\u0E04\u0E38\u0E22\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E31\u0E27\u0E01\u0E31\u0E1A\u0E17\u0E35\u0E21\u0E07\u0E32\u0E19",
-          "\u{1F6D2} **\u0E0B\u0E37\u0E49\u0E2D / \u0E15\u0E48\u0E2D\u0E2D\u0E32\u0E22\u0E38** \u2014 \u0E2A\u0E31\u0E48\u0E07\u0E0B\u0E37\u0E49\u0E2D\u0E2B\u0E23\u0E37\u0E2D\u0E15\u0E48\u0E2D\u0E40\u0E27\u0E25\u0E32\u0E04\u0E35\u0E22\u0E4C"
+          "🔄 **รีเซ็ต HWID** — ย้ายคีย์ไปเครื่องใหม่",
+          "⏱️ **เช็คสถานะคีย์** — ดูวันหมดอายุและสถานะ",
+          "📥 **รับโปรแกรม** — ดาวน์โหลดโปรแกรมตามเกมของคุณ",
+          "🔑 **คีย์ที่ใช้งานได้** — ดูคีย์ที่ยังใช้งานได้",
+          "🛠️ **แจ้งปัญหา** — ติดต่อทีมงาน",
+          "🛒 **ซื้อ / ต่ออายุ** — สั่งซื้อหรือต่อเวลา",
+          "",
+          "ถ้าดาวน์โหลดไม่ได้ ให้กด **แจ้งปัญหา** เพื่อติดต่อทีมงานครับ"
         ].join("\n"),
-        footer: { text: cfg.footer || "YORU Automated System \u2022 Powered by Cloudflare" },
+        footer: { text: cfg.footer || "YORU • ระบบบริการอัตโนมัติ 24 ชม." },
         timestamp: new Date().toISOString()
       }
     ],
@@ -1879,34 +1882,53 @@ async function handleDiscordInteraction(request, env, ctx) {
       });
     }
     if (customId === "rental_download_btn") {
+      if (!env.DB) return ephemeral("❌ ระบบฐานข้อมูลไม่พร้อมใช้งาน");
+      const user = body.member?.user || body.user;
+      const uid = String(user?.id || "");
+      if (!uid) return ephemeral("❌ ไม่พบข้อมูลผู้ใช้ Discord");
+      const now = Math.floor(Date.now() / 1e3);
+      let rows = [];
+      try {
+        rows = (await env.DB.prepare(
+          "SELECT key_code, plan, game, games, status, frozen, expires_at, activated_at, discord_id, hwid_lock, platform, game_platforms FROM keys WHERE discord_id = ? ORDER BY created_at DESC LIMIT 50"
+        ).bind(uid).all()).results || [];
+      } catch (e) {
+        return ephemeral("❌ โหลดข้อมูลคีย์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+      }
+      const active = rows.filter((k) => {
+        if (k.status === "revoked" || Number(k.frozen) === 1) return false;
+        if (!k.activated_at) return false;
+        if (String(k.plan || "").toLowerCase() === "lifetime") return true;
+        return k.expires_at && Number(k.expires_at) > now;
+      });
+      if (!active.length) {
+        return jsonResp({
+          type: 9,
+          data: {
+            custom_id: "key_download_modal",
+            title: "📥 รับโปรแกรม",
+            components: [
+              {
+                type: 1,
+                components: [
+                  {
+                    type: 4,
+                    custom_id: "key_download_input",
+                    label: "กรอก License Key ของคุณ",
+                    style: 1,
+                    placeholder: "YORU-XXXX-XXXX-XXXX",
+                    required: true,
+                    min_length: 3,
+                    max_length: 64
+                  }
+                ]
+              }
+            ]
+          }
+        });
+      }
       const work = (async () => {
         try {
-          if (!env.DB) return await patchInteractionOriginal(appId, interactionToken, { content: "❌ ระบบฐานข้อมูลไม่พร้อมใช้งาน" });
-          const user = body.member?.user || body.user;
-          const uid = String(user?.id || "");
-          if (!uid) return await patchInteractionOriginal(appId, interactionToken, { content: "❌ ไม่พบข้อมูลผู้ใช้ Discord" });
-          const now = Math.floor(Date.now() / 1e3);
-          const rows = (await env.DB.prepare(
-            "SELECT key_code, plan, game, games, status, frozen, expires_at, activated_at, discord_id, hwid_lock, platform, game_platforms FROM keys WHERE discord_id = ? ORDER BY created_at DESC LIMIT 50"
-          ).bind(uid).all()).results || [];
-          const active = rows.filter((k) => {
-            if (k.status === "revoked" || Number(k.frozen) === 1) return false;
-            if (!k.activated_at) return false;
-            if (String(k.plan || "").toLowerCase() === "lifetime") return true;
-            return k.expires_at && Number(k.expires_at) > now;
-          });
-          if (!active.length) {
-            const unused = rows.filter((k) => k.status !== "revoked" && Number(k.frozen) !== 1 && !k.activated_at).length;
-            const expired = rows.filter((k) => k.status !== "revoked" && Number(k.frozen) !== 1 && k.activated_at && k.expires_at && Number(k.expires_at) <= now).length;
-            let msg = "🔒 ปุ่มดาวน์โหลดนี้สำหรับลูกค้าที่เช่าคีย์อยู่และยังเหลือเวลาใช้งานเท่านั้น";
-            if (!rows.length) msg += "\n\n• ยังไม่มีคีย์ผูกกับบัญชี Discord นี้ — กรุณาติดต่อแอดมินพร้อมหลักฐานการซื้อเพื่อผูก Discord ID";
-            else {
-              if (unused) msg += `\n• คีย์ที่ยังไม่เริ่มใช้งาน ${unused} คีย์ (ต้องกด Activate ครั้งแรกก่อน)`;
-              if (expired) msg += `\n• คีย์หมดอายุแล้ว ${expired} คีย์`;
-            }
-            msg += "\n\nถ้าเป็นคีย์ทดสอบ/ยังไม่เริ่มใช้งาน ให้ใช้ระบบดาวน์โหลดเดิม (ปุ่ม **รับโปรแกรม**) หรือหน้าเว็บ `/get`";
-            return await patchInteractionOriginal(appId, interactionToken, { content: msg });
-          }
           const res = await buildDownloadData(env, request, active[0]);
           if (!res.ok) return await patchInteractionOriginal(appId, interactionToken, { content: res.content });
           return await patchInteractionOriginal(appId, interactionToken, res.data);
@@ -3779,6 +3801,7 @@ var worker_default = {
     if (request.method === "GET" && url.pathname === "/api/health") {
       return json({ ok: true, runtime: "cloudflare-workers" });
     }
+
     if (request.method === "GET" && (url.pathname === "/admin" || url.pathname === "/admin/")) {
       return new Response(ADMIN_HTML, {
         status: 200,
