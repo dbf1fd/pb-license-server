@@ -1186,13 +1186,14 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
         <label><input type="checkbox" value="sdplus" /> SDPLUS (SF Plus)</label>
       </div>
       <div class="sub" style="margin-top:6px">ติ๊กครบทุกช่อง = ใช้ได้ทุกเกม · ไม่ติ๊กเลย = ไม่ผูกเกม (คีย์ใช้ไม่ได้)</div>
-      <label class="field" style="margin-top:12px"><span>แพลตฟอร์มของคีย์ (ใช้กรองลิงก์ดาวน์โหลด)</span>
-        <select id="gamesModalPlatform">
-          <option value="">ทุกแพลตฟอร์ม (ไม่แยก)</option>
-          <option value="pc">PC (Windows)</option>
-          <option value="mobile">Mobile (Android APK)</option>
-        </select>
-      </label>
+      <div class="field" style="margin-top:12px">
+        <span>แพลตฟอร์มของคีย์ (ใช้กรองลิงก์ดาวน์โหลด)</span>
+        <div class="chip-checks" id="gamesModalPlatformPick">
+          <label><input type="checkbox" value="pc" /> PC (Windows)</label>
+          <label><input type="checkbox" value="mobile" /> Mobile (Android APK)</label>
+        </div>
+        <div class="sub" style="margin-top:6px">ติ๊กแพลตฟอร์มที่คีย์นี้ใช้ได้ · ติ๊กทั้ง 2 ช่อง = ทุกแพลตฟอร์ม</div>
+      </div>
       <div class="row" style="justify-content:flex-end;margin-top:14px">
         <button type="button" id="btnGamesCancel" class="btn ghost">ยกเลิก</button>
         <button type="button" id="btnGamesSave" class="btn primary">บันทึก</button>
@@ -2869,7 +2870,8 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
     $('gamesModalKey').textContent = key;
     document.querySelectorAll('#gamesModalPick input').forEach((x) => { x.checked = list.includes(x.value); });
     const plat = String(record.platform || '').toLowerCase();
-    $('gamesModalPlatform').value = (plat === 'pc' || plat === 'mobile') ? plat : '';
+    const platPicked = (plat === 'pc' || plat === 'mobile') ? [plat] : ['pc', 'mobile'];
+    document.querySelectorAll('#gamesModalPlatformPick input').forEach((x) => { x.checked = platPicked.includes(x.value); });
     $('gamesModal').classList.remove('hidden');
   }
   const closeGamesEditor = () => $('gamesModal').classList.add('hidden');
@@ -2880,7 +2882,9 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
     const picked = [...document.querySelectorAll('#gamesModalPick input:checked')].map((x) => x.value);
     const totalGames = document.querySelectorAll('#gamesModalPick input').length;
     const games = !picked.length ? 'none' : (picked.length === totalGames ? '*' : picked.join(','));
-    const platform = $('gamesModalPlatform').value;
+    const platPicked = [...document.querySelectorAll('#gamesModalPlatformPick input:checked')].map((x) => x.value);
+    if (!platPicked.length) { showToast('เลือกแพลตฟอร์มอย่างน้อย 1 ช่อง', true); return; }
+    const platform = platPicked.length === 2 ? '' : platPicked[0];
     setLoading(true, 'กำลังแก้เกม & แพลตฟอร์มที่ผูก...');
     try {
       await api('/api/admin/keys/games', { method: 'POST', body: JSON.stringify({ key: gamesEditKey, games }) });
