@@ -3013,24 +3013,39 @@ async function fetchGithubReleaseAsset(asset, env) {
   });
 }
 __name(fetchGithubReleaseAsset, "fetchGithubReleaseAsset");
-async function serveUpdateManifest(assetName, env) {
+async function serveUpdateManifest(assetName, env, request) {
   const found = await findGithubReleaseAsset(env, assetName);
   if (!found.asset) return json({ ok: false, reason: found.error || "asset_not_found" }, found.status || 404);
   const aRes = await fetchGithubReleaseAsset(found.asset, env);
   if (!aRes.ok) return json({ ok: false, reason: "asset_download_failed" }, 502);
-  const body = await aRes.text();
+  let body = await aRes.text();
+  try {
+    const m = JSON.parse(body);
+    const origin = request ? new URL(request.url).origin : "";
+    if (origin && m && typeof m === "object") {
+      if (m.url) m.github_url = m.url;
+      if (assetName === "apk-update.json" && m.file) {
+        const ver = m.versionCode || "latest";
+        m.url = `${origin}/api/v1/apk-update/file/${encodeURIComponent(String(ver))}/${encodeURIComponent(String(m.file))}`;
+      } else if (m.version && m.file) {
+        m.url = `${origin}/api/v1/pc-update/file/${encodeURIComponent(String(m.version))}/${encodeURIComponent(String(m.file))}`;
+      }
+      body = JSON.stringify(m);
+    }
+  } catch {
+  }
   return new Response(body, {
     status: 200,
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
   });
 }
 __name(serveUpdateManifest, "serveUpdateManifest");
-async function servePcUpdateManifest(env) {
-  return serveUpdateManifest("update.json", env);
+async function servePcUpdateManifest(env, request) {
+  return serveUpdateManifest("update.json", env, request);
 }
 __name(servePcUpdateManifest, "servePcUpdateManifest");
-async function serveApkUpdateManifest(env) {
-  return serveUpdateManifest("apk-update.json", env);
+async function serveApkUpdateManifest(env, request) {
+  return serveUpdateManifest("apk-update.json", env, request);
 }
 __name(serveApkUpdateManifest, "serveApkUpdateManifest");
 async function serveApkUpdateFile(versionCode, filename, env) {
@@ -3584,7 +3599,7 @@ var worker_default = {
         return json(latest);
       }
       if (request.method === "GET" && url.pathname === "/api/v1/apk-update/manifest") {
-        return serveApkUpdateManifest(env);
+        return serveApkUpdateManifest(env, request);
       }
       if (request.method === "GET" && url.pathname.startsWith("/api/v1/apk-update/file/")) {
         const rest = url.pathname.slice("/api/v1/apk-update/file/".length);
@@ -3599,7 +3614,7 @@ var worker_default = {
         }
         return serveApkUpdateFile(versionCode, filename, env);
       }      if (request.method === "GET" && url.pathname === "/api/v1/pc-update/manifest") {
-        return servePcUpdateManifest(env);
+        return servePcUpdateManifest(env, request);
       }
       if (request.method === "GET" && url.pathname.startsWith("/api/v1/pc-update/file/")) {
         const rest = url.pathname.slice("/api/v1/pc-update/file/".length);
