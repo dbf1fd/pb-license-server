@@ -3161,6 +3161,12 @@ async function serveUpdateManifest(assetName, env, request) {
   const aRes = await fetchGithubReleaseAsset(found.asset, env);
   if (!aRes.ok) return json({ ok: false, reason: "asset_download_failed" }, 502);
   let body = await aRes.text();
+  if (assetName !== "update.json" && assetName !== "apk-update.json") {
+    return new Response(body, {
+      status: 200,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+    });
+  }
   try {
     const m = JSON.parse(body);
     const origin = request ? new URL(request.url).origin : "";
