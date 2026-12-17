@@ -2963,9 +2963,9 @@ async function proxyDownload(url, filename) {
   });
 }
 __name(proxyDownload, "proxyDownload");
-async function findGithubReleaseAsset(env, assetName) {
-  const token = env.GITHUB_TOKEN || "";
-  const repo = env.GITHUB_RELEASES_REPO || "rlrclt/pb-native-releases";
+async function findGithubReleaseAsset(env, assetName, opts = {}) {
+  const token = opts.token !== undefined ? opts.token : (env.GITHUB_TOKEN || "");
+  const repo = opts.repo || env.GITHUB_RELEASES_REPO || "rlrclt/pb-native-releases";
   const ghHeaders = {
     "User-Agent": "pb-license-server",
     Accept: "application/vnd.github+json",
@@ -3001,8 +3001,8 @@ async function findGithubReleaseAsset(env, assetName) {
   return { error: "asset_not_found", status: 404 };
 }
 __name(findGithubReleaseAsset, "findGithubReleaseAsset");
-async function fetchGithubReleaseAsset(asset, env) {
-  const token = env.GITHUB_TOKEN || "";
+async function fetchGithubReleaseAsset(asset, env, opts = {}) {
+  const token = opts.token !== undefined ? opts.token : (env.GITHUB_TOKEN || "");
   return fetch(asset.url, {
     headers: {
       "User-Agent": "pb-license-server",
@@ -3066,6 +3066,54 @@ async function serveApkUpdateFile(versionCode, filename, env) {
   return new Response(binRes.body, { status: 200, headers });
 }
 __name(serveApkUpdateFile, "serveApkUpdateFile");
+async function servePbmobileUpdateManifest(env, request) {
+  const repo = env.PBMOBILE_RELEASES_REPO || "rlrclt/pbmobile-ch";
+  const token = env.PBMOBILE_GITHUB_TOKEN || env.GITHUB_TOKEN || "";
+  let found = await findGithubReleaseAsset(env, "pbmobile-pc-update.json", { repo, token });
+  if (!found.asset) found = await findGithubReleaseAsset(env, "update.json", { repo, token });
+  if (!found.asset) return json({ ok: false, reason: found.error || "asset_not_found" }, found.status || 404);
+  const aRes = await fetchGithubReleaseAsset(found.asset, env, { token });
+  if (!aRes.ok) return json({ ok: false, reason: "asset_download_failed" }, 502);
+  let manifest;
+  try {
+    manifest = JSON.parse(await aRes.text());
+  } catch {
+    return json({ ok: false, reason: "invalid_manifest" }, 502);
+  }
+  if (!manifest || typeof manifest !== "object" || !manifest.version || !manifest.file) {
+    return json({ ok: false, reason: "invalid_manifest" }, 502);
+  }
+  const origin = request ? new URL(request.url).origin : "";
+  if (manifest.url) manifest.github_url = manifest.url;
+  if (origin) {
+    manifest.url = `${origin}/api/v1/pbmobile-pc-update/file/${encodeURIComponent(String(manifest.version))}/${encodeURIComponent(String(manifest.file))}`;
+  }
+  return new Response(JSON.stringify(manifest), {
+    status: 200,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+  });
+}
+__name(servePbmobileUpdateManifest, "servePbmobileUpdateManifest");
+async function servePbmobilePcUpdateFile(ver, filename, env) {
+  if (!/^[0-9A-Za-z._-]+$/.test(ver) || !/^[A-Za-z0-9 ._-]+\.exe$/i.test(filename)) {
+    return json({ ok: false, reason: "invalid_request" }, 400);
+  }
+  const repo = env.PBMOBILE_RELEASES_REPO || "rlrclt/pbmobile-ch";
+  const token = env.PBMOBILE_GITHUB_TOKEN || env.GITHUB_TOKEN || "";
+  const found = await findGithubReleaseAsset(env, filename, { repo, token });
+  if (!found.asset) return json({ ok: false, reason: found.error || "asset_not_found" }, found.status || 404);
+  const binRes = await fetchGithubReleaseAsset(found.asset, env, { token });
+  if (!binRes.ok) return json({ ok: false, reason: "asset_download_failed" }, 502);
+  const headers = {
+    "Content-Type": "application/octet-stream",
+    "Content-Disposition": `attachment; filename="${filename}"`,
+    "Cache-Control": "no-store"
+  };
+  const len = binRes.headers.get("content-length") || (found.asset.size ? String(found.asset.size) : "");
+  if (len) headers["Content-Length"] = len;
+  return new Response(binRes.body, { status: 200, headers });
+}
+__name(servePbmobilePcUpdateFile, "servePbmobilePcUpdateFile");
 async function servePcUpdateFile(ver, filename, env) {
   if (!/^[0-9A-Za-z._-]+$/.test(ver) || !/^[A-Za-z0-9._-]+\.exe$/i.test(filename)) {
     return json({ ok: false, reason: "invalid_request" }, 400);
@@ -3613,7 +3661,23 @@ var worker_default = {
           return json({ ok: false, reason: "invalid_request" }, 400);
         }
         return serveApkUpdateFile(versionCode, filename, env);
-      }      if (request.method === "GET" && url.pathname === "/api/v1/pc-update/manifest") {
+      }      if (request.method === "GET" && url.pathname === "/api/v1/pbmobile-pc-update/manifest") {
+        return servePbmobileUpdateManifest(env, request);
+      }
+      if (request.method === "GET" && url.pathname.startsWith("/api/v1/pbmobile-pc-update/file/")) {
+        const rest = url.pathname.slice("/api/v1/pbmobile-pc-update/file/".length);
+        const parts = rest.split("/");
+        if (parts.length !== 2) return json({ ok: false, reason: "invalid_request" }, 400);
+        let ver = "", filename = "";
+        try {
+          ver = decodeURIComponent(parts[0]);
+          filename = decodeURIComponent(parts[1]);
+        } catch {
+          return json({ ok: false, reason: "invalid_request" }, 400);
+        }
+        return servePbmobilePcUpdateFile(ver, filename, env);
+      }
+      if (request.method === "GET" && url.pathname === "/api/v1/pc-update/manifest") {
         return servePcUpdateManifest(env, request);
       }
       if (request.method === "GET" && url.pathname.startsWith("/api/v1/pc-update/file/")) {
