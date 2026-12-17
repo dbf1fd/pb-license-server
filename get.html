@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PB-LICENSE // ดาวน์โหลดโปรแกรม</title>
+  <style>
+    :root {
+      --bg: #0a0b0f;
+      --panel: #11131a;
+      --panel-2: #161923;
+      --border: #232735;
+      --border-2: #2d3345;
+      --text: #e6e9f2;
+      --muted: #8b93a7;
+      --accent: #8b5cf6;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --crit: #ff5c72;
+      --mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+      --sans: 'Inter', system-ui, 'Segoe UI', Tahoma, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: var(--sans);
+      font-size: 14px;
+      color: var(--text);
+      background:
+        radial-gradient(1100px 550px at 85% -10%, rgba(139, 92, 246, .14), transparent 60%),
+        radial-gradient(800px 450px at 0% 110%, rgba(34, 211, 238, .08), transparent 60%),
+        var(--bg);
+    }
+    .card {
+      width: min(520px, 100%);
+      background: linear-gradient(180deg, var(--panel), #0d0f15);
+      border: 1px solid var(--border-2);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 0 0 0 1px rgba(139, 92, 246, .08) inset;
+    }
+    .brand { margin: 0; font-family: var(--mono); font-size: 22px; letter-spacing: 2px; }
+    .brand span { color: var(--accent); }
+    .sub { margin: 4px 0 22px; color: var(--muted); font-family: var(--mono); font-size: 11px; letter-spacing: 3px; }
+    .field { display: grid; gap: 8px; }
+    .field > span { font-size: 12px; color: var(--muted); }
+    input {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font: inherit;
+      font-family: var(--mono);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139, 92, 246, .18); }
+    input::placeholder { color: #5d6475; letter-spacing: 0; text-transform: none; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-2);
+      background: var(--panel-2);
+      color: var(--text);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: filter .15s, background .15s, border-color .15s;
+    }
+    .btn:hover { border-color: #3b4258; background: #1b1f2b; }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), #6d3ff2); border-color: transparent; color: #fff; }
+    .btn.primary:hover { filter: brightness(1.1); }
+    .btn[disabled] { opacity: .45; cursor: not-allowed; }
+    .btn.primary[disabled]:hover { filter: none; }
+    .btn.ghost { background: transparent; }
+    .result { margin-top: 18px; }
+    .hidden { display: none !important; }
+    .msg { padding: 12px; border-radius: 8px; font-size: 13px; line-height: 1.5; }
+    .msg.err { border: 1px solid rgba(255, 92, 114, .4); background: rgba(255, 92, 114, .08); color: var(--crit); }
+    .msg.ok { border: 1px solid rgba(52, 211, 153, .4); background: rgba(52, 211, 153, .07); color: var(--ok); }
+    .info { border: 1px solid var(--border-2); border-radius: 10px; background: var(--panel-2); padding: 14px; }
+    .info-row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+    .info-row:last-child { border-bottom: 0; }
+    .info-row .k { color: var(--muted); }
+    .info-row .v { font-family: var(--mono); text-align: right; }
+    .badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--border-2); background: var(--panel); color: var(--muted); }
+    .badge.ok { color: var(--ok); border-color: rgba(52, 211, 153, .4); background: rgba(52, 211, 153, .1); }
+    .note { margin-top: 14px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); border-top-color: #fff; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1 class="brand">PB<span>-LICENSE</span></h1>
+    <p class="sub">DOWNLOAD ACCESS // KEY REQUIRED</p>
+
+    <div class="field">
+      <span>กรอกคีย์ใบอนุญาตของคุณ</span>
+      <input id="key" placeholder="เช่น VIP-2026 หรือคีย์ที่ได้รับจากผู้ขาย" autocomplete="off" spellcheck="false" />
+    </div>
+    <button id="btnCheck" class="btn primary">ตรวจสอบคีย์</button>
+
+    <div id="result" class="result"></div>
+
+    <p class="note">ต้องใช้คีย์ที่ยังไม่หมดอายุและไม่ถูกแบน/ระงับ · ดาวน์โหลดได้เฉพาะโปรแกรมที่ผูกกับคีย์ของคุณ</p>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const GAMES = {
+    shootingpoint: { label: 'ShootingPoint', short: 'PB' },
+    sfgo: { label: 'Special Force GO', short: 'SFGO' },
+    pbmobile: { label: 'PBMobile.ch (INDO)', short: 'PBM' },
+  sdplus: { label: 'SDPLUS (SF Plus)', short: 'SDPLUS' },
+  };
+  const gameMeta = (g) => GAMES[g] || { label: g || 'ไม่ระบุ', short: String(g || '?').toUpperCase() };
+  const REASON_TH = {
+    key_not_found: 'ไม่พบคีย์นี้ในระบบ ตรวจสอบแล้วลองใหม่อีกครั้ง',
+    key_revoked: 'คีย์นี้ถูกแบนหรือระงับอยู่ ติดต่อผู้ขายเพื่อปลดระงับ',
+    key_expired: 'คีย์นี้หมดอายุแล้ว กรุณาต่ออายุหรือซื้อคีย์ใหม่',
+    key_frozen: 'คีย์นี้ถูกระงับชั่วคราว ติดต่อผู้ขายเพื่อปลดระงับ',
+    invalid_ticket: 'ลิงก์ดาวน์โหลดหมดอายุ กรุณาตรวจสอบคีย์ใหม่',
+    release_not_found: 'ยังไม่มีเวอร์ชันโปรแกรมที่เผยแพร่สำหรับดาวน์โหลด',
+    missing_key: 'กรุณากรอกคีย์ก่อนตรวจสอบ',
+    no_games_bound: 'คีย์นี้ไม่ได้ผูกกับเกมใด ติดต่อผู้ขายเพื่อเลือกเกมให้คีย์',
+    wrong_game: 'คีย์นี้ไม่ได้ผูกกับเกมนี้',
+  };
+  const toDate = (ts) => {
+    if (ts === null || ts === undefined || ts === '') return null;
+    if (typeof ts === 'number') return new Date(ts < 1e12 ? ts * 1000 : ts);
+    const n = Number(ts);
+    if (!Number.isNaN(n)) return new Date(n < 1e12 ? n * 1000 : n);
+    const d = new Date(ts);
+    return Number.isNaN(d.getTime()) ? null : d;
+  };
+  const fmtTs = (ts) => {
+    const d = toDate(ts);
+    return d ? d.toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+  };
+  const remainText = (ts) => {
+    const d = toDate(ts);
+    if (!d) return 'ถาวร / ไม่มีวันหมดอายุ';
+    const ms = d.getTime() - Date.now();
+    if (ms <= 0) return 'หมดอายุแล้ว';
+    const m = Math.floor(ms / 60000), h = Math.floor(m / 60), dd = Math.floor(h / 24);
+    if (dd > 0) return `เหลือ ${dd} ว ${h % 24} ชม.`;
+    if (h > 0) return `เหลือ ${h} ชม. ${m % 60} น.`;
+    return `เหลือ ${m} น.`;
+  };
+  const showErr = (msg) => {
+    $('result').innerHTML = '<div class="msg err">' + esc(msg) + '</div>';
+  };
+
+  const check = async () => {
+    const key = $('key').value.trim();
+    if (!key) { showErr(REASON_TH.missing_key); return; }
+    const btn = $('btnCheck');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> กำลังตรวจสอบ...';
+    $('result').innerHTML = '';
+    try {
+      const res = await fetch('/api/v1/download-ticket', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        showErr(REASON_TH[data.reason] || ('ตรวจสอบไม่สำเร็จ: ' + (data.reason || res.status)));
+        return;
+      }
+      const gameList = Array.isArray(data.games) && data.games.length ? data.games : [data.game];
+      const downloads = Array.isArray(data.downloads) && data.downloads.length
+        ? data.downloads
+        : data.download_path ? [{ label: 'ดาวน์โหลดโปรแกรม', path: data.download_path }] : [];
+      $('result').innerHTML = `
+        <div class="info">
+          <div class="info-row"><span class="k">คีย์</span><span class="v">${esc(key.toUpperCase())}</span></div>
+          <div class="info-row"><span class="k">เกม</span><span class="v">${gameList.map((x) => { const m = gameMeta(x); return esc(m.label) + ' <span class="badge ok">' + esc(m.short) + '</span>'; }).join(' ')}</span></div>
+          <div class="info-row"><span class="k">แพ็กเกจ</span><span class="v">${esc(data.plan || '-')}</span></div>
+          <div class="info-row"><span class="k">หมดอายุ</span><span class="v">${fmtTs(data.expires_at)} · ${remainText(data.expires_at)}</span></div>
+          <div class="info-row"><span class="k">${downloads.length ? 'ลิงก์โปรแกรม' : 'เวอร์ชันล่าสุด'}</span><span class="v">${downloads.length ? esc(downloads.map((d) => d.label).join(' · ')) : (data.version ? 'v' + esc(data.version) : 'ลิงก์ตรงจากแอดมิน')}</span></div>
+        </div>
+        ${downloads.length
+          ? downloads.map((d, i) => `<a class="btn ${i === 0 ? 'primary' : ''}" href="${esc(d.path)}">${esc(d.label || 'ดาวน์โหลด')}</a>`).join('')
+          : '<div class="msg err" style="margin-top:12px">ยังไม่มีลิงก์ดาวน์โหลดให้ในขณะนี้</div>'}
+        <div class="note">ลิงก์ดาวน์โหลดมีอายุ 5 นาที · ถ้าหมดอายุ ตรวจสอบคีย์ใหม่</div>`;
+    } catch (e) {
+      showErr('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'ตรวจสอบคีย์';
+    }
+  };
+
+  $('btnCheck').addEventListener('click', check);
+  $('key').addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+ALTER TABLE keys ADD COLUMN hwid_reset_code TEXT NOT NULL DEFAULT '';

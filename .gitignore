@@ -1,0 +1,14 @@
+# Cloudflare / local caches
+.wrangler/
+node_modules/
+
+# Local database dumps and exports (may contain customer data)
+license-server/live-download/_backup/d1-*.sql
+license-server/live-download/_backup/snapshot-*.json
+license-server/live-download/_backup/_resync-d1.sql
+keys_out.json
+artifacts/tmp/
+
+# Old worker snapshots (history is in git)
+license-server/live-download/worker.bak-*.js
+license-server/live-download/worker.live-backup.js

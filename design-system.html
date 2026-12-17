@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PB-LICENSE — Design System</title>
+  <link rel="stylesheet" href="design-system.css" />
+  <style>
+    /* showcase-only helpers */
+    .app { height: 100vh; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .swatch { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--panel); }
+    .swatch i { display: block; height: 38px; }
+    .swatch div { padding: 5px 8px; font-size: 11px; }
+    .swatch code { display: block; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    .spec-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .type-row { display: flex; align-items: baseline; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+    .type-row span:last-child { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    .demo-block { padding: 10px 11px; display: grid; gap: 8px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="traffic"><i class="tl-r"></i><i class="tl-y"></i><i class="tl-g"></i><span class="app-name">PB-License DS</span></div>
+    <nav class="tabs">
+      <button class="tab active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Colors</button>
+      <button class="tab"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>Typography</button>
+      <button class="tab"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 12h8"/></svg>Components</button>
+      <button class="tab"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>Data</button>
+      <button class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>Shell</button>
+    </nav>
+    <div class="side-foot">
+      <button class="btn ghost">รีเฟรช</button>
+      <button class="btn ghost">ออก</button>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="toolbar">
+      <h1>Design System</h1>
+      <p>PB-LICENSE · macOS Dark IDE · design-system.css</p>
+    </header>
+    <main>
+      <!-- COLORS -->
+      <div class="card">
+        <div class="card-head"><h2>Colors</h2><span class="hint">semantic tokens → ใช้ผ่าน var() เท่านั้น</span></div>
+        <div class="card-body">
+          <div class="swatch-grid">
+            <div class="swatch"><i style="background:var(--bg)"></i><div>Background<code>--bg #101012</code></div></div>
+            <div class="swatch"><i style="background:var(--sidebar)"></i><div>Sidebar<code>--sidebar #18181b</code></div></div>
+            <div class="swatch"><i style="background:var(--panel)"></i><div>Panel<code>--panel #1c1c1f</code></div></div>
+            <div class="swatch"><i style="background:var(--panel-2)"></i><div>Panel 2<code>--panel-2 #252529</code></div></div>
+            <div class="swatch"><i style="background:var(--accent)"></i><div>Accent<code>--accent #0a84ff</code></div></div>
+            <div class="swatch"><i style="background:var(--accent-2)"></i><div>Accent 2<code>--accent-2 #64d2ff</code></div></div>
+            <div class="swatch"><i style="background:var(--brand)"></i><div>Brand / PB<code>--brand #bf5af2</code></div></div>
+            <div class="swatch"><i style="background:var(--ok)"></i><div>Success<code>--ok #30d158</code></div></div>
+            <div class="swatch"><i style="background:var(--warn)"></i><div>Warning<code>--warn #ffd60a</code></div></div>
+            <div class="swatch"><i style="background:var(--crit)"></i><div>Danger<code>--crit #ff453a</code></div></div>
+            <div class="swatch"><i style="background:var(--info)"></i><div>Info<code>--info #64d2ff</code></div></div>
+            <div class="swatch"><i style="background:var(--game-sfgo)"></i><div>Game SFGO<code>--game-sfgo #1f5fc0</code></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TYPOGRAPHY -->
+      <div class="card">
+        <div class="card-head"><h2>Typography</h2><span class="hint">SF Pro / Inter · Mono สำหรับข้อมูล</span></div>
+        <div class="card-body">
+          <div class="type-row"><span style="font-size:20px;font-weight:700">Heading XL — 20px Bold</span><span>--fs-xl</span></div>
+          <div class="type-row"><span style="font-size:15px;font-weight:600">Heading LG — 15px Semibold</span><span>--fs-lg</span></div>
+          <div class="type-row"><span style="font-size:13px">Body — 13px Regular ข้อความทั่วไปในระบบ</span><span>--fs-md</span></div>
+          <div class="type-row"><span style="font-size:12px;color:var(--muted)">Caption — 12px Muted</span><span>--fs-sm</span></div>
+          <div class="type-row"><span style="font-size:11px;color:var(--muted)">Label — 11px Muted</span><span>--fs-xs</span></div>
+          <div class="type-row"><span class="mono" style="font-size:13px;font-weight:600">YORU-5CAA-B55C-F470</span><span>--mono / key-cell</span></div>
+        </div>
+      </div>
+
+      <!-- COMPONENTS -->
+      <div class="dash">
+        <div class="card c6">
+          <div class="card-head"><h2>Buttons</h2><span class="hint">1 primary ต่อพื้นที่</span></div>
+          <div class="card-body">
+            <div class="spec-row">
+              <button class="btn primary">สร้างคีย์</button>
+              <button class="btn">บันทึก</button>
+              <button class="btn ghost">ยกเลิก</button>
+              <button class="btn danger">ลบ</button>
+              <button class="btn warn">ระงับ</button>
+              <button class="btn ok">ปลดแบน</button>
+              <button class="btn xs">ขนาดเล็ก</button>
+              <button class="btn" disabled>ปิดใช้</button>
+            </div>
+            <div class="spec-row">
+              <button class="icon-btn" title="คัดลอก"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+              <button class="icon-btn warn" title="ระงับ"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
+              <button class="icon-btn ok" title="ปลดระงับ"><svg viewBox="0 0 24 24"><path d="M6 3l14 9-14 9V3z"/></svg></button>
+              <button class="icon-btn danger" title="ลบ"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+            </div>
+            <div class="segmented">
+              <button class="active">แผงข้อความ</button>
+              <button>ข้อความอัตโนมัติ</button>
+              <button>ลายน้ำ</button>
+              <button>สถานะระบบ</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card c6">
+          <div class="card-head"><h2>Form</h2><span class="hint">label เหนือ input เสมอ</span></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <label class="field"><span>เกม</span><select><option>ShootingPoint (PB)</option><option>Special Force GO</option></select></label>
+              <label class="field"><span>แพ็กเกจ</span><select><option>7 วัน</option><option>30 วัน</option></select></label>
+              <label class="field"><span>จำนวน</span><input type="number" value="1" /></label>
+              <label class="field"><span>คีย์กำหนดเอง</span><input class="mono" placeholder="VIP-2026" /></label>
+            </div>
+            <div class="spec-row" style="margin-top:8px">
+              <label class="field" style="flex:1"><span>ค้นหา</span><input placeholder="ค้นหาคีย์ / โน้ต / HWID" /></label>
+              <label class="field"><span>สถานะ</span><select><option>ทุกสถานะ</option></select></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Badges & Chips</h2><span class="hint">สี + ข้อความเสมอ</span></div>
+        <div class="card-body spec-row">
+          <span class="badge active">ใช้งานอยู่</span>
+          <span class="badge unused">ยังไม่ถูกใช้</span>
+          <span class="badge expired">หมดอายุ</span>
+          <span class="badge revoked">ถูกแบน</span>
+          <span class="badge game-pb">PB</span>
+          <span class="badge game-sfgo">SFGO</span>
+          <span class="chip-checks"><label>{game}</label><label>{key}</label><label>{plan}</label></span>
+        </div>
+      </div>
+
+      <div class="dash">
+        <div class="card c5">
+          <div class="card-head"><h2>KPI & Chart</h2><span class="hint">ตัวเลข mono</span></div>
+          <div class="card-body">
+            <div class="dash-kpis">
+              <div class="kpi"><span class="kpi-l">ใช้งานอยู่ตอนนี้</span><span class="kpi-v ok">42</span></div>
+              <div class="kpi"><span class="kpi-l">หมดอายุแล้ว</span><span class="kpi-v danger">128</span></div>
+              <div class="kpi"><span class="kpi-l">ถูกระงับ</span><span class="kpi-v warn">3</span></div>
+              <div class="kpi"><span class="kpi-l">คีย์ถาวร</span><span class="kpi-v">7</span></div>
+            </div>
+            <div class="bar-chart small" style="margin-top:10px">
+              <div class="bar-col"><span class="bar-val">4</span><div class="bar-fill" style="height:40%"></div><span class="bar-lab">10</span></div>
+              <div class="bar-col"><span class="bar-val">11</span><div class="bar-fill" style="height:100%"></div><span class="bar-lab">11</span></div>
+              <div class="bar-col"><span class="bar-val">7</span><div class="bar-fill" style="height:64%"></div><span class="bar-lab">12</span></div>
+              <div class="bar-col"><span class="bar-val">3</span><div class="bar-fill" style="height:28%"></div><span class="bar-lab">13</span></div>
+              <div class="bar-col"><span class="bar-val">9</span><div class="bar-fill" style="height:82%"></div><span class="bar-lab">14</span></div>
+              <div class="bar-col"><span class="bar-val">6</span><div class="bar-fill" style="height:55%"></div><span class="bar-lab">15</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card c7">
+          <div class="card-head"><h2>Data Rows</h2><span class="hint">dash-row</span></div>
+          <div class="card-body dash-list">
+            <div class="dash-row"><div class="dr-main">สร้างคีย์<div class="dr-sub">YORU-BD75-3FAB-AFC8 · shootingpoint 3h</div></div><div class="dr-val">3</div></div>
+            <div class="dash-row"><div class="dr-main">เปิดใช้งานครั้งแรก<div class="dr-sub">YORU-16FC-89BF-D15E</div></div><div class="dr-val">1</div></div>
+            <div class="dash-row"><div class="dr-main">requests วันนี้<div class="dr-sub">โควตาฟรี 100,000 req/วัน</div></div><div class="dr-val">429 · 0.43%</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Table</h2><span class="hint">sticky header · dense 6px</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>คีย์</th><th>เกม</th><th>แพ็กเกจ</th><th>สถานะ</th><th>HWID</th><th>หมดอายุ</th><th>จัดการ</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span class="key-cell">YORU-5CAA-B55C-F470</span><span class="sub">สร้าง 15 ธ.ค. 14:20</span></td>
+                <td><span class="badge game-sfgo">SFGO</span></td>
+                <td class="mono">7d</td>
+                <td><span class="badge active">ใช้งานอยู่</span></td>
+                <td class="mono muted">a1b2c3d4e5f6…</td>
+                <td>22 ธ.ค. 14:20<span class="sub">เหลือ 6 ว 23 ชม.</span></td>
+                <td><div class="actions">
+                  <button class="icon-btn" title="คัดลอก"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                  <span class="sep"></span>
+                  <button class="icon-btn danger" title="ลบ"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+                </div></td>
+              </tr>
+              <tr>
+                <td><span class="key-cell">YORU-C3CB-5556-DF3B</span><span class="sub">สร้าง 15 ธ.ค. 14:20</span></td>
+                <td><span class="badge game-pb">PB</span></td>
+                <td class="mono">3h</td>
+                <td><span class="badge unused">ยังไม่ถูกใช้</span></td>
+                <td class="mono muted">-</td>
+                <td class="muted">-<span class="sub">ยังไม่เปิดใช้งาน</span></td>
+                <td><div class="actions"><button class="icon-btn" title="คัดลอก"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dash">
+        <div class="card c6">
+          <div class="card-head"><h2>Discord Embed Preview</h2><span class="hint">brand border 3px</span></div>
+          <div class="card-body">
+            <div class="discord-embed">
+              <div class="de-title">YORU — Special Force GO</div>
+              <div class="de-desc">คีย์ของคุณ: <code>YORU-16FC-89BF-D15E</code>
+Plan: 7 วัน · สถานะ: ใช้งานได้</div>
+              <div class="de-footer">YORU Automated System</div>
+            </div>
+          </div>
+        </div>
+        <div class="card c6">
+          <div class="card-head"><h2>Login Card</h2><span class="hint">glass panel 360px</span></div>
+          <div class="card-body" style="background:radial-gradient(400px 200px at 50% 0%,rgba(10,132,255,.14),transparent 70%)">
+            <form class="login-card" style="width:100%;margin:0 auto" onsubmit="return false">
+              <h1>PB<span>-LICENSE</span></h1>
+              <p>ระบบจัดการคีย์และข้อความบอท</p>
+              <input type="password" placeholder="ใส่ Admin Key เพื่อเข้าสู่ระบบ" />
+              <button class="btn primary" type="submit">เข้าสู่ระบบ</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Tokens Cheat Sheet</h2><span class="hint">ดูเต็มใน design-system.css</span></div>
+        <div class="card-body dash-list">
+          <div class="dash-row"><span class="dr-main">Spacing</span><span class="dr-val mono">2 · 4 · 6 · 8 · 10 · 12 · 14 · 16 · 20 · 24</span></div>
+          <div class="dash-row"><span class="dr-main">Radius</span><span class="dr-val mono">4 · 6 · 8 · 10 · 14 · 999</span></div>
+          <div class="dash-row"><span class="dr-main">Motion</span><span class="dr-val mono">120ms / 200ms · cubic-bezier(.2,.8,.2,1)</span></div>
+          <div class="dash-row"><span class="dr-main">Sidebar / Toolbar</span><span class="dr-val mono">208px / 44px</span></div>
+          <div class="dash-row"><span class="dr-main">Focus ring</span><span class="dr-val mono">0 0 0 2.5px rgba(10,132,255,.28)</span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,3032 @@
+﻿<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PB-LICENSE // Admin Terminal</title>
+  <style>
+:root {
+  --bg: #101012;
+  --sidebar: #18181b;
+  --panel: #1c1c1f;
+  --panel-2: #252529;
+  --panel-3: #2c2c31;
+  --border: rgba(255,255,255,.075);
+  --border-2: rgba(255,255,255,.13);
+  --text: #f2f2f5;
+  --muted: #9191a0;
+  --accent: #0a84ff;
+  --accent-2: #64d2ff;
+  --ok: #30d158;
+  --warn: #ffd60a;
+  --crit: #ff453a;
+  --info: #64d2ff;
+  --brand: #bf5af2;
+  --game-pb: #bf5af2;
+  --game-sfgo: #1f5fc0;
+  --game-sdplus: #e8a33a;
+  --radius: 10px;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Tahoma, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+.mono { font-family: var(--mono); }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
+.row { display: flex; align-items: center; gap: 8px; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- controls ---------- */
+input, select, textarea {
+  background: rgba(255,255,255,.055);
+  border: 1px solid var(--border-2);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color .12s, box-shadow .12s, background .12s;
+  min-height: 28px;
+}
+textarea { min-height: 0; }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2.5px rgba(10,132,255,.28);
+  background: rgba(255,255,255,.075);
+}
+input::placeholder, textarea::placeholder { color: #5e5e6b; }
+select { cursor: pointer; }
+select option { background: #242428; color: var(--text); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: rgba(255,255,255,.085);
+  border: 1px solid var(--border-2);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: 28px;
+  transition: background .12s, border-color .12s, transform .04s;
+}
+.btn:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.2); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); border-color: transparent; color: #fff; font-weight: 600; }
+.btn.primary:hover { background: #2492ff; }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.ghost:hover { background: rgba(255,255,255,.08); color: var(--text); }
+.btn.danger { border-color: rgba(255,69,58,.4); color: var(--crit); background: rgba(255,69,58,.08); }
+.btn.danger:hover { background: rgba(255,69,58,.18); }
+.btn.warn { border-color: rgba(255,214,10,.4); color: var(--warn); background: rgba(255,214,10,.08); }
+.btn.ok { border-color: rgba(48,209,88,.4); color: var(--ok); background: rgba(48,209,88,.08); }
+.btn.xs { padding: 2px 7px; font-size: 11.5px; min-height: 24px; border-radius: 5px; }
+
+/* ---------- login ---------- */
+.login-gate {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(700px 380px at 50% 0%, rgba(10,132,255,.14), transparent 70%),
+    var(--bg);
+}
+.login-card {
+  width: min(360px, 100%);
+  background: rgba(38,38,42,.92);
+  border: 1px solid var(--border-2);
+  border-radius: 14px;
+  padding: 26px 24px 22px;
+  box-shadow: 0 24px 70px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.07) inset;
+  backdrop-filter: blur(24px);
+}
+.login-card h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .3px; }
+.login-card h1 span { color: var(--accent-2); font-weight: 500; }
+.login-card p { margin: 4px 0 18px; color: var(--muted); font-size: 12px; }
+.login-card input { width: 100%; margin-bottom: 10px; }
+.login-card button { width: 100%; }
+.login-err { min-height: 16px; margin-top: 8px; color: var(--crit); font-size: 11.5px; }
+
+/* ---------- macOS app shell ---------- */
+#dashboard.app {
+  height: 100%;
+  display: flex;
+  background: var(--bg);
+}
+.sidebar {
+  width: 208px;
+  flex-shrink: 0;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 10px 8px 8px;
+  gap: 6px;
+}
+.traffic { display: flex; align-items: center; gap: 6px; padding: 4px 6px 10px; }
+.traffic i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.traffic .tl-r { background: #ff5f57; }
+.traffic .tl-y { background: #febc2e; }
+.traffic .tl-g { background: #28c840; }
+.traffic .app-name { margin-left: 6px; font-size: 11.5px; font-weight: 600; color: #b9b9c3; letter-spacing: .2px; }
+.tabs { display: flex; flex-direction: column; gap: 1px; flex: 1; overflow-y: auto; }
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: #b4b4bf;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 6px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tab svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .8; flex-shrink: 0; }
+.tab:hover { background: rgba(255,255,255,.055); color: var(--text); }
+.tab.active { background: rgba(10,132,255,.22); color: #fff; }
+.tab.active svg { color: var(--accent-2); opacity: 1; }
+.tab .count {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 10px;
+  background: rgba(255,255,255,.09);
+  padding: 1px 6px;
+  border-radius: 99px;
+  color: #c9c9d3;
+}
+.side-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding-top: 8px; border-top: 1px solid var(--border); }
+.side-foot .btn { font-size: 11.5px; min-height: 26px; }
+.side-foot .btn.ghost { background: rgba(255,255,255,.055); color: var(--muted); }
+
+.workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.toolbar {
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  background: rgba(24,24,27,.86);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.toolbar h1 { margin: 0; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.toolbar p { margin: 0; font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-left: 1px solid var(--border-2); padding-left: 10px; }
+main { flex: 1; min-height: 0; overflow: auto; padding: 12px 14px 40px; width: 100%; }
+
+/* ---------- cards / dense blocks ---------- */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 11px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,.018);
+  min-height: 34px;
+}
+.card-head h2 { margin: 0; font-size: 12.5px; font-weight: 600; }
+.card-head .hint { color: var(--muted); font-size: 11px; }
+.card-body { padding: 10px 11px; }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.stat { background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.stat-label { color: var(--muted); font-size: 11px; }
+.stat-val { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+.stat.ok .stat-val { color: var(--ok); }
+.stat.warn .stat-val { color: var(--warn); }
+.stat.danger .stat-val { color: var(--crit); }
+
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; align-items: end; }
+.orders-form { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.orders-form .field > input, .orders-form .field > select { width: 100%; min-width: 0; max-width: 100%; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field > span { font-size: 11px; color: var(--muted); }
+.form-actions { display: flex; gap: 6px; align-items: center; }
+.gen-out {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  background: #0c0c0e;
+  border: 1px dashed var(--border-2);
+  border-radius: 7px;
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 170px;
+  overflow: auto;
+}
+.filters { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+/* ---------- tables ---------- */
+.table-wrap { overflow: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 900px; font-size: 12.5px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th { color: var(--muted); font-weight: 500; font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; background: #1e1e22; position: sticky; top: 0; z-index: 1; }
+tbody tr:hover { background: rgba(255,255,255,.035); }
+tbody tr:last-child td { border-bottom: 0; }
+td.empty { text-align: center; color: var(--muted); padding: 22px; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--border-2);
+  background: var(--panel-2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.badge.active { color: var(--ok); border-color: rgba(48,209,88,.4); background: rgba(48,209,88,.12); }
+.badge.unused { color: var(--info); border-color: rgba(100,210,255,.4); background: rgba(100,210,255,.1); }
+.badge.revoked { color: var(--crit); border-color: rgba(255,69,58,.4); background: rgba(255,69,58,.1); }
+.badge.expired { color: var(--warn); border-color: rgba(255,214,10,.4); background: rgba(255,214,10,.1); }
+
+.key-cell { font-family: var(--mono); font-weight: 600; letter-spacing: .2px; font-size: 12px; }
+.sub { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.ban-reason { display: block; font-size: 10.5px; color: var(--crit); margin-top: 2px; max-width: 220px; }
+.actions { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.actions .sep { width: 1px; height: 16px; background: var(--border-2); margin: 0 2px; }
+.game-edit { display: inline-flex; flex-wrap: wrap; gap: 4px; background: none; border: 0; padding: 0; cursor: pointer; }
+
+.dl-group { border: 1px solid var(--border); border-radius: 8px; padding: 9px; display: grid; gap: 7px; background: rgba(255,255,255,.015); }
+.dl-head { font-weight: 600; display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.dl-rows { display: grid; gap: 6px; }
+.dl-row { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(220px, 2fr) auto; gap: 6px; align-items: center; }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border-radius: 5px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background .12s, border-color .12s;
+}
+.icon-btn:hover { background: rgba(255,255,255,.14); border-color: var(--border-2); }
+.icon-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn.warn { color: var(--warn); }
+.icon-btn.warn:hover { background: rgba(255,214,10,.16); }
+.icon-btn.ok { color: var(--ok); }
+.icon-btn.ok:hover { background: rgba(48,209,88,.16); }
+.icon-btn.danger { color: var(--crit); }
+.icon-btn.danger:hover { background: rgba(255,69,58,.16); }
+
+/* ---------- panel editor ---------- */
+.bot-console { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 12px; align-items: start; }
+.bot-side { display: flex; flex-direction: column; gap: 8px; position: sticky; top: 0; }
+.bot-main { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.panel-list { display: flex; flex-direction: column; gap: 4px; max-height: 360px; overflow: auto; }
+.panel-item { border: 1px solid transparent; border-radius: 6px; padding: 5px 8px; cursor: pointer; background: rgba(255,255,255,.035); transition: .1s; }
+.panel-item:hover { background: rgba(255,255,255,.075); }
+.panel-item.active { border-color: rgba(10,132,255,.55); background: rgba(10,132,255,.16); }
+.panel-item .pi-name { font-weight: 600; font-size: 12px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.panel-item .pi-meta { font-size: 10.5px; color: var(--muted); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.panel-item .pi-btn { font-size: 10px; color: var(--muted); }
+.panel-target-box { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; padding: 8px 10px; border: 1px dashed var(--border-2); border-radius: 8px; background: rgba(255,255,255,.018); }
+.target-chip { font-family: var(--mono); font-size: 11px; padding: 4px 9px; border-radius: 99px; border: 1px solid var(--border-2); }
+.target-chip.ok { color: var(--ok); border-color: rgba(48,209,88,.4); background: rgba(48,209,88,.1); }
+.target-chip.warn { color: var(--warn); border-color: rgba(255,214,10,.4); background: rgba(255,214,10,.1); }
+.target-chip.muted { color: var(--muted); }
+.step-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.panel-editor { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(260px, 380px); gap: 10px; align-items: start; }
+.panel-form { display: grid; gap: 8px; min-width: 0; }
+.panel-savebar { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.btn-builder { display: flex; flex-direction: column; gap: 4px; }
+.bb-row { display: grid; grid-template-columns: 20px 118px minmax(0,1fr) 50px 90px; gap: 6px; align-items: center; border: 1px solid var(--border); border-radius: 6px; padding: 4px 7px; background: rgba(255,255,255,.025); }
+.bb-row.off { opacity: .45; }
+.bb-row input, .bb-row select { background: rgba(0,0,0,.25); font-size: 11.5px; padding: 3px 6px; min-height: 24px; }
+.bb-name { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preview-buttons { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.preview-buttons span { font-size: 11px; padding: 4px 9px; border-radius: 4px; background: #4e5058; color: #fff; }
+.preview-buttons span.s1 { background: #5865f2; }
+.preview-buttons span.s3 { background: #248046; }
+.preview-buttons span.s4 { background: #da373c; }
+.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 6px; }
+.tpl-card { border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; background: rgba(255,255,255,.025); cursor: pointer; transition: .1s; }
+.tpl-card:hover { border-color: #5865f2; background: rgba(88,101,242,.1); }
+.tpl-card.active { border-color: var(--ok); }
+.tpl-card .tp-name { font-size: 11.5px; font-weight: 600; display: block; margin-bottom: 2px; }
+.tpl-card .tp-snip { font-size: 10.5px; color: var(--muted); display: block; max-height: 42px; overflow: hidden; line-height: 1.3; white-space: pre-wrap; }
+.chip-checks { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip-checks label { display: inline-flex; gap: 4px; align-items: center; border: 1px solid var(--border-2); padding: 2px 7px; border-radius: 99px; font-size: 11px; cursor: pointer; font-family: var(--mono); }
+.chip-checks label:hover { border-color: var(--accent); background: rgba(10,132,255,.14); }
+.md-tools { display: flex; gap: 3px; margin-bottom: 4px; flex-wrap: wrap; }
+.md-tools .btn { min-width: 26px; padding: 2px 6px; min-height: 22px; font-size: 11px; }
+.advanced summary { cursor: pointer; color: var(--muted); font-size: 11.5px; }
+.preview-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.preview-content { font-size: 12px; margin-bottom: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.preview-content:empty { display: none; }
+.mention { color: #c9cdfb; background: rgba(88,101,242,.25); border-radius: 3px; padding: 0 2px; }
+.discord-embed { background: #313338; border-left: 3px solid var(--brand); border-radius: 4px; padding: 10px 12px; min-height: 90px; }
+.discord-embed .de-title { font-weight: 700; margin-bottom: 4px; overflow-wrap: anywhere; }
+.discord-embed .de-desc { font-size: 12px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.discord-embed .de-desc code { background: #1e1f22; padding: 1px 4px; border-radius: 3px; font-family: var(--mono); font-size: 11.5px; }
+.discord-embed .de-footer { margin-top: 8px; font-size: 10.5px; color: #b5bac1; overflow-wrap: anywhere; }
+
+/* ---------- tools segmented sub-tabs ---------- */
+.subtabs { display: inline-flex; gap: 2px; padding: 2px; background: rgba(255,255,255,.055); border-radius: 7px; margin-bottom: 9px; flex-wrap: wrap; }
+.subtab { background: transparent; border: 0; color: var(--muted); padding: 4px 11px; border-radius: 5px; font: inherit; font-size: 12px; cursor: pointer; }
+.subtab:hover { color: var(--text); }
+.subtab.active { background: rgba(255,255,255,.13); color: #fff; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.tool-pane { display: block; }
+.tool-pane.hidden { display: none; }
+
+/* ---------- dashboard dense grid ---------- */
+.dash { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 9px; align-items: start; }
+.dash .card { margin-bottom: 0; }
+.c3 { grid-column: span 3; }
+.c4 { grid-column: span 4; }
+.c5 { grid-column: span 5; }
+.c6 { grid-column: span 6; }
+.c7 { grid-column: span 7; }
+.c8 { grid-column: span 8; }
+.c12 { grid-column: span 12; }
+@media (max-width: 1180px) {
+  .c3, .c4 { grid-column: span 6; }
+  .c5, .c7, .c8 { grid-column: span 12; }
+}
+@media (max-width: 760px) {
+  .c3, .c4, .c6 { grid-column: span 12; }
+}
+.dash-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.kpi { border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; background: rgba(255,255,255,.03); display: flex; flex-direction: column; gap: 1px; }
+.kpi-l { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-v { font-family: var(--mono); font-size: 17px; font-weight: 700; }
+.kpi-v.ok { color: var(--ok); }
+.kpi-v.danger { color: var(--crit); }
+.kpi-v.warn { color: var(--warn); }
+.dash-games { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.dash-game { border: 1px solid var(--border); background: rgba(255,255,255,.025); border-radius: 99px; padding: 2px 9px; font-size: 11px; color: #c7c7d1; }
+.bar-chart { display: flex; align-items: flex-end; gap: 5px; height: 118px; }
+.bar-chart.small { height: 82px; gap: 2px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
+.bar-fill { width: 100%; max-width: 34px; background: linear-gradient(180deg, #0a84ff, #0a64c8); border-radius: 3px 3px 0 0; min-height: 2px; transition: height .25s; }
+.bar-chart.small .bar-fill { border-radius: 2px 2px 0 0; }
+.bar-val { font-size: 9.5px; color: var(--muted); margin-bottom: 1px; font-family: var(--mono); }
+.bar-lab { font-size: 9.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.bar-chart.small .bar-lab { font-size: 7.5px; }
+.range-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.range-bar .sub { margin-top: 0; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; font-size: 10.5px; color: var(--muted); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.chart-legend i { width: 8px; height: 8px; border-radius: 2px; display: block; }
+.bar-fill.stack { background: none; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding: 0; }
+.bar-fill.stack .stack-seg { width: 100%; flex-shrink: 0; }
+.heatmap { display: flex; flex-direction: column; gap: 4px; }
+.hm-cal-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.hm-cal-head span { font-size: 9.5px; color: var(--muted); text-align: center; padding-bottom: 1px; }
+.hm-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.hm-cal-day { min-height: 54px; padding: 3px 4px 4px; border-radius: 5px; background: rgba(255,255,255,.025); border: 1px solid transparent; cursor: pointer; display: flex; flex-direction: column; gap: 3px; transition: border-color .1s, background .1s; }
+.hm-cal-day.empty { background: transparent; cursor: default; border: 0; }
+.hm-cal-day:not(.empty):hover { border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.05); }
+.hm-cal-day.sel { border-color: rgba(10,132,255,.6); background: rgba(10,132,255,.1); }
+.hm-cal-top { display: flex; align-items: baseline; justify-content: space-between; gap: 2px; }
+.hm-cal-date { font-size: 11px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.hm-cal-day.zero .hm-cal-date { color: var(--muted); font-weight: 500; }
+.hm-cal-total { font-size: 9.5px; color: var(--muted); }
+.hm-cal-bars { display: grid; grid-template-columns: repeat(24, 1fr); gap: 0.5px; align-items: end; height: 16px; }
+.hm-cal-bars i { display: block; border-radius: 1px; min-height: 2px; }
+.hm-cal-bars i:hover { outline: 1px solid rgba(255,255,255,.5); }
+.hm-detail { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); display: none; }
+.hm-detail.show { display: block; }
+.hm-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-size: 11.5px; color: var(--muted); }
+.hm-detail-head b { color: var(--text); font-size: 12.5px; }
+.hm-tip { position: fixed; z-index: 80; pointer-events: none; padding: 5px 9px; border: 1px solid var(--border-2); border-radius: 6px; background: rgba(44,44,48,.97); color: var(--text); font-size: 11px; line-height: 1.5; white-space: nowrap; box-shadow: var(--shadow-2); opacity: 0; transform: translateY(3px); transition: opacity .08s, transform .08s; }
+.hm-tip.show { opacity: 1; transform: translateY(0); }
+.hm-tip b { color: var(--accent-2); font-weight: 600; }
+.modal-card { width: min(420px, 100%); padding: 16px 18px; border: 1px solid var(--border-2); border-radius: 12px; background: rgba(44,44,48,.98); box-shadow: var(--shadow-3); backdrop-filter: blur(24px); }
+.modal-card h3 { margin: 0 0 2px; font-size: 14px; }
+.dash-list { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+.dash-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 7px; border-radius: 5px; background: rgba(255,255,255,.03); border: 1px solid transparent; }
+.dash-row:hover { background: rgba(255,255,255,.055); }
+.dash-row .dr-main { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-row .dr-sub { font-size: 10px; color: var(--muted); }
+.dash-row .dr-val { font-weight: 600; white-space: nowrap; font-size: 11.5px; }
+#dashExpList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+#dashExpList .sub { grid-column: 1 / -1; padding: 4px; }
+#dashExpList .dash-row { padding: 4px 7px; }
+#dashExpList .dr-main { font-size: 11.5px; }
+#dashExpList .dr-val { font-size: 10.5px; color: var(--muted); font-weight: 500; }
+
+/* ---------- toast / overlay ---------- */
+.toast {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 60;
+  background: rgba(44,44,48,.94);
+  border: 1px solid var(--border-2);
+  border-left: 3px solid var(--ok);
+  color: var(--text);
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  box-shadow: 0 12px 36px rgba(0,0,0,.55);
+  backdrop-filter: blur(20px);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity .18s, transform .18s;
+  max-width: 380px;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.err { border-left-color: var(--crit); }
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(0,0,0,.45);
+  backdrop-filter: blur(6px);
+  font-size: 12px;
+  color: #d0d0da;
+}
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.18); border-top-color: var(--accent); animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.trace-result { margin-top: 10px; display: grid; gap: 6px; }
+.trace-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 7px 10px; border: 1px solid rgba(255,69,58,.35); border-radius: 7px; background: rgba(255,69,58,.07); font-size: 12px; }
+.health-line { font-family: var(--mono); font-size: 12px; }
+.health-line .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; }
+.health-line .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.health-line .dot.bad { background: var(--crit); box-shadow: 0 0 8px var(--crit); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .panel-editor { grid-template-columns: 1fr; }
+  .bot-console { grid-template-columns: 1fr; }
+  .bot-side { position: static; }
+}
+@media (max-width: 760px) {
+  #dashboard.app { flex-direction: column; }
+  .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 6px 8px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .traffic { padding: 0 4px; }
+  .tabs { flex-direction: row; overflow-x: auto; flex-wrap: nowrap; order: 3; flex-basis: 100%; }
+  .tab { width: auto; }
+  .side-foot { border-top: 0; padding-top: 0; margin-left: auto; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toolbar { height: auto; padding: 6px 10px; flex-wrap: wrap; }
+  main { padding: 9px 9px 30px; }
+  .bb-row { grid-template-columns: 20px 1fr; }
+  #dashExpList { grid-template-columns: 1fr; }
+}
+  </style>
+</head>
+<body>
+  <div id="orderDetailModal" class="overlay hidden" style="z-index:70">
+    <div class="modal-card" role="dialog" aria-modal="true" style="width:min(760px,100%);max-height:86vh;overflow:auto">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px">
+        <h3 id="orderDetailTitle">รายละเอียดคำสั่งซื้อ</h3>
+        <button id="btnOrderDetailClose" class="btn ghost xs">ปิด</button>
+      </div>
+      <div id="orderDetailBody" style="margin-top:10px"></div>
+    </div>
+  </div>  <div id="loadingOverlay" class="overlay hidden"><div class="spinner"></div><span id="loadingText">[SYSTEM] กำลังโหลด...</span></div>
+  <div id="toast" class="toast"></div>
+  <div id="hmTip" class="hm-tip"></div>
+
+  <div id="gamesModal" class="overlay hidden" style="z-index:75">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="gamesModalTitle">
+      <h3 id="gamesModalTitle">แก้เกมที่ผูกกับคีย์</h3>
+      <div id="gamesModalKey" class="sub mono" style="margin-bottom:10px"></div>
+      <div class="chip-checks" id="gamesModalPick">
+        <label><input type="checkbox" value="shootingpoint" /> ShootingPoint (PB)</label>
+        <label><input type="checkbox" value="sfgo" /> Special Force GO (SFGO)</label>
+        <label><input type="checkbox" value="pbmobile" /> PBMobile.ch (INDO)</label>
+        <label><input type="checkbox" value="sdplus" /> SDPLUS (SF Plus)</label>
+      </div>
+      <div class="sub" style="margin-top:6px">ติ๊กครบทุกช่อง = ใช้ได้ทุกเกม · ไม่ติ๊กเลย = ไม่ผูกเกม (คีย์ใช้ไม่ได้)</div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px">
+        <button type="button" id="btnGamesCancel" class="btn ghost">ยกเลิก</button>
+        <button type="button" id="btnGamesSave" class="btn primary">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ LOGIN ============ -->
+  <div id="loginGate" class="login-gate">
+    <form id="loginForm" class="login-card" autocomplete="off">
+      <h1>PB<span>-LICENSE</span></h1>
+      <p>ระบบจัดการคีย์และข้อความบอท</p>
+      <input id="adminKey" type="password" placeholder="ใส่ Admin Key เพื่อเข้าสู่ระบบ" />
+      <button class="btn primary" type="submit">เข้าสู่ระบบ</button>
+      <div id="loginErr" class="login-err"></div>
+    </form>
+  </div>
+
+  <!-- ============ DASHBOARD ============ -->
+  <div id="dashboard" class="hidden app">
+    <aside class="sidebar">
+      <div class="traffic"><i class="tl-r"></i><i class="tl-y"></i><i class="tl-g"></i><span class="app-name">PB-License</span></div>
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-tab="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>ภาพรวม</button>
+        <button class="tab" data-tab="keys"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M16 7l3 3"/><path d="M19 4l2 2"/></svg>คีย์ <span class="count" id="navKeyCnt">0</span></button>
+        <button class="tab" data-tab="releases"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>เวอร์ชัน / ดาวน์โหลด</button>
+        <button class="tab" data-tab="logs"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>บันทึก</button>
+        <button class="tab" data-tab="tools"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.7-.3-.3-2.7z"/></svg>เครื่องมือ</button>
+      </nav>
+      <div class="side-foot">
+        <button id="btnRefreshAll" class="btn ghost">รีเฟรช</button>
+        <button id="btnLogout" class="btn ghost">ออก</button>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="toolbar">
+        <h1 id="pageTitle">ภาพรวมระบบ</h1>
+        <p id="pageSub">สถิติคีย์ กิจกรรม และโควตา Cloudflare</p>
+      </header>
+      <main>
+
+      <!-- ===== TAB: DASHBOARD ===== -->
+      <section id="viewDash">
+        <div class="range-bar">
+          <span class="sub">ช่วงข้อมูลย้อนหลัง</span>
+          <div class="segmented" id="dashRange">
+            <button class="active" data-days="7">7 วัน</button>
+            <button data-days="14">14 วัน</button>
+            <button data-days="30">30 วัน</button>
+          </div>
+        </div>
+        <div class="dash">
+          <div class="card c5">
+            <div class="card-head"><h2>คีย์ที่ใช้งานอยู่ตอนนี้</h2><span class="hint" id="dashUpdated">-</span></div>
+            <div class="card-body">
+              <div class="dash-kpis">
+                <div class="kpi"><span class="kpi-l">ใช้งานอยู่ตอนนี้</span><span id="dkActive" class="kpi-v ok">0</span></div>
+                <div class="kpi"><span class="kpi-l">หมดอายุแล้ว</span><span id="dkExpired" class="kpi-v danger">0</span></div>
+                <div class="kpi"><span class="kpi-l">ถูกระงับ</span><span id="dkFrozen" class="kpi-v warn">0</span></div>
+                <div class="kpi"><span class="kpi-l">คีย์ถาวร</span><span id="dkLifetime" class="kpi-v">0</span></div>
+              </div>
+              <div id="dashGames" class="dash-games"></div>
+            </div>
+          </div>
+
+          <div class="card c7">
+            <div class="card-head"><h2>คีย์ใกล้หมดอายุ (3 วัน)</h2><span class="hint" id="dashExpHint">-</span></div>
+            <div class="card-body"><div id="dashExpList" class="dash-list"></div></div>
+          </div>
+
+          <div class="card c5">
+            <div class="card-head"><h2>เกมยอดนิยม</h2><span class="hint" id="gameActivityHint">กิจกรรมผู้ใช้ในช่วงที่เลือก</span></div>
+            <div class="card-body">
+              <div id="chartGames" class="bar-chart"></div>
+              <div class="chart-legend">
+                <span><i style="background:var(--game-pb)"></i>ShootingPoint (PB)</span>
+                <span><i style="background:var(--game-sfgo)"></i>Special Force GO</span>
+                <span><i style="background:var(--game-sdplus)"></i>SDPLUS (SF Plus)</span>
+              </div>
+            </div>
+          </div>
+          <div class="card c7">
+            <div class="card-head"><h2>ช่วงเวลาที่เล่น</h2><span class="hint">ปฏิทินรายวัน · แท่งในช่อง = 24 ชม. · คลิกวันเพื่อดูรายละเอียด</span></div>
+            <div class="card-body">
+              <div id="heatmap" class="heatmap"></div>
+              <div id="hmDetail" class="hm-detail"></div>
+            </div>
+          </div>
+
+          <div class="card c4">
+            <div class="card-head"><h2>คีย์ใหม่ 7 วัน</h2><span class="hint">สร้าง / เปิดใช้งานต่อวัน</span></div>
+            <div class="card-body"><div id="chartCreated" class="bar-chart"></div></div>
+          </div>
+          <div class="card c4">
+            <div class="card-head"><h2>กิจกรรมระบบ 7 วัน</h2><span class="hint">จำนวน log ต่อวัน</span></div>
+            <div class="card-body"><div id="chartLogs" class="bar-chart"></div></div>
+          </div>
+          <div class="card c4">
+            <div class="card-head"><h2>กิจกรรมตามชั่วโมง</h2><span class="hint">ช่วงที่เลือก · เวลาไทย</span></div>
+            <div class="card-body"><div id="chartHours" class="bar-chart small"></div></div>
+          </div>
+
+          <div class="card c4">
+            <div class="card-head"><h2>สรุปแอ็กชัน 24 ชม.</h2><span class="hint">เรียงตามจำนวน</span></div>
+            <div class="card-body"><div id="dashActions" class="dash-list"></div></div>
+          </div>
+          <div class="card c4">
+            <div class="card-head"><h2>Cloudflare Workers</h2><span class="hint">โควตาฟรี 100,000 req/วัน</span></div>
+            <div class="card-body"><div id="dashCf" class="dash-list"></div></div>
+          </div>
+          <div class="card c4">
+            <div class="card-head"><h2>ทรัพยากรระบบ</h2><span class="hint">D1 · แผง · ลิงก์</span></div>
+            <div class="card-body"><div id="dashRes" class="dash-list"></div></div>
+          </div>
+
+          <div class="card c12">
+            <div class="card-head"><h2>กิจกรรมล่าสุด</h2><button id="btnDashReload" class="btn ghost xs">โหลดใหม่</button></div>
+            <div class="card-body"><div id="dashRecent" class="dash-list"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB: KEYS ===== -->
+      <section id="viewKeys" class="hidden">
+        <div class="stats">
+          <div class="stat"><div class="stat-label">คีย์ทั้งหมด</div><div id="stTotal" class="stat-val">0</div></div>
+          <div class="stat ok"><div class="stat-label">กำลังใช้งาน</div><div id="stActive" class="stat-val">0</div></div>
+          <div class="stat warn"><div class="stat-label">ยังไม่ถูกใช้</div><div id="stUnused" class="stat-val">0</div></div>
+          <div class="stat danger"><div class="stat-label">ถูกแบน / ระงับ</div><div id="stRevoked" class="stat-val">0</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>สร้างคีย์ใหม่</h2>
+            <span class="hint">เลือกเกม แพ็กเกจ และจำนวน — กำหนดคีย์เองได้ (ระบบเช็กซ้ำให้)</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field"><span>เกมที่ผูกกับคีย์ (เลือกได้หลายเกม · ติ๊กครบ = ทุกเกม)</span>
+                <div class="chip-checks" id="gamePick">
+                  <label><input type="checkbox" value="shootingpoint" checked /> PB</label>
+                  <label><input type="checkbox" value="sfgo" /> SFGO</label>
+                  <label><input type="checkbox" value="pbmobile" /> PBMobile.ch (INDO)</label>
+                  <label><input type="checkbox" value="sdplus" /> SDPLUS (SF Plus)</label>
+                  <button type="button" id="btnAllGames" class="btn ghost xs">ทุกเกม</button>
+                </div>
+              </div>
+              <div class="field"><span>การผูกเครื่อง (HWID) · ปิดเมื่อเทสหลายเครื่อง/อีมูเลเตอร์</span>
+                <div class="chip-checks">
+                  <label title="ปกติลูกค้าจะถูกล็อกกับเครื่องแรก"><input type="checkbox" id="hwidLock" checked /> ล็อกกับเครื่องแรก</label>
+                </div>
+              </div>
+              <label class="field"><span>แพ็กเกจ</span>
+                <select id="plan">
+                  <option value="1h">1 ชั่วโมง</option>
+                  <option value="3h">3 ชั่วโมง</option>
+                  <option value="6h">6 ชั่วโมง</option>
+                  <option value="12h">12 ชั่วโมง</option>
+                  <option value="1d">1 วัน</option>
+                  <option value="7d" selected>7 วัน</option>
+                  <option value="30d">30 วัน</option>
+                  <option value="lifetime">ถาวร (Lifetime)</option>
+                  <option value="custom">กำหนดเอง...</option>
+                </select>
+              </label>
+              <label class="field"><span>ชั่วโมง (กำหนดเอง)</span>
+                <input id="durH" type="number" min="0" max="87600" value="0" disabled />
+              </label>
+              <label class="field"><span>นาที</span>
+                <input id="durM" type="number" min="0" max="59" value="0" disabled />
+              </label>
+              <label class="field"><span>จำนวน</span>
+                <input id="count" type="number" min="1" max="500" value="1" />
+              </label>
+              <label class="field"><span>คีย์กำหนดเอง (เว้นว่าง = สุ่ม)</span>
+                <input id="customKey" class="mono" placeholder="VIP-2026" />
+              </label>
+              <label class="field"><span>หมายเหตุ</span>
+                <input id="note" placeholder="ชื่อลูกค้า / ช่องทางขาย" />
+              </label>
+              <label class="field"><span>Discord ID ผู้ซื้อ (ไม่บังคับ · ไว้ให้ลูกค้าดูคีย์เอง)</span>
+                <input id="buyerDiscord" class="mono" placeholder="123456789012345678" />
+              </label>
+              <div class="form-actions">
+                <button id="btnGen" class="btn primary">+ สร้างคีย์</button>
+                <button id="btnCopyGen" class="btn ghost">คัดลอก</button>
+              </div>
+            </div>
+            <pre id="genOut" class="gen-out hidden"></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>รายการคีย์</h2>
+            <div class="filters">
+              <input id="search" placeholder="ค้นหาคีย์ / โน้ต / HWID" style="width:220px" />
+              <select id="statusFilter">
+                <option value="all">ทุกสถานะ</option>
+                <option value="active">กำลังใช้งาน</option>
+                <option value="unused">ยังไม่ถูกใช้</option>
+                <option value="revoked">ถูกแบน</option>
+                <option value="frozen">ถูกระงับ</option>
+              </select>
+              <select id="gameFilter">
+                <option value="all">ทุกเกม</option>
+                <option value="shootingpoint">ShootingPoint</option>
+                <option value="sfgo">Special Force GO</option>
+                <option value="pbmobile">PBMobile</option>
+                <option value="sdplus">SDPLUS (SF Plus)</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>คีย์</th><th>เกม</th><th>แพ็กเกจ</th><th>สถานะ</th><th>HWID</th><th>IP ล่าสุด</th><th>หมดอายุ</th><th>หมายเหตุ</th><th>จัดการ</th></tr>
+              </thead>
+              <tbody id="keysBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB: RELEASES ===== -->
+      <section id="viewReleases" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <h2>ลิงก์ดาวน์โหลดลูกค้า (/get)</h2>
+            <span class="hint">เพิ่มได้หลายลิงก์ต่อเกม · ตั้งข้อความบนลิงก์เองได้</span>
+          </div>
+          <div class="card-body" style="display:grid;gap:18px">
+            <div class="dl-group">
+              <div class="dl-head"><span class="badge" style="color:#fff;border-color:transparent;background:#8b5cf6">PB</span> ShootingPoint</div>
+              <div id="dlRows_shootingpoint" class="dl-rows"></div>
+              <div class="row">
+                <button class="btn ghost xs" data-add-dl="shootingpoint">+ เพิ่มลิงก์</button>
+                <button class="btn primary xs" data-save-dl="shootingpoint">บันทึก PB</button>
+              </div>
+            </div>
+            <div class="dl-group">
+              <div class="dl-head"><span class="badge" style="color:#fff;border-color:transparent;background:#1f5fc0">SFGO</span> Special Force GO</div>
+              <div id="dlRows_sfgo" class="dl-rows"></div>
+              <div class="row">
+                <button class="btn ghost xs" data-add-dl="sfgo">+ เพิ่มลิงก์</button>
+                <button class="btn primary xs" data-save-dl="sfgo">บันทึก SFGO</button>
+              </div>
+            </div>
+            <div class="dl-group">
+              <div class="dl-head"><span class="badge" style="color:#fff;border-color:transparent;background:#22c55e">PBM</span> PBMobile.ch (INDO)</div>
+              <div id="dlRows_pbmobile" class="dl-rows"></div>
+              <div class="row">
+                <button class="btn ghost xs" data-add-dl="pbmobile">+ เพิ่มลิงก์</button>
+                <button class="btn primary xs" data-save-dl="pbmobile">บันทึก PBMobile.ch</button>
+              </div>
+            </div>
+            <div class="dl-group">
+              <div class="dl-head"><span class="badge" style="color:#fff;border-color:transparent;background:#e8a33a">SDPLUS</span> SDPLUS (SF Plus)</div>
+              <div id="dlRows_sdplus" class="dl-rows"></div>
+              <div class="row">
+                <button class="btn ghost xs" data-add-dl="sdplus">+ เพิ่มลิงก์</button>
+                <button class="btn primary xs" data-save-dl="sdplus">บันทึก SDPLUS</button>
+              </div>
+            </div>
+            <div id="gameDlMsg" class="sub"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>เผยแพร่เวอร์ชัน pb-native</h2>
+            <span class="hint">ระบบอัปเดตเวอร์ชันเดิม — ไม่เกี่ยวกับลิงก์ดาวน์โหลดลูกค้าด้านบน</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <label class="field"><span>เวอร์ชัน</span><input id="relVer" class="mono" placeholder="0.3.1" /></label>
+              <label class="field"><span>SHA-256 (ไม่บังคับ)</span><input id="relSha" class="mono" placeholder="hex" /></label>
+              <label class="field"><span>Download URL (ไม่บังคับ)</span><input id="relUrl" class="mono" placeholder="เว้นว่าง = worker proxy" /></label>
+              <label class="field"><span>หมายเหตุ</span><input id="relNotes" placeholder="รายละเอียดเวอร์ชัน" /></label>
+              <label class="field"><span>บังคับอัปเดต</span>
+                <select id="relForce">
+                  <option value="">ไม่บังคับ</option>
+                  <option value="1">บังคับ (force)</option>
+                </select>
+              </label>
+              <div class="form-actions">
+                <button id="btnRelease" class="btn primary">บันทึกเวอร์ชัน</button>
+              </div>
+            </div>
+            <div id="relMsg" class="sub" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>ประวัติเวอร์ชัน</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>เวอร์ชัน</th><th>บังคับ</th><th>SHA-256</th><th>Download</th><th>หมายเหตุ</th><th>วันที่</th></tr></thead>
+              <tbody id="releasesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB: LOGS ===== -->
+      <section id="viewLogs" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <h2>บันทึกการใช้งาน</h2>
+            <button id="btnReloadLogs" class="btn ghost xs">โหลดใหม่</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>เวลา</th><th>โปรแกรม</th><th>การกระทำ</th><th>คีย์</th><th>HWID</th><th>IP</th><th>รายละเอียด</th></tr></thead>
+              <tbody id="logsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB: TOOLS ===== -->
+      <section id="viewTools" class="hidden">
+        <div class="subtabs" id="toolTabs">
+          <button class="subtab active" data-pane="panels">🗂 แผงข้อความ Discord</button>
+          <button class="subtab" data-pane="texts">💬 ข้อความอัตโนมัติ</button>
+          <button class="subtab" data-pane="hwid">🔄 คำขอ HWID <span class="count" id="navHwidCnt"></span></button>
+          <button class="subtab" data-pane="ips">🚫 IP ที่แบน</button>
+          <button class="subtab" data-pane="orders">🛒 ออเดอร์ <span class="count" id="navOrderCnt"></span></button>
+          <button class="subtab" data-pane="trace">🔎 ตรวจสอบลายน้ำ</button>
+          <button class="subtab" data-pane="health">❤️ สถานะระบบ</button>
+        </div>
+        <div class="tool-pane" data-pane="panels">
+        <div class="card">
+          <div class="card-head">
+            <h2>ศูนย์ควบคุมข้อความบอต</h2>
+            <span class="hint">เลือกแผงซ้าย · วางลิงก์ข้อความ · แก้ข้อความ · บันทึก</span>
+          </div>
+          <div class="card-body bot-console">
+            <aside class="bot-side">
+              <div class="row" style="gap:8px">
+                <input id="panelSearch" placeholder="ค้นหาแผง..." style="flex:1;min-width:0" />
+                <button id="btnNewPanel" class="btn primary xs">+ ใหม่</button>
+              </div>
+              <div id="panelListEl" class="panel-list"></div>
+              <label class="field"><span>ห้องในเซิร์ฟเวอร์</span>
+                <div class="row" style="gap:6px">
+                  <select id="guildChannel" style="flex:1;min-width:0"><option value="">-- โหลดห้อง --</option></select>
+                  <button id="btnLoadChannels" class="btn ghost xs">โหลด</button>
+                </div>
+              </label>
+              <div class="field"><span>ข้อความของบอตในห้องที่เลือก</span>
+                <div id="channelMsgList" class="panel-list" style="max-height:230px"><div class="sub" style="padding:6px">เลือกห้องเพื่อโหลดข้อความ</div></div>
+                <button id="btnNewHere" class="btn ghost xs" disabled>+ ข้อความใหม่ในห้องนี้</button>
+              </div>
+            </aside>
+
+            <div class="bot-main">
+              <div class="panel-target-box">
+                <label class="field" style="flex:1;min-width:240px">
+                  <span>วางลิงก์ข้อความ Discord (หรือ Channel ID)</span>
+                  <div class="row" style="flex-wrap:nowrap">
+                    <input id="panelLink" class="mono" style="flex:1;min-width:0" placeholder="https://discord.com/channels/.../.../..." />
+                    <button id="btnDiscoverPanel" class="btn primary xs">ดึงข้อความ</button>
+                  </div>
+                </label>
+                <div id="panelTarget" class="target-chip muted">ยังไม่ได้เลือกข้อความ</div>
+              </div>
+
+              <div class="panel-editor">
+                <div class="panel-form">
+                  <div class="form-grid">
+                    <label class="field"><span>ชื่อแผง (ใช้แสดงในระบบ)</span><input id="panelName" placeholder="เช่น support-ticket, pricing" /></label>
+                    <label class="field"><span>Channel ID (รหัสห้อง — กรอกอัตโนมัติ)</span><input id="panelChannel" class="mono" /></label>
+                    <label class="field"><span>Message ID (รหัสข้อความ — กรอกอัตโนมัติ)</span><input id="panelMessage" class="mono" /></label>
+                  </div>
+                  <div class="field"><span>เทมเพลตสำเร็จรูป (คลิกเพื่อเติม แล้วแก้ต่อ)</span>
+                    <div id="panelPresets" class="tpl-grid"></div>
+                  </div>
+                  <label class="field"><span>ข้อความนำ (mention ได้ · แสดงเหนือ embed)</span>
+                    <textarea id="panelContent" rows="2" class="mono" style="width:100%;resize:vertical" placeholder="เช่น @YoruDekD อัปเดตใหม่มาแล้ว!"></textarea>
+                  </label>
+                  <div class="field"><span>แทรก @ ผู้ใช้ / # ห้อง (แทรกลงข้อความนำ)</span>
+                    <div class="row" style="flex-wrap:wrap">
+                      <select id="mentionMember" style="flex:1;min-width:140px"><option value="">@ ผู้ใช้...</option></select>
+                      <button type="button" id="btnMentionMember" class="btn xs">@ แทรก</button>
+                      <select id="mentionChannel" style="flex:1;min-width:140px"><option value=""># ห้อง...</option></select>
+                      <button type="button" id="btnMentionChannel" class="btn xs"># แทรก</button>
+                    </div>
+                  </div>
+                  <label class="field"><span>หัวข้อ</span><input id="panelTitle" maxlength="256" /></label>
+                  <label class="field">
+                    <span>รายละเอียด / ราคา (Markdown ได้)</span>
+                    <div class="md-tools">
+                      <button type="button" class="btn xs" data-md="**|**" title="ตัวหนา"><b>B</b></button>
+                      <button type="button" class="btn xs" data-md="*|*" title="ตัวเอียง"><i>I</i></button>
+                      <button type="button" class="btn xs" data-md="`|`" title="โค้ด">&lt;/&gt;</button>
+                      <button type="button" class="btn xs" data-md="- |" title="รายการ">≡</button>
+                      <button type="button" class="btn xs" data-md="[|](https://)" title="ลิงก์">🔗</button>
+                    </div>
+                    <textarea id="panelDescription" rows="10" class="mono" style="width:100%;resize:vertical"></textarea>
+                    <span class="sub"><span id="descCount">0</span>/4096</span>
+                  </label>
+                  <label class="field"><span>Footer (ข้อความท้ายการ์ด)</span><input id="panelFooter" maxlength="2048" placeholder="เช่น YORU Automated System • Powered by Cloudflare" /></label>
+                  <div class="field"><span>ปุ่มใต้ข้อความ (ติ๊ก + แก้ข้อความ/อีโมจิ/สีได้)</span>
+                    <div id="panelButtons" class="btn-builder"></div>
+                  </div>
+                </div>
+                <div class="panel-preview-wrap">
+                  <div class="preview-label">ตัวอย่างใน Discord</div>
+                  <div id="previewContent" class="preview-content"></div>
+                  <div class="discord-embed">
+                    <div class="de-title" id="previewTitle"></div>
+                    <div class="de-desc" id="previewDesc"></div>
+                    <div class="de-footer" id="previewFooter"></div>
+                    <div id="previewButtons" class="preview-buttons"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel-savebar">
+                <div id="panelMsg" class="sub"></div>
+                <button id="btnClearPanel" class="btn ghost xs">ล้างฟอร์ม</button>
+                <button id="btnDeletePanel" class="btn danger xs" disabled>ลบแผง</button>
+                <button id="btnDuplicatePanel" class="btn ghost xs" disabled>ทำสำเนา</button>
+                <button id="btnPostPanel" class="btn ghost">โพสต์แผงใหม่ในห้องนี้</button>
+                <button id="btnSavePanel" class="btn primary" disabled>บันทึก &amp; อัปเดตข้อความ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div class="tool-pane" data-pane="texts">
+        <div class="card">
+          <div class="card-head">
+            <h2>ข้อความอัตโนมัติของบอท</h2>
+            <span class="hint">เลือกข้อความซ้าย · เลือกเทมเพลต · บันทึก — มีผลทันทีไม่ต้อง deploy</span>
+          </div>
+          <div class="card-body bot-console">
+            <aside class="bot-side">
+              <div id="textsList" class="panel-list"></div>
+            </aside>
+            <div class="bot-main">
+              <label class="field"><span id="textLabel">เลือกข้อความด้านซ้าย</span>
+                <textarea id="textContent" rows="8" class="mono" style="width:100%;resize:vertical" disabled></textarea>
+                <span class="sub"><span id="textDesc"></span></span>
+              </label>
+              <div class="row" style="flex-wrap:wrap;gap:6px">
+                <span class="sub">แทนค่าได้:</span>
+                <div id="textVars" class="chip-checks"></div>
+              </div>
+              <div class="field"><span>เทมเพลตสำเร็จรูป (คลิกเพื่อใช้)</span>
+                <div id="textPresets" class="tpl-grid"></div>
+              </div>
+              <div class="panel-savebar">
+                <div id="textMsg" class="sub"></div>
+                <button id="btnResetText" class="btn ghost xs" disabled>คืนค่าเริ่มต้น</button>
+                <button id="btnSaveText" class="btn primary" disabled>บันทึกข้อความ</button>
+              </div>
+              <div class="preview-label">ตัวอย่างที่ลูกค้าเห็น</div>
+              <div class="discord-embed"><div id="textPreview" class="de-desc"></div></div>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div class="tool-pane hidden" data-pane="hwid">
+        <div class="card">
+          <div class="card-head">
+            <h2>คำขอรีเซ็ต HWID</h2>
+            <button id="btnHwidReqRefresh" class="btn ghost xs">รีเฟรช</button>
+          </div>
+          <div class="card-body">
+            <div class="preview-label">รออนุมัติ</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>เวลา</th><th>คีย์</th><th>ผู้ขอ</th><th>เครื่องเดิม</th><th>การจัดการ</th></tr></thead>
+                <tbody id="hwidReqPendingBody"><tr><td colspan="5" class="empty">-- ไม่มีคำขอรออนุมัติ --</td></tr></tbody>
+              </table>
+            </div>
+            <div class="preview-label" style="margin-top:12px">ประวัติทั้งหมด</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>เวลา</th><th>คีย์</th><th>ผู้ขอ</th><th>เครื่องเดิม</th><th>สถานะ</th><th>ตัดสินโดย</th><th>เหตุผล</th></tr></thead>
+                <tbody id="hwidReqHistoryBody"><tr><td colspan="7" class="empty">-- ยังไม่มีคำขอ --</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div class="tool-pane hidden" data-pane="ips">
+        <div class="card">
+          <div class="card-head">
+            <h2>แบน IP</h2>
+            <button id="btnIpsRefresh" class="btn ghost xs">รีเฟรช</button>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <label class="field"><span>IP Address</span><input id="banIpAddr" class="mono" placeholder="203.0.113.10" /></label>
+              <label class="field"><span>เหตุผล</span><input id="banIpReason" placeholder="เช่น แชร์คีย์ / สคริปต์" /></label>
+              <label class="field"><span>ระยะเวลา (ชั่วโมง · 0 = ถาวร)</span><input id="banIpHours" class="mono" type="number" min="0" value="0" /></label>
+              <div class="form-actions"><button id="btnBanIp" class="btn danger">🚫 แบน IP นี้</button></div>
+            </div>
+            <div class="preview-label" style="margin-top:12px">IP ที่ถูกแบนอยู่</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>IP</th><th>เหตุผล</th><th>แบนเมื่อ</th><th>หมดอายุ</th><th>โดย</th><th></th></tr></thead>
+                <tbody id="bannedIpsBody"><tr><td colspan="6" class="empty">-- ยังไม่มี IP ที่ถูกแบน --</td></tr></tbody>
+              </table>
+            </div>
+            <div class="preview-label" style="margin-top:12px">IP ล่าสุดที่เข้าใช้งาน (คลิกเพื่อแบน)</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>IP</th><th>จำนวนครั้ง</th><th>ล่าสุด</th><th></th></tr></thead>
+                <tbody id="recentIpsBody"><tr><td colspan="4" class="empty">-- ยังไม่มีข้อมูล --</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div class="tool-pane hidden" data-pane="orders">
+        <div class="card">
+          <div class="card-head">
+            <h2>ตั้งค่าการขายอัตโนมัติ</h2>
+            <span class="hint">เปิด/ปิดแต่ละช่องทางชำระเงิน + Discord + บัญชีรับเงิน</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid orders-form">
+              <label class="field"><span>ระบบซื้ออัตโนมัติ (สวิตช์หลัก)</span>
+                <select id="payEnabled">
+                  <option value="1">เปิดใช้งาน</option>
+                  <option value="0">ปิด (ปุ่มซื้อกลับไปใช้ ticket เดิม)</option>
+                </select>
+              </label>
+              <label class="field"><span>ขายอัตโนมัติใน Discord</span>
+                <select id="payDiscordEnabled">
+                  <option value="1">เปิด — รับชำระผ่าน Discord</option>
+                  <option value="0">ปิด — หยุดรับชำระชั่วคราวใน Discord</option>
+                </select>
+              </label>
+              <label class="field"><span>ช่องทาง: 🏦 กรุงไทย (โอน + ตรวจสลิป Slip2Go)</span>
+                <select id="payBankEnabled">
+                  <option value="1">เปิด</option>
+                  <option value="0">ปิด</option>
+                </select>
+              </label>
+              <label class="field"><span>ช่องทาง: 🧧 TrueMoney Wallet (โอน + ตรวจสลิป)</span>
+                <select id="payWalletEnabled">
+                  <option value="1">เปิด</option>
+                  <option value="0">ปิด</option>
+                </select>
+              </label>
+              <label class="field"><span>ช่องทาง: 🎁 TrueMoney ซองอั่งเปา (redeem อัตโนมัติ)</span>
+                <select id="payVoucherEnabled">
+                  <option value="0">ปิด</option>
+                  <option value="1">เปิด</option>
+                </select>
+              </label>
+              <label class="field"><span>เบอร์ TrueMoney Wallet รับเงิน (10 หลัก)</span><input id="payTmnPhone" class="mono" placeholder="0812345678" /></label>
+              <label class="field"><span>ธนาคาร</span><input id="payBank" /></label>
+              <label class="field"><span>เลขบัญชี</span><input id="payAccount" class="mono" /></label>
+              <label class="field"><span>ชื่อบัญชี (ตามสมุดบัญชี)</span><input id="payName" /></label>
+              <label class="field"><span>เวลาชำระเงิน (นาที · 5-240)</span><input id="payExpire" type="number" min="5" max="240" /></label>
+              <label class="field"><span>หมายเหตุ / ข้อความเพิ่มเติม</span><input id="payNote" /></label>
+              <label class="field"><span>Category ID สำหรับห้องคำสั่งซื้อ (เว้นว่าง = ใช้หมวด HWID)</span><input id="payCategory" class="mono" placeholder="ไม่บังคับ" /></label>
+            </div>
+            <div class="row" style="margin-top:8px;gap:8px">
+              <button id="btnSavePay" class="btn primary xs">บันทึกตั้งค่า</button>
+              <span id="payMsg" class="sub"></span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>คำสั่งซื้ออัตโนมัติ</h2>
+            <span class="hint">ตรวจสลิปผ่าน Slip2Go · ออกคีย์อัตโนมัติ · ชำระไม่ผ่าน/รอตรวจ</span>
+            <button id="btnOrdersReload" class="btn ghost xs">รีเฟรช</button>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>คำสั่งซื้อ</th><th>ผู้ซื้อ</th><th>แพ็กเกจ / เกม</th><th>ยอด</th><th>สถานะ</th><th>คีย์ / สลิป</th><th>จัดการ</th></tr></thead>
+                <tbody id="ordersBody"><tr><td colspan="7" class="empty">-- ยังไม่มีคำสั่งซื้อ --</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        </div>
+        <div class="tool-pane hidden" data-pane="trace">
+        <div class="card">
+          <div class="card-head">
+            <h2>ตรวจสอบลายน้ำ (Trace)</h2>
+            <span class="hint">วางข้อความที่มีรหัส pb-wm:xxxxxxxxxxxxxxxx</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <label class="field" style="grid-column: 1 / -1"><span>ข้อความ / รหัสลายน้ำ</span>
+                <input id="traceInput" class="mono" placeholder="pb-wm:0123456789abcdef หรือ __pb_wm = '...'" />
+              </label>
+              <div class="form-actions"><button id="btnTrace" class="btn primary">ค้นหาเจ้าของ</button></div>
+            </div>
+            <div id="traceResult" class="trace-result"></div>
+          </div>
+        </div>
+        </div>
+
+        <div class="tool-pane hidden" data-pane="health">
+        <div class="card">
+          <div class="card-head"><h2>สถานะระบบ</h2><button id="btnHealth" class="btn ghost xs">ตรวจสอบ</button></div>
+          <div class="card-body">
+            <div id="healthResult" class="health-line muted">กด "ตรวจสอบ" เพื่อเช็ก /api/health</div>
+          </div>
+        </div>
+        </div>
+      </section>
+      </main>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+
+  let activeKey = '';
+  let allKeys = [];
+
+  const STATUS_TH = { active: 'ใช้งานอยู่', unused: 'ยังไม่ถูกใช้', revoked: 'ถูกแบน / ระงับ' };
+  const ACTION_TH = {
+    admin_generate: 'สร้างคีย์',
+    admin_revoke: 'แบน / ระงับคีย์',
+    admin_unban: 'ปลดแบน',
+    admin_reset_hwid: 'รีเซ็ตรหัสเครื่อง',
+    admin_note: 'แก้หมายเหตุ',
+    admin_extend: 'เพิ่มเวลา',
+    admin_delete: 'ลบคีย์',
+    admin_freeze: 'ระงับชั่วคราว',
+    admin_unfreeze: 'ปลดระงับ',
+    admin_hwid_lock: 'ล็อก HWID',
+    admin_hwid_unlock: 'ปลดล็อก HWID',
+    admin_games: 'แก้เกมที่ผูก',
+    self_reset_hwid: 'ผู้ใช้รีเซ็ตเครื่องเอง (Discord)',
+    hwid_request_created: 'ส่งคำขอรีเซ็ต HWID',
+    hwid_request_approved: 'อนุมัติคำขอรีเซ็ต HWID',
+    hwid_request_denied: 'ปฏิเสธคำขอรีเซ็ต HWID',
+    admin_ip_ban: 'แบน IP',
+    admin_ip_unban: 'ปลดแบน IP',
+    activate_first: 'เปิดใช้งานครั้งแรก',
+    activate_ok: 'เปิดใช้งานสำเร็จ',
+    activate_rebind: 'เปิดใช้งานซ้ำ / ผูกเครื่องเดิม',
+    activate_fail: 'เปิดใช้งานไม่สำเร็จ',
+    heartbeat_expired: 'เซสชันหมดอายุ',
+    watermark_issued: 'ออกรหัสลายน้ำ',
+    tamper_detected: 'ตรวจพบการแก้ไข / ดัดแปลง',
+    auto_ban: 'แบนอัตโนมัติ',
+    guard_changed: 'ไฟล์ guard เปลี่ยน',
+    order_paid: 'ชำระเงินอัตโนมัติ (ออกคีย์)',
+    order_slip_fail: 'ตรวจสลิปไม่ผ่าน',
+    order_cancelled: 'ยกเลิกคำสั่งซื้อ',
+    hwid_self_reset: 'รีเซ็ต HWID ด้วยรหัสเอง',
+    self_reset_fail: 'ใส่รหัสรีเซ็ตผิด',
+  };
+  const TAB_META = {
+    dash: ['ภาพรวมระบบ', 'สถิติคีย์ กิจกรรม และโควตา Cloudflare'],
+    keys: ['คีย์ทั้งหมด', 'สร้าง จัดการ ระงับ หรือลบคีย์ใบอนุญาต'],
+    releases: ['เวอร์ชัน / ดาวน์โหลด', 'ตั้งค่าลิงก์ดาวน์โหลดของแต่ละเกม และจัดการเวอร์ชันอัปเดต'],
+    logs: ['บันทึก', 'ประวัติการกระทำทั้งหมดบนระบบ'],
+    tools: ['เครื่องมือ', 'จัดการแผงข้อความ Discord ข้อความอัตโนมัติ ตรวจสอบลายน้ำ และสถานะระบบ'],
+  };
+  const GAMES = {
+    shootingpoint: { label: 'ShootingPoint', short: 'PB', color: '#8b5cf6' },
+    sfgo: { label: 'Special Force GO', short: 'SFGO', color: '#1f5fc0' },
+    pbmobile: { label: 'PBMobile.ch (INDO)', short: 'PBM', color: '#22c55e' },
+    sdplus: { label: 'SDPLUS (SF Plus)', short: 'SDPLUS', color: '#e8a33a' },
+  };
+
+  const gameMeta = (g) => GAMES[g] || { label: g || 'ไม่ระบุ', short: String(g || '?').toUpperCase(), color: '#444' };
+  const gameBadge = (g) => {
+    const m = gameMeta(g);
+    return `<span class="badge" style="color:#fff;border-color:transparent;background:${m.color}" title="${esc(m.label)}">${esc(m.short)}</span>`;
+  };
+  const keyGames = (k) => {
+    const raw = String(k?.games || '').trim();
+    if (raw === 'none') return [];
+    if (raw === '*') return Object.keys(GAMES);
+    if (raw) {
+      const list = raw.split(',').map((g) => g.trim()).filter((g) => GAMES[g]);
+      if (list.length) return list;
+    }
+    return [k?.game || 'shootingpoint'];
+  };
+  const gameBadges = (k) => keyGames(k).map((g) => gameBadge(g)).join(' ');
+  const gameListText = (raw) => { const v = String(raw || '').trim(); if (v === '*') return 'ทุกเกม'; if (v === 'none') return 'ไม่ผูกเกม'; return v.split(/[,+]/).filter(Boolean).map((g) => gameMeta(g).label).join(', ') || '-'; };
+  const logDetailText = (d) => String(d || '').replace(/\bgames=([^\s]+)/g, (_, v) => 'เกม: ' + gameListText(v)).replace(/\bgame=([^\s]+)/g, (_, v) => 'เกม: ' + gameListText(v)).replace(/\bwrong_game:([^\s]+)->want:([^\s]+)/g, (_, a, b) => 'ไม่ตรงเกม: ' + gameListText(a) + ' -> ' + gameMeta(b).label);
+
+  const ACT_META = {
+    copy: {
+      tip: 'คัดลอกคีย์',
+      icon: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    },
+    note: {
+      tip: 'แก้ไขหมายเหตุ',
+      icon: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    },
+    owner: {
+      tip: 'ผูก Discord ID ผู้ซื้อ (ให้ลูกค้าดูคีย์เองในดิสคอร์ด)',
+      icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
+    },
+    extend: {
+      tip: 'เพิ่มเวลา',
+      icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+    },
+    resethwid: {
+      tip: 'รีเซ็ตรหัสเครื่อง (HWID)',
+      icon: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+    },
+    freeze: {
+      tip: 'ระงับชั่วคราว',
+      icon: '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+    },
+    games: {
+      tip: 'แก้เกมที่ผูกกับคีย์',
+      icon: '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M6 11v3"/><path d="M4.5 12.5h3"/><circle cx="17" cy="11" r="1"/><circle cx="19.5" cy="13.5" r="1"/></svg>',
+    },
+    hwidunlock: {
+      tip: 'ปลดล็อก HWID (สำหรับเทสหลายเครื่อง)',
+      icon: '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7-2.6"/></svg>',
+    },
+    hwidlock: {
+      tip: 'ล็อก HWID กลับ',
+      icon: '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    },
+    unban: {
+      tip: 'ปลดแบน',
+      icon: '<svg viewBox="0 0 24 24"><path d="M6 3l14 9-14 9V3z"/></svg>',
+    },
+    unfreeze: {
+      tip: 'ปลดระงับ',
+      icon: '<svg viewBox="0 0 24 24"><path d="M6 3l14 9-14 9V3z"/></svg>',
+    },
+    ban: {
+      tip: 'แบนคีย์',
+      icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',
+    },
+    delete: {
+      tip: 'ลบคีย์ถาวร',
+      icon: '<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>',
+    },
+  };
+
+  function actionBtn(act, key, extra = '') {
+    const m = ACT_META[act];
+    return `<button class="icon-btn ${extra}" data-act="${act}" data-key="${esc(key)}" title="${esc(m.tip)}" aria-label="${esc(m.tip)}">${m.icon}</button>`;
+  }
+
+  // ---------- helpers ----------
+  const toDate = (ts) => {
+    if (ts === null || ts === undefined || ts === '') return null;
+    if (typeof ts === 'number') return new Date(ts < 1e12 ? ts * 1000 : ts);
+    const n = Number(ts);
+    if (!Number.isNaN(n)) return new Date(n < 1e12 ? n * 1000 : n);
+    const d = new Date(ts);
+    return Number.isNaN(d.getTime()) ? null : d;
+  };
+  const fmtTs = (ts) => {
+    const d = toDate(ts);
+    return d ? d.toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+  };
+  const remainText = (ts) => {
+    const d = toDate(ts);
+    if (!d) return 'ถาวร';
+    const ms = d.getTime() - Date.now();
+    if (ms <= 0) return 'หมดอายุแล้ว';
+    const s = Math.floor(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60), dd = Math.floor(h / 24);
+    if (dd > 0) return `เหลือ ${dd} ว ${h % 24} ชม.`;
+    if (h > 0) return `เหลือ ${h} ชม. ${m % 60} น.`;
+    if (m > 0) return `เหลือ ${m} น. ${s % 60} วิ`;
+    return `เหลือ ${s} วิ`;
+  };
+  const fmtDur = (sec) => {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+    const parts = [];
+    if (d) parts.push(d + ' วัน');
+    if (h) parts.push(h + ' ชม.');
+    if (m) parts.push(m + ' น.');
+    return parts.join(' ') || (s + ' วิ');
+  };
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+  const short = (s, n = 14) => (s && String(s).length > n ? esc(String(s).slice(0, n)) + '…' : esc(s || '-'));
+
+  let toastTimer = null;
+  function showToast(msg, isErr = false) {
+    const el = $('toast');
+    el.textContent = (isErr ? '[ERR] ' : '[OK] ') + msg;
+    el.classList.toggle('err', isErr);
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  let loadingCount = 0;
+  function setLoading(on, text = 'กำลังทำงาน...') {
+    loadingCount = Math.max(0, loadingCount + (on ? 1 : -1));
+    $('loadingText').textContent = '[SYSTEM] ' + text;
+    $('loadingOverlay').classList.toggle('hidden', loadingCount === 0);
+  }
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, {
+      ...opts,
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Key': activeKey, ...(opts.headers || {}) },
+    });
+    let data = {};
+    try { data = await res.json(); } catch { /* non-json */ }
+    if (res.status === 401) {
+      lockDashboard('[ERR] Admin Key ไม่ถูกต้องหรือหมดอายุ');
+      throw new Error('unauthorized');
+    }
+    if (!res.ok || data.ok === false) throw new Error(data.reason || 'HTTP ' + res.status);
+    return data;
+  }
+
+  // ---------- auth ----------
+  function lockDashboard(errMsg = '') {
+    clearInterval(dashTimer);
+    activeKey = '';
+    allKeys = [];
+    sessionStorage.removeItem('pb_admin_key');
+    $('keysBody').innerHTML = '';
+    $('logsBody').innerHTML = '';
+    $('releasesBody').innerHTML = '';
+    $('genOut').classList.add('hidden');
+    $('genOut').textContent = '';
+    $('dashboard').classList.add('hidden');
+    $('loginGate').classList.remove('hidden');
+    $('loginErr').textContent = errMsg;
+  }
+
+  async function unlockWithKey(key) {
+    const trimmed = String(key || '').trim();
+    if (!trimmed) return;
+    activeKey = trimmed;
+    $('loginErr').textContent = '';
+    setLoading(true, 'กำลังตรวจสอบ Admin Key...');
+    try {
+      await Promise.all([loadKeys(), loadLogs(), loadReleases(), loadDownloadLinks(), loadPanelConfig(), loadTexts()]);
+      loadHwidRequests();
+      sessionStorage.setItem('pb_admin_key', activeKey);
+      $('loginGate').classList.add('hidden');
+      $('dashboard').classList.remove('hidden');
+      loadDashboard();
+      clearInterval(dashTimer);
+      dashTimer = setInterval(() => { if (!$('viewDash').classList.contains('hidden') && !document.hidden) loadDashboard(); }, 60000);
+    } catch (e) {
+      if (e.message !== 'unauthorized') lockDashboard('[ERR] เชื่อมต่อไม่สำเร็จ: ' + e.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // ---------- data ----------
+  function updateStats() {
+    $('stTotal').textContent = allKeys.length;
+    $('navKeyCnt').textContent = allKeys.length;
+    $('stActive').textContent = allKeys.filter((k) => k.status === 'active').length;
+    $('stUnused').textContent = allKeys.filter((k) => k.status === 'unused').length;
+    $('stRevoked').textContent = allKeys.filter((k) => k.status === 'revoked' || Number(k.frozen) === 1).length;
+  }
+
+  async function loadKeys() {
+    const data = await api('/api/admin/keys');
+    allKeys = data.keys || [];
+    renderKeys();
+  }
+
+  async function loadLogs() {
+    const data = await api('/api/admin/logs?limit=50');
+    const logs = data.logs || [];
+    $('logsBody').innerHTML = logs.length
+      ? logs.map((l) => `
+        <tr>
+          <td class="muted">${fmtTs(l.ts)}</td>
+          <td>${l.game ? gameBadge(l.game) + ' <span class="muted">' + esc(gameMeta(l.game).label) + '</span>' : '<span class="muted">-</span>'}</td>
+          <td>${ACTION_TH[l.action] || esc(l.action)}</td>
+          <td class="mono">${esc(l.key_code || '-')}</td>
+          <td class="mono muted">${short(l.hwid)}</td>
+          <td class="mono muted">${esc(l.ip || '-')}</td>
+          <td class="muted">${esc(logDetailText(l.detail || '-'))}</td>
+        </tr>`).join('')
+      : '<tr><td colspan="7" class="empty">-- ยังไม่มีประวัติการใช้งาน --</td></tr>';
+  }
+
+  async function loadReleases() {
+    const data = await api('/api/admin/releases');
+    const list = data.releases || [];
+    $('releasesBody').innerHTML = list.length
+      ? list.map((r) => `
+        <tr>
+          <td><span class="badge active mono">v${esc(r.version)}</span></td>
+          <td>${r.min_version === r.version ? '<span class="badge revoked">บังคับ</span>' : '<span class="badge unused">ไม่บังคับ</span>'}</td>
+          <td class="mono muted">${short(r.sha256)}</td>
+          <td class="mono muted">${esc(r.download_url || '(worker proxy)')}</td>
+          <td>${esc(r.notes || '-')}</td>
+          <td class="muted">${fmtTs(r.created_at)}</td>
+        </tr>`).join('')
+      : '<tr><td colspan="6" class="empty">-- ยังไม่มีประวัติเวอร์ชัน --</td></tr>';
+  }
+
+  const DL_GAMES = ['shootingpoint', 'sfgo', 'pbmobile', 'sdplus'];
+
+  function renderDlRows(game, links) {
+    const list = links && links.length ? links : [{ label: '', url: '' }];
+    $('dlRows_' + game).innerHTML = list.map((l) => `
+      <div class="dl-row">
+        <input class="dl-label" placeholder="ข้อความบนลิงก์ (เช่น ดาวน์โหลด PB)" value="${esc(l.label || '')}" maxlength="80" />
+        <input class="dl-url mono" placeholder="https://..." value="${esc(l.url || '')}" />
+        <button class="icon-btn danger" data-remove-dl title="ลบลิงก์นี้" aria-label="ลบลิงก์นี้">
+          <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        </button>
+      </div>`).join('');
+  }
+
+  async function loadDownloadLinks() {
+    const data = await api('/api/admin/download-links');
+    const byGame = { shootingpoint: [], sfgo: [], pbmobile: [], sdplus: [] };
+    for (const l of data.links || []) (byGame[l.game] || (byGame[l.game] = [])).push(l);
+    for (const g of DL_GAMES) renderDlRows(g, byGame[g]);
+  }
+
+  let currentPanelId = null;
+  let panelList = [];
+  let lastChannelId = '';
+  let lastChannelName = '';
+  let lastGuildId = '';
+  let guildMembers = [];
+  let channelList = [];
+
+  let buttonMeta = [];
+  let panelTemplates = [];
+  let textDefs = [];
+  let currentTextKey = '';
+
+  const parseButtonsJson = (s) => {
+    try {
+      const v = JSON.parse(s || '[]');
+      return Array.isArray(v) ? v : [];
+    } catch {
+      return [];
+    }
+  };
+  const normalizeButtons = (list) => (Array.isArray(list) ? list : parseButtonsJson(list))
+    .map((e) => (typeof e === 'string' ? { id: e } : e))
+    .filter((e) => e && e.id);
+  const metaOf = (id) => buttonMeta.find((m) => m.id === id) || {};
+
+  function renderButtonBuilder(list) {
+    const sel = normalizeButtons(list);
+    $('panelButtons').innerHTML = buttonMeta.map((m) => {
+      const hit = sel.find((e) => e.id === m.id);
+      const on = !!hit;
+      const style = Number(hit?.style ?? m.defStyle) || 2;
+      return `
+        <div class="bb-row ${on ? '' : 'off'}" data-id="${m.id}">
+          <input type="checkbox" class="bb-on" ${on ? 'checked' : ''} title="แสดงปุ่มนี้" />
+          <span class="bb-name" title="${esc(m.id)}">${esc(m.name)}</span>
+          <input class="bb-label" maxlength="80" value="${esc(hit?.label ?? m.defLabel)}" placeholder="ข้อความบนปุ่ม" />
+          <input class="bb-emoji" maxlength="8" value="${esc(hit?.emoji ?? m.defEmoji)}" title="อีโมจิ" />
+          <select class="bb-style">
+            <option value="1"${style === 1 ? ' selected' : ''}>น้ำเงิน</option>
+            <option value="2"${style === 2 ? ' selected' : ''}>เทา</option>
+            <option value="3"${style === 3 ? ' selected' : ''}>เขียว</option>
+            <option value="4"${style === 4 ? ' selected' : ''}>แดง</option>
+          </select>
+        </div>`;
+    }).join('') || '<div class="sub">ยังไม่มีข้อมูลปุ่ม — กดรีเฟรช</div>';
+    $('panelButtons').querySelectorAll('.bb-row').forEach((row) => {
+      const on = row.querySelector('.bb-on');
+      const sync = () => { row.classList.toggle('off', !on.checked); renderPanelPreview(); };
+      on.addEventListener('change', sync);
+      row.querySelectorAll('.bb-label, .bb-emoji, .bb-style').forEach((el) => el.addEventListener('input', renderPanelPreview));
+      row.querySelector('.bb-style').addEventListener('change', renderPanelPreview);
+    });
+    renderPanelPreview();
+  }
+
+  function collectButtons() {
+    const out = [];
+    document.querySelectorAll('#panelButtons .bb-row').forEach((row) => {
+      if (!row.querySelector('.bb-on').checked) return;
+      const id = row.dataset.id;
+      const m = metaOf(id);
+      const label = row.querySelector('.bb-label').value.trim();
+      const emoji = row.querySelector('.bb-emoji').value.trim();
+      const style = Number(row.querySelector('.bb-style').value) || 2;
+      const isDefault = label === (m.defLabel || '') && emoji === (m.defEmoji || '') && style === (m.defStyle || 2);
+      out.push(isDefault ? id : { id, label, emoji, style });
+    });
+    return out;
+  }
+
+  function applyPanel(p) {
+    currentPanelId = p.id || null;
+    $('panelName').value = p.name || '';
+    $('panelChannel').value = p.channel_id || '';
+    $('panelMessage').value = p.message_id || '';
+    $('panelContent').value = p.content || '';
+    $('panelTitle').value = p.title || '';
+    $('panelDescription').value = p.description || '';
+    $('panelFooter').value = p.footer || '';
+    renderButtonBuilder(p.buttons);
+    $('btnDeletePanel').disabled = !currentPanelId;
+    $('btnDuplicatePanel').disabled = !currentPanelId;
+    renderPanelList();
+    updateTargetChip();
+  }
+
+  function updateTargetChip() {
+    const ch = $('panelChannel').value.trim();
+    const msg = $('panelMessage').value.trim();
+    const el = $('panelTarget');
+    if (!ch || !msg) {
+      el.textContent = 'ยังไม่ได้เลือกข้อความ';
+      el.className = 'target-chip muted';
+      $('btnSavePanel').disabled = true;
+      return;
+    }
+    const chLabel = lastChannelId === ch && lastChannelName ? '#' + lastChannelName : ch;
+    el.textContent = (currentPanelId ? '🎯 อัปเดตข้อความเดิม: ' : '🎯 สร้างแผงใหม่: ') + chLabel + ' · ' + msg;
+    el.className = 'target-chip ' + (currentPanelId ? 'ok' : 'warn');
+    $('btnSavePanel').disabled = false;
+  }
+
+  ['panelChannel', 'panelMessage', 'panelName'].forEach((id) => $(id).addEventListener('input', updateTargetChip));
+
+  function renderPanelList() {
+    const q = ($('panelSearch').value || '').trim().toLowerCase();
+    const items = panelList.filter((p) => !q || [p.name, p.channel_id, p.message_id].some((v) => String(v || '').toLowerCase().includes(q)));
+    $('panelListEl').innerHTML = items.length
+      ? items.map((p) => `
+        <div class="panel-item ${p.id === currentPanelId ? 'active' : ''}" data-id="${p.id}">
+          <span class="pi-name">${esc(p.name || ('panel-' + p.id))}</span>
+          <span class="pi-meta">#${esc(p.channel_id || '-')} · ${esc(p.message_id || 'ยังไม่โพสต์')}</span>
+        </div>`).join('')
+      : '<div class="sub" style="padding:8px">ไม่พบแผง</div>';
+    $('panelListEl').querySelectorAll('.panel-item').forEach((el) => {
+      el.addEventListener('click', () => loadPanelConfig(el.dataset.id));
+    });
+  }
+
+  async function loadPanelMeta() {
+    const data = await api('/api/admin/panel/meta');
+    buttonMeta = data.buttons || [];
+    panelTemplates = data.templates || [];
+    renderPanelTemplates();
+  }
+
+  function renderPanelTemplates() {
+    $('panelPresets').innerHTML = panelTemplates.length
+      ? panelTemplates.map((t, i) => `
+        <div class="tpl-card" data-i="${i}">
+          <span class="tp-name">${esc(t.name)}</span>
+          <span class="tp-snip">${esc(t.title || '')}</span>
+        </div>`).join('')
+      : '<div class="sub">ไม่มีเทมเพลต</div>';
+    $('panelPresets').querySelectorAll('.tpl-card').forEach((el) => {
+      el.addEventListener('click', () => applyPanelTemplate(panelTemplates[Number(el.dataset.i)]));
+    });
+  }
+
+  function applyPanelTemplate(t) {
+    if (!t) return;
+    $('panelContent').value = t.content || '';
+    $('panelTitle').value = t.title || '';
+    $('panelDescription').value = String(t.description || '').replace(/\{origin\}/g, location.origin);
+    $('panelFooter').value = t.footer || '';
+    renderButtonBuilder(t.buttons || []);
+    renderPanelPreview();
+    showToast('เติมเทมเพลต: ' + t.name);
+  }
+
+  async function loadPanelConfig(id) {
+    const data = await api('/api/admin/panel' + (id ? '?id=' + encodeURIComponent(id) : ''));
+    panelList = data.panels || [];
+    if (!buttonMeta.length) await loadPanelMeta();
+    applyPanel(data.panel || {});
+  }
+
+  const mdToHtml = (text) => {
+    let html = esc(text || '');
+    html = html.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+    html = html.replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:#00a8fc">$1</a>');
+    return html;
+  };
+
+  const prettyMentions = (text) => {
+    let out = esc(text || '');
+    out = out.replace(/&lt;@!?(\d+)&gt;/g, (m, id) => {
+      const u = guildMembers.find((x) => x.id === id);
+      return '<span class="mention">@' + esc(u ? u.name : id) + '</span>';
+    });
+    out = out.replace(/&lt;#(\d+)&gt;/g, (m, id) => {
+      const c = channelList.find((x) => x.id === id);
+      return '<span class="mention">#' + esc(c ? c.name : id) + '</span>';
+    });
+    return out;
+  };
+
+  const insertInto = (el, text) => {
+    const s = el.selectionStart ?? el.value.length;
+    const e = el.selectionEnd ?? s;
+    el.value = el.value.slice(0, s) + text + el.value.slice(e);
+    el.focus();
+    el.selectionStart = el.selectionEnd = s + text.length;
+  };
+
+  async function loadGuildMembers() {
+    try {
+      const data = await api('/api/admin/guild/members');
+      guildMembers = data.members || [];
+      $('mentionMember').innerHTML = '<option value="">@ ผู้ใช้...</option>' +
+        guildMembers.map((m) => `<option value="${m.id}">${esc(m.name)}${m.username && m.username !== m.name ? ' (@' + esc(m.username) + ')' : ''}</option>`).join('');
+    } catch (e) {
+      showToast('โหลดสมาชิกไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    }
+  }
+
+  function renderPanelPreview() {
+    $('previewContent').innerHTML = prettyMentions($('panelContent').value);
+    $('previewTitle').textContent = $('panelTitle').value || '';
+    $('previewDesc').innerHTML = mdToHtml($('panelDescription').value);
+    $('previewFooter').textContent = $('panelFooter').value || '';
+    $('descCount').textContent = $('panelDescription').value.length;
+    const btns = collectButtons();
+    $('previewButtons').innerHTML = btns.map((b) => {
+      const m = metaOf(b.id);
+      const label = (typeof b === 'string' ? m.defLabel : b.label) || m.defLabel || b.id;
+      const emoji = (typeof b === 'string' ? m.defEmoji : b.emoji) || '';
+      const style = Number(typeof b === 'string' ? m.defStyle : b.style) || 2;
+      return `<span class="s${style}">${esc(emoji)} ${esc(label)}</span>`;
+    }).join('');
+  }
+
+  ['panelContent', 'panelTitle', 'panelDescription', 'panelFooter'].forEach((id) => $(id).addEventListener('input', renderPanelPreview));
+
+  $('mentionMember').addEventListener('focus', () => { if (!guildMembers.length) loadGuildMembers(); });
+  $('btnMentionMember').addEventListener('click', () => {
+    const id = $('mentionMember').value;
+    if (!id) { showToast('เลือกผู้ใช้ก่อน', true); return; }
+    insertInto($('panelContent'), `<@${id}> `);
+    renderPanelPreview();
+  });
+  $('btnMentionChannel').addEventListener('click', () => {
+    let id = $('mentionChannel').value;
+    if (id === '__manual') {
+      const raw = (prompt('วาง Channel ID หรือลิงก์ห้อง เช่น 123456789012345678') || '').trim();
+      id = (raw.match(/\d{10,}/) || [''])[0];
+      if (!id) { showToast('ไม่พบ Channel ID', true); return; }
+    }
+    if (!id) { showToast('เลือกห้องก่อน', true); return; }
+    insertInto($('panelContent'), `<#${id}> `);
+    renderPanelPreview();
+  });
+
+  document.querySelectorAll('.md-tools [data-md]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ta = $('panelDescription');
+      const [before, after] = btn.dataset.md.split('|');
+      const start = ta.selectionStart, end = ta.selectionEnd;
+      const sel = ta.value.slice(start, end);
+      ta.value = ta.value.slice(0, start) + before + sel + after + ta.value.slice(end);
+      ta.focus();
+      ta.selectionStart = start + before.length;
+      ta.selectionEnd = start + before.length + sel.length;
+      renderPanelPreview();
+    });
+  });
+
+  $('panelLink').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); $('btnDiscoverPanel').click(); }
+  });
+  $('panelLink').addEventListener('paste', () => {
+    setTimeout(() => {
+      const v = $('panelLink').value.trim();
+      if (/discord\.com\/channels\//.test(v) || /^\d{10,}$/.test(v)) $('btnDiscoverPanel').click();
+    }, 0);
+  });
+
+  $('panelSearch').addEventListener('input', renderPanelList);
+
+  $('btnNewPanel').addEventListener('click', () => {
+    applyPanel({});
+    $('panelName').value = '';
+    $('panelLink').value = '';
+    $('panelMsg').textContent = 'แผงใหม่ — วางลิงก์ข้อความหรือเลือกห้อง แล้วกด "ดึงข้อความ"';
+    renderButtonBuilder(buttonMeta.map((m) => m.id));
+    renderPanelPreview();
+  });
+
+  async function loadGuildChannels(silent) {
+    setLoading(true, 'กำลังโหลดห้องในเซิร์ฟเวอร์...');
+    try {
+      const data = await api('/api/admin/guild/channels');
+      const sel = $('guildChannel');
+      channelList = data.channels || [];
+      sel.innerHTML = '<option value="">-- เลือกห้อง --</option>' +
+        channelList.map((c) => `<option value="${c.id}" data-name="${esc(c.name)}" data-guild="${esc(data.guild_id || '')}">#${esc(c.name)}</option>`).join('');
+      $('mentionChannel').innerHTML = '<option value=""># ห้อง...</option>' +
+        channelList.map((c) => `<option value="${c.id}">#${esc(c.name)}</option>`).join('') +
+        '<option value="__manual">⌨️ กรอก ID เอง...</option>';
+      if (!silent) showToast('โหลดห้องแล้ว ' + channelList.length + ' ห้อง');
+    } catch (e) {
+      showToast('โหลดห้องไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  }
+
+  $('btnLoadChannels').addEventListener('click', () => loadGuildChannels(false));
+  $('mentionChannel').addEventListener('focus', () => { if (!channelList.length) loadGuildChannels(true); });
+
+  function markMsgActive() {
+    const mid = $('panelMessage').value.trim();
+    $('channelMsgList').querySelectorAll('.panel-item').forEach((el) => el.classList.toggle('active', el.dataset.mid === mid));
+  }
+
+  async function loadChannelMessages(channelId) {
+    const box = $('channelMsgList');
+    box.innerHTML = '<div class="sub" style="padding:6px">กำลังโหลดข้อความ...</div>';
+    $('btnNewHere').disabled = true;
+    try {
+      const data = await api('/api/admin/guild/messages?channel_id=' + encodeURIComponent(channelId));
+      if (data.channel_name) lastChannelName = data.channel_name;
+      const list = data.messages || [];
+      box.innerHTML = list.length
+        ? list.map((m) => `
+          <div class="panel-item" data-mid="${esc(m.id)}">
+            <span class="pi-name">${esc(m.title || m.content || '(ไม่มีข้อความ)')}</span>
+            <span class="pi-meta">${m.has_embed ? 'embed' : 'ข้อความ'} · ${fmtTs(m.timestamp)}${m.buttons.length ? ' · ' + m.buttons.length + ' ปุ่ม' : ''}</span>
+          </div>`).join('')
+        : '<div class="sub" style="padding:6px">ไม่พบข้อความของบอตในห้องนี้ (บอทต้องมีสิทธิ์อ่านประวัติข้อความ)</div>';
+      $('btnNewHere').disabled = false;
+      markMsgActive();
+    } catch (e) {
+      box.innerHTML = `<div class="sub" style="padding:6px">โหลดไม่สำเร็จ: ${esc(REASON_TH[e.message] || e.message)}</div>`;
+    }
+  }
+
+  async function focusMessage(channelId, messageId) {
+    setLoading(true, 'กำลังดึงข้อความ...');
+    try {
+      const data = await api('/api/admin/panel/discover', { method: 'POST', body: JSON.stringify({ channel_id: channelId, message_id: messageId }) });
+      $('panelChannel').value = channelId;
+      lastChannelId = channelId;
+      lastChannelName = data.channel_name || lastChannelName;
+      $('panelMessage').value = data.message_id || '';
+      $('panelContent').value = data.content || '';
+      $('panelTitle').value = data.title || '';
+      $('panelDescription').value = data.description || '';
+      $('panelFooter').value = data.footer || '';
+      const match = panelList.find((p) => p.channel_id === channelId && p.message_id === data.message_id);
+      currentPanelId = match ? match.id : null;
+      $('panelName').value = match ? (match.name || $('panelName').value) : (data.channel_name || ('panel-' + channelId));
+      const full = match ? (await api('/api/admin/panel?id=' + encodeURIComponent(match.id))).panel : null;
+      renderButtonBuilder(full?.buttons || []);
+      $('btnDeletePanel').disabled = !currentPanelId;
+      $('btnDuplicatePanel').disabled = !currentPanelId;
+      renderPanelList();
+      markMsgActive();
+      renderPanelPreview();
+      updateTargetChip();
+      showToast(data.has_embed ? 'ดึงข้อความ embed แล้ว' : 'ดึงข้อความธรรมดาแล้ว — บันทึกแล้วจะอัปเดตข้อความเดิม');
+    } catch (e) {
+      showToast('ดึงไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  }
+
+  $('guildChannel').addEventListener('change', () => {
+    const opt = $('guildChannel').selectedOptions[0];
+    if (!opt || !opt.value) return;
+    lastChannelId = opt.value;
+    lastChannelName = opt.dataset.name || '';
+    lastGuildId = opt.dataset.guild || '';
+    $('panelChannel').value = opt.value;
+    $('panelLink').value = 'https://discord.com/channels/' + lastGuildId + '/' + opt.value;
+    if (!$('panelName').value) $('panelName').value = opt.dataset.name || ('panel-' + opt.value);
+    updateTargetChip();
+    loadChannelMessages(opt.value);
+  });
+
+  $('channelMsgList').addEventListener('click', (e) => {
+    const it = e.target.closest('.panel-item[data-mid]');
+    if (it) focusMessage(lastChannelId || $('panelChannel').value.trim(), it.dataset.mid);
+  });
+
+  $('btnNewHere').addEventListener('click', () => {
+    if (!lastChannelId) return;
+    applyPanel({});
+    $('panelName').value = (lastChannelName || 'panel') + '-new';
+    $('panelChannel').value = lastChannelId;
+    $('panelLink').value = 'https://discord.com/channels/' + lastGuildId + '/' + lastChannelId;
+    $('panelMsg').textContent = 'ข้อความใหม่ใน #' + (lastChannelName || lastChannelId) + ' — เขียนข้อความแล้วกด "โพสต์แผงใหม่ในห้องนี้"';
+    renderButtonBuilder([]);
+    renderPanelPreview();
+  });
+
+  $('btnDiscoverPanel').addEventListener('click', () => {
+    const raw = ($('panelLink').value || $('panelChannel').value || '').trim();
+    if (!raw) { showToast('วางลิงก์ข้อความหรือ Channel ID ก่อน', true); return; }
+    const link = raw.match(/channels\/\d+\/(\d+)(?:\/(\d+))?/);
+    let channelId = '';
+    let messageId = '';
+    if (link) {
+      channelId = link[1];
+      messageId = link[2] || '';
+    } else if (/^\d{10,}$/.test(raw)) {
+      channelId = raw;
+    } else {
+      showToast('รูปแบบไม่ถูกต้อง: วางลิงก์ข้อความ Discord หรือ Channel ID', true);
+      return;
+    }
+    focusMessage(channelId, messageId);
+  });
+
+  $('btnDeletePanel').addEventListener('click', async () => {
+    if (!currentPanelId) { showToast('ยังไม่ได้เลือกแผง', true); return; }
+    const delMsg = $('panelMessage').value.trim() && confirm('ลบข้อความแผงนี้ออกจาก Discord ด้วยหรือไม่?\n\nOK = ลบทั้งข้อความและรายการ\nCancel = ลบแค่รายการในระบบ');
+    if (!confirm('ยืนยันลบแผง "' + ($('panelName').value || currentPanelId) + '" ?')) return;
+    setLoading(true, 'กำลังลบแผง...');
+    try {
+      await api('/api/admin/panel/delete', { method: 'POST', body: JSON.stringify({ id: currentPanelId, delete_message: !!delMsg }) });
+      applyPanel({});
+      await loadPanelConfig();
+      showToast(delMsg ? 'ลบแผงและข้อความใน Discord แล้ว' : 'ลบแผงออกจากรายการแล้ว');
+    } catch (e) {
+      showToast('ลบไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  });
+
+  $('btnDuplicatePanel').addEventListener('click', async () => {
+    if (!currentPanelId) { showToast('ยังไม่ได้เลือกแผง', true); return; }
+    setLoading(true, 'กำลังทำสำเนาแผง...');
+    try {
+      const data = await api('/api/admin/panel/duplicate', { method: 'POST', body: JSON.stringify({ id: currentPanelId }) });
+      await loadPanelConfig(data.id);
+      showToast('ทำสำเนาแล้ว — ตั้งชื่อใหม่และเลือกห้องก่อนโพสต์');
+    } catch (e) {
+      showToast('ทำสำเนาไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  });
+
+  // ---------- bot texts ----------
+  function renderTextsList() {
+    $('textsList').innerHTML = textDefs.map((t) => `
+      <div class="panel-item ${t.key === currentTextKey ? 'active' : ''}" data-key="${t.key}">
+        <span class="pi-name">${esc(t.label)}</span>
+        <span class="pi-meta">${t.custom ? 'แก้ไขแล้ว' : 'ค่าเริ่มต้น'}</span>
+      </div>`).join('') || '<div class="sub" style="padding:8px">โหลดไม่สำเร็จ</div>';
+    $('textsList').querySelectorAll('.panel-item').forEach((el) => {
+      el.addEventListener('click', () => selectText(el.dataset.key));
+    });
+  }
+
+  const renderTextPreview = () => {
+    const sample = ($('textContent').value || '')
+      .replace(/\{game\}/g, 'Special Force GO')
+      .replace(/\{key\}/g, 'YORU-16FC-89BF-D15E')
+      .replace(/\{plan\}/g, '7d')
+      .replace(/\{origin\}/g, location.origin)
+      .replace(/\{reason\}/g, 'โดยแอดมิน');
+    $('textPreview').innerHTML = mdToHtml(sample);
+  };
+
+  function selectText(key) {
+    const def = textDefs.find((t) => t.key === key);
+    if (!def) return;
+    currentTextKey = key;
+    $('textLabel').textContent = def.label;
+    $('textDesc').textContent = def.desc || '';
+    $('textContent').value = def.content || '';
+    $('textContent').disabled = false;
+    $('btnSaveText').disabled = false;
+    $('btnResetText').disabled = !def.custom;
+    $('textVars').innerHTML = (def.vars || []).map((v) => `<label style="cursor:pointer" data-var="${esc(v)}">${esc(v)}</label>`).join('');
+    $('textVars').querySelectorAll('[data-var]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const ta = $('textContent');
+        const v = el.dataset.var;
+        const start = ta.selectionStart;
+        ta.value = ta.value.slice(0, start) + v + ta.value.slice(ta.selectionEnd);
+        ta.focus();
+        ta.selectionStart = ta.selectionEnd = start + v.length;
+        renderTextPreview();
+      });
+    });
+    $('textMsg').textContent = def.custom ? 'แก้ไขล่าสุด ' + (def.updated_at ? fmtTs(def.updated_at) : '-') : 'ใช้ค่าเริ่มต้น';
+    const presets = def.presets || [];
+    $('textPresets').innerHTML = presets.length
+      ? presets.map((p, i) => `
+        <div class="tpl-card${($('textContent').value || '') === p.content ? ' active' : ''}" data-i="${i}">
+          <span class="tp-name">${esc(p.name)}</span>
+          <span class="tp-snip">${esc(p.content.slice(0, 140))}</span>
+        </div>`).join('')
+      : '<div class="sub">ยังไม่มีเทมเพลตสำหรับข้อความนี้</div>';
+    $('textPresets').querySelectorAll('.tpl-card').forEach((el) => {
+      el.addEventListener('click', () => {
+        const p = presets[Number(el.dataset.i)];
+        $('textContent').value = p.content;
+        $('textPresets').querySelectorAll('.tpl-card').forEach((c) => c.classList.remove('active'));
+        el.classList.add('active');
+        renderTextPreview();
+        $('textMsg').textContent = 'ใช้เทมเพลต "' + p.name + '" แล้ว — กดบันทึกเพื่อใช้งานจริง';
+      });
+    });
+    renderTextPreview();
+    renderTextsList();
+  }
+
+  async function loadTexts(pick) {
+    const data = await api('/api/admin/texts');
+    textDefs = data.texts || [];
+    renderTextsList();
+    const key = pick || currentTextKey || textDefs[0]?.key;
+    if (key) selectText(key);
+  }
+
+  $('textContent').addEventListener('input', renderTextPreview);
+
+  $('btnSaveText').addEventListener('click', async () => {
+    if (!currentTextKey) return;
+    setLoading(true, 'กำลังบันทึกข้อความ...');
+    try {
+      await api('/api/admin/texts', { method: 'POST', body: JSON.stringify({ key: currentTextKey, content: $('textContent').value }) });
+      await loadTexts(currentTextKey);
+      $('textMsg').textContent = '[OK] บันทึกแล้ว — มีผลทันที';
+      showToast('บันทึกข้อความแล้ว');
+    } catch (e) {
+      $('textMsg').textContent = '[ERR] ' + (REASON_TH[e.message] || e.message);
+      showToast('บันทึกไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  });
+
+  $('btnResetText').addEventListener('click', async () => {
+    if (!currentTextKey) return;
+    if (!confirm('คืนค่าข้อความนี้เป็นค่าเริ่มต้น?')) return;
+    setLoading(true, 'กำลังคืนค่า...');
+    try {
+      await api('/api/admin/texts/reset', { method: 'POST', body: JSON.stringify({ key: currentTextKey }) });
+      await loadTexts(currentTextKey);
+      showToast('คืนค่าเริ่มต้นแล้ว');
+    } catch (e) {
+      showToast('คืนค่าไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  });
+
+  function collectDlRows(game) {
+    return [...$('dlRows_' + game).querySelectorAll('.dl-row')]
+      .map((row) => ({ label: row.querySelector('.dl-label').value.trim(), url: row.querySelector('.dl-url').value.trim() }))
+      .filter((l) => l.url);
+  }
+
+  // ---------- keys table ----------
+  function renderKeys() {
+    updateStats();
+    const q = $('search').value.trim().toLowerCase();
+    const st = $('statusFilter').value;
+    const gm = $('gameFilter').value;
+
+    const rows = allKeys.filter((k) => {
+      if (st === 'frozen') { if (Number(k.frozen) !== 1) return false; }
+      else if (st !== 'all' && k.status !== st) return false;
+      if (gm !== 'all' && !keyGames(k).includes(gm)) return false;
+      if (!q) return true;
+      return [k.key_code, k.note, k.hwid, k.last_ip, k.ban_reason, k.discord_id, k.hwid_reset_code, keyGames(k).map((g) => gameMeta(g).label).join(' ')]
+        .some((v) => String(v || '').toLowerCase().includes(q));
+    });
+
+    if (!rows.length) {
+      $('keysBody').innerHTML = '<tr><td colspan="9" class="empty">-- ไม่พบรายการคีย์ --</td></tr>';
+      return;
+    }
+
+    $('keysBody').innerHTML = rows.map((k) => {
+      const isBanned = k.status === 'revoked';
+      const isFrozen = Number(k.frozen) === 1;
+      const expDate = toDate(k.expires_at);
+      const isExpired = !isBanned && !isFrozen && expDate && expDate.getTime() <= Date.now();
+      const badgeCls = isBanned ? 'revoked' : (isFrozen || isExpired) ? 'expired' : esc(k.status);
+      const badgeTxt = isBanned ? 'ถูกแบน' : isFrozen ? 'ถูกระงับ' : isExpired ? 'หมดอายุ' : (STATUS_TH[k.status] || esc(k.status));
+      const reason = isBanned && k.ban_reason ? `<span class="ban-reason">${esc(k.ban_reason)}</span>` : '';
+      const bonus = (!k.activated_at && k.bonus_seconds > 0)
+        ? ` <span class="badge active">+${k.bonus_seconds >= 86400 && k.bonus_seconds % 86400 === 0 ? (k.bonus_seconds / 86400) + 'd' : Math.round(k.bonus_seconds / 3600) + 'h'}</span>`
+        : '';
+      const freezeBtn = isBanned
+        ? actionBtn('unban', k.key_code, 'ok')
+        : isFrozen
+          ? actionBtn('unfreeze', k.key_code, 'ok')
+          : actionBtn('freeze', k.key_code, 'warn');
+      return `
+        <tr>
+          <td><span class="key-cell">${esc(k.key_code)}</span>${k.created_at ? `<span class="sub">สร้าง ${fmtTs(k.created_at)}</span>` : ''}</td>
+          <td><button type="button" class="game-edit" data-act="games" data-key="${esc(k.key_code)}" title="คลิกเพื่อแก้เกมที่ผูกกับคีย์">${gameBadges(k)}</button></td>
+          <td class="mono">${esc(k.plan)}${bonus}</td>
+          <td><span class="badge ${badgeCls}">${badgeTxt}</span>${reason}</td>
+          <td class="mono muted" title="${esc(k.hwid || '')}">${short(k.hwid)}${Number(k.hwid_lock) === 0 ? '<span class="sub" style="color:var(--warn)">ไม่ล็อก HWID</span>' : ''}</td>
+          <td class="mono ${k.last_ip ? '' : 'muted'}" title="${esc(k.last_ip || '')}">${k.last_ip ? esc(k.last_ip) : '-'}${k.last_seen ? `<span class="sub">${esc(ACTION_TH[k.last_action] || k.last_action || '')} · ${fmtTs(k.last_seen)}</span>` : ''}</td>
+          <td class="muted" ${isExpired ? 'style="color:var(--crit);font-weight:600"' : ''}>
+            ${fmtTs(k.expires_at)}<span class="sub">${remainText(k.expires_at)}</span>
+          </td>
+          <td title="${esc(k.note || '')}">${esc(k.note || '-')}${k.discord_id ? `<span class="sub">DISCORD ${esc(k.discord_id)}</span>` : ''}${k.hwid_reset_code ? `<span class="sub">RESET ${esc(k.hwid_reset_code)}</span>` : ''}</td>
+          <td>
+            <div class="actions">
+              ${actionBtn('copy', k.key_code)}
+              ${actionBtn('note', k.key_code)}
+              ${actionBtn('owner', k.key_code)}
+              ${actionBtn('games', k.key_code)}
+              ${actionBtn('extend', k.key_code)}
+              ${actionBtn('resethwid', k.key_code)}
+              <span class="sep"></span>
+              ${Number(k.hwid_lock) === 0 ? actionBtn('hwidlock', k.key_code, 'ok') : actionBtn('hwidunlock', k.key_code, 'warn')}
+              ${freezeBtn}
+              ${actionBtn('ban', k.key_code, 'danger')}
+              ${actionBtn('delete', k.key_code, 'danger')}
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  // ---------- key actions ----------
+  const keyActions = {
+    copy: (key) => {
+      navigator.clipboard?.writeText(key).catch(() => {});
+      showToast('คัดลอกคีย์แล้ว: ' + key);
+    },
+
+    note: async (key) => {
+      const cur = allKeys.find((x) => x.key_code === key)?.note || '';
+      const note = prompt('แก้ไขหมายเหตุของคีย์ ' + key + ' :', cur);
+      if (note === null) return;
+      setLoading(true, 'กำลังบันทึกหมายเหตุ...');
+      try {
+        await api('/api/admin/keys/note', { method: 'POST', body: JSON.stringify({ key, note }) });
+        await Promise.all([loadKeys(), loadLogs()]);
+        showToast('อัปเดตหมายเหตุแล้ว');
+      } finally { setLoading(false); }
+    },
+
+    owner: async (key) => {
+      const cur = allKeys.find((x) => x.key_code === key)?.discord_id || '';
+      const val = prompt('Discord ID ผู้ซื้อสำหรับคีย์ ' + key + '\n(เว้นว่าง = ลบการผูก Discord):', cur);
+      if (val === null) return;
+      setLoading(true, 'กำลังบันทึก Discord ID...');
+      try {
+        const r = await api('/api/admin/keys/owner', { method: 'POST', body: JSON.stringify({ key, discord_id: val.trim() }) });
+        await Promise.all([loadKeys(), loadLogs()]);
+        showToast(r.discord_id ? 'ผูก Discord แล้ว: ' + r.discord_id : 'ลบการผูก Discord แล้ว');
+      } catch (e) {
+        showToast('บันทึกไม่สำเร็จ: ' + e.message, true);
+      } finally { setLoading(false); }
+    },
+
+    games: (key) => openGamesEditor(key),
+
+    hwidunlock: async (key) => {
+      if (!confirm('ปลดล็อก HWID ของคีย์ ' + key + ' ?\nคีย์นี้จะเปิดใช้ได้หลายเครื่อง/อีมูเลเตอร์')) return;
+      setLoading(true, 'กำลังปลดล็อก HWID...');
+      try {
+        await api('/api/admin/keys/hwid-lock', { method: 'POST', body: JSON.stringify({ key, lock: 0 }) });
+        await Promise.all([loadKeys(), loadLogs()]);
+        showToast('ปลดล็อก HWID แล้ว: ' + key);
+      } finally { setLoading(false); }
+    },
+
+    hwidlock: async (key) => {
+      setLoading(true, 'กำลังล็อก HWID...');
+      try {
+        await api('/api/admin/keys/hwid-lock', { method: 'POST', body: JSON.stringify({ key, lock: 1 }) });
+        await Promise.all([loadKeys(), loadLogs()]);
+        showToast('ล็อก HWID กลับแล้ว: ' + key);
+      } finally { setLoading(false); }
+    },
+
+    resethwid: async (key) => {
+      if (!confirm('รีเซ็ตรหัสเครื่อง (HWID) ของคีย์ ' + key + ' ?')) return;
+      setLoading(true, 'กำลังรีเซ็ตรหัสเครื่อง...');
+      try {
+        await api('/api/admin/keys/reset-hwid', { method: 'POST', body: JSON.stringify({ key }) });
+        await Promise.all([loadKeys(), loadLogs()]);
+        showToast('รีเซ็ตเครื่องให้ ' + key + ' แล้ว');
+      } finally { setLoading(false); }
+    },
+
+    extend: async (key) => {
+      const raw = prompt('เพิ่มเวลาให้ ' + key + ' (เช่น 3h, 12h, 7d, 30):', '3h');
+      if (!raw) return;
+      const s = raw.trim().toLowerCase();
+      let days = 0, hours = 0;
+      if (s.endsWith('h')) hours = Number(s.slice(0, -1));
+      else if (s.endsWith('d')) days = Number(s.slice(0, -1));
+      else days = Number(s);
+      if ((!days && !hours) || days < 0 || hours < 0) {
+        alert('รูปแบบไม่ถูกต้อง (ตัวอย่าง: 3h, 12h, 7d, 30)');
+        return;
+      }
+      setLoading(true, 'กำลังต่ออายุคีย์...');
+      try {
+        await api('/api/admin/keys/extend', { method: 'POST', body: JSON.stringify({ key, days, hours }) });
+        await Promise.all([loadKeys(), loadLogs()]);
+        showToast('ต่ออายุ ' + key + ' +' + (hours ? hours + ' ชม.' : days + ' วัน') + ' แล้ว');
+      } finally { setLoading(false); }
+    },
+
+    freeze: async (key) => {
+      setLoading(true, 'กำลังระงับคีย์...');
+      try {
+        await api('/api/admin/keys/freeze', { method: 'POST', body: JSON.stringify({ key }) });
+        await Promise.all([loadKeys(), loadLogs()]);
+        showToast('ระงับคีย์ ' + key + ' แล้ว');
+      } finally { setLoading(false); }
+    },
+
+    unfreeze: async (key) => {
+      setLoading(true, 'กำลังปลดระงับ...');
+      try {
+        await api('/api/admin/keys/unfreeze', { method: 'POST', body: JSON.stringify({ key }) });
+        await Promise.all([loadKeys(), loadLogs()]);
+        showToast('ปลดระงับคีย์ ' + key + ' แล้ว');
+      } finally { setLoading(false); }
+    },
+
+    unban: async (key) => {
+      if (!confirm('ปลดระงับ / ปลดแบนคีย์ ' + key + ' ?')) return;
+      setLoading(true, 'กำลังปลดระงับคีย์...');
+      try {
+        await api('/api/admin/keys/unban', { method: 'POST', body: JSON.stringify({ key }) });
+        await Promise.all([loadKeys(), loadLogs()]);
+        showToast('ปลดระงับคีย์ ' + key + ' แล้ว');
+      } finally { setLoading(false); }
+    },
+
+    ban: async (key) => {
+      const reason = prompt('ระบุสาเหตุการแบนคีย์ ' + key + ' :', 'แบนโดยแอดมิน');
+      if (reason === null) return;
+      setLoading(true, 'กำลังแบนคีย์...');
+      try {
+        await api('/api/admin/keys/revoke', { method: 'POST', body: JSON.stringify({ key, reason }) });
+        await Promise.all([loadKeys(), loadLogs()]);
+        showToast('แบนคีย์ ' + key + ' แล้ว');
+      } finally { setLoading(false); }
+    },
+
+    delete: async (key) => {
+      if (!confirm('ลบคีย์ ' + key + ' ถาวร? การกระทำนี้ย้อนกลับไม่ได้')) return;
+      setLoading(true, 'กำลังลบคีย์...');
+      try {
+        await api('/api/admin/keys/delete', { method: 'POST', body: JSON.stringify({ key }) });
+        await Promise.all([loadKeys(), loadLogs()]);
+        showToast('ลบคีย์ ' + key + ' แล้ว');
+      } catch (e) {
+        showToast('ลบไม่สำเร็จ: ' + e.message, true);
+      } finally { setLoading(false); }
+    },
+  };
+
+  let gamesEditKey = '';
+  function openGamesEditor(key) {
+    gamesEditKey = key;
+    const list = keyGames(allKeys.find((x) => x.key_code === key) || {});
+    $('gamesModalKey').textContent = key;
+    document.querySelectorAll('#gamesModalPick input').forEach((x) => { x.checked = list.includes(x.value); });
+    $('gamesModal').classList.remove('hidden');
+  }
+  const closeGamesEditor = () => $('gamesModal').classList.add('hidden');
+  $('btnGamesCancel').addEventListener('click', closeGamesEditor);
+  $('gamesModal').addEventListener('click', (e) => { if (e.target === $('gamesModal')) closeGamesEditor(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGamesEditor(); });
+  $('btnGamesSave').addEventListener('click', async () => {
+    const picked = [...document.querySelectorAll('#gamesModalPick input:checked')].map((x) => x.value);
+    const totalGames = document.querySelectorAll('#gamesModalPick input').length;
+    const games = !picked.length ? 'none' : (picked.length === totalGames ? '*' : picked.join(','));
+    setLoading(true, 'กำลังแก้เกมที่ผูก...');
+    try {
+      await api('/api/admin/keys/games', { method: 'POST', body: JSON.stringify({ key: gamesEditKey, games }) });
+      await Promise.all([loadKeys(), loadLogs()]);
+      closeGamesEditor();
+      showToast('แก้เกมที่ผูกแล้ว: ' + gamesEditKey);
+    } catch (e) {
+      showToast('แก้ไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  });
+
+  const REASON_TH = {
+    invalid_duration: 'รูปแบบเวลาไม่ถูกต้อง (เช่น 3h, 7d, 30)',
+    duration_out_of_range: 'ระยะเวลาต้องอยู่ระหว่าง 1 นาที ถึง 10 ปี',
+    not_found: 'ไม่พบคีย์นี้',
+    unauthorized: 'Admin Key ไม่ถูกต้อง',
+    missing_key: 'ไม่ได้ระบุคีย์',
+    unknown_game: 'ไม่รู้จักเกมนี้',
+    invalid_url: 'ลิงก์ต้องขึ้นต้นด้วย http:// หรือ https://',
+    missing_game: 'ไม่ได้ระบุเกม',
+    key_frozen: 'คีย์ถูกระงับชั่วคราว',
+    no_bot_message_found: 'ไม่พบข้อความของบอทในห้องนี้ (บอทต้องมีสิทธิ์อ่านประวัติข้อความ)',
+    no_bot_token: 'worker ไม่มี DISCORD_BOT_TOKEN',
+    missing_channel_id: 'ต้องมี Channel ID ก่อน',
+  };
+  const runAction = async (fn, ...args) => {
+    try { await fn(...args); }
+    catch (e) { if (e.message !== 'unauthorized') showToast(REASON_TH[e.message] || e.message, true); }
+  };
+
+  $('keysBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const fn = keyActions[btn.dataset.act];
+    if (fn) runAction(fn, btn.dataset.key);
+  });
+
+  $('traceResult').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act]');
+    if (btn) runAction(keyActions[btn.dataset.act], btn.dataset.key);
+  });
+
+  // ---------- dashboard ----------
+  let dashTimer = null;
+  let dashRange = 7;
+  function barChart(el, data, labelFn) {
+    const max = Math.max(1, ...data.map((d) => d.c));
+    el.innerHTML = data.map((d) => `
+      <div class="bar-col" title="${esc(d.c)}">
+        <span class="bar-val">${d.c || ''}</span>
+        <div class="bar-fill" style="height:${Math.max(2, Math.round(d.c / max * 100))}%"></div>
+        <span class="bar-lab">${esc(labelFn(d))}</span>
+      </div>`).join('');
+  }
+
+  const GAME_SERIES = [
+    { k: 'shootingpoint', label: 'ShootingPoint (PB)', color: 'var(--game-pb)' },
+    { k: 'sfgo', label: 'Special Force GO', color: 'var(--game-sfgo)' },
+    { k: 'sdplus', label: 'SDPLUS (SF Plus)', color: 'var(--game-sdplus)' },
+  ];
+
+  function stackChart(el, data) {
+    const totals = data.map((d) => GAME_SERIES.reduce((s, x) => s + (d[x.k] || 0), 0));
+    const max = Math.max(1, ...totals);
+    el.innerHTML = data.map((d, i) => {
+      const total = totals[i];
+      const segs = GAME_SERIES
+        .map((x) => ({ x, v: d[x.k] || 0 }))
+        .filter((s) => s.v > 0)
+        .map((s) => `<div class="stack-seg" style="background:${s.x.color};height:${Math.round(s.v / total * 100)}%" title="${esc(s.x.label)} ${s.v}"></div>`)
+        .join('');
+      return `
+        <div class="bar-col" title="${esc(d.d)} · รวม ${total}">
+          <span class="bar-val">${total || ''}</span>
+          <div class="bar-fill stack" style="height:${Math.max(2, Math.round(total / max * 100))}%">${segs}</div>
+          <span class="bar-lab">${esc(d.d.slice(5))}</span>
+        </div>`;
+    }).join('');
+  }
+
+  const DOW_TH = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+  const DOW_TH_FULL = ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'];
+  const dateLabel = (d) => {
+    if (!d) return '';
+    const dt = new Date(d + 'T00:00:00Z');
+    const dd = String(dt.getUTCDate()).padStart(2, '0');
+    const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+    return `${dd}/${mm}`;
+  };
+  const dateFull = (d, dow) => `${DOW_TH_FULL[dow] || ''} ${d ? dateLabel(d) : ''}`.trim();
+
+  function renderHeatmap(el, matrix, days) {
+    if (!matrix || !matrix.length) { el.innerHTML = '<div class="sub">ไม่มีข้อมูล</div>'; return; }
+    const dates = days || matrix.map((_, i) => '');
+    const max = Math.max(1, ...matrix.flat());
+    const total = matrix.flat().reduce((s, v) => s + v, 0);
+    const dayTotals = matrix.map((row) => row.reduce((s, v) => s + v, 0));
+    const dowOf = (d) => (d ? new Date(d + 'T00:00:00Z').getUTCDay() : 0);
+    const lead = dowOf(dates[0]);
+    const cellHtml = (i) => {
+      const row = matrix[i];
+      const sum = dayTotals[i];
+      return `<div class="hm-cal-day${sum ? '' : ' zero'}" data-i="${i}" title="คลิกเพื่อดู 24 ชม. ของ${dateFull(dates[i], dowOf(dates[i]))}">
+        <div class="hm-cal-top"><span class="hm-cal-date">${Number(dates[i]?.slice(8, 10)) || ''}</span><span class="hm-cal-total">${sum || ''}</span></div>
+        <div class="hm-cal-bars">${row.map((v, h) => `<i data-i="${i}" data-h="${h}" data-v="${v}" style="${v ? `height:${Math.max(10, Math.round(v / max * 100))}%;background:rgba(10,132,255,${(0.35 + (v / max) * 0.65).toFixed(2)})` : 'height:0'}"></i>`).join('')}</div>
+      </div>`;
+    };
+    el.innerHTML = `
+      <div class="hm-cal-head">${DOW_TH.map((d) => `<span>${d}</span>`).join('')}</div>
+      <div class="hm-cal">
+        ${Array.from({ length: lead }, () => '<div class="hm-cal-day empty"></div>').join('')}
+        ${matrix.map((_, i) => cellHtml(i)).join('')}
+      </div>`;
+    let selectedI = null;
+    const openDay = (i) => {
+      $('hmTip').classList.remove('show');
+      const detail = $('hmDetail');
+      const row = matrix[i] || [];
+      const sum = row.reduce((s, v) => s + v, 0);
+      if (selectedI === i) {
+        selectedI = null;
+        detail.classList.remove('show');
+        el.querySelectorAll('.hm-cal-day[data-i]').forEach((r) => r.classList.remove('sel'));
+        return;
+      }
+      selectedI = i;
+      el.querySelectorAll('.hm-cal-day[data-i]').forEach((r) => r.classList.toggle('sel', Number(r.dataset.i) === i));
+      const peak = Math.max(0, ...row);
+      const peakHours = row.map((v, h) => (v === peak && v > 0 ? String(h).padStart(2, '0') : null)).filter(Boolean);
+      detail.innerHTML = `
+        <div class="hm-detail-head">
+          <span><b>${dateFull(dates[i], dowOf(dates[i]))}</b> · รวม ${sum} ครั้ง · ${sum ? Math.round(sum / (matrix.flat().reduce((s, v) => s + v, 0) || 1) * 100) : 0}% ของช่วงนี้</span>
+          <span>${peak ? `พีค ${peakHours.join(', ')}:00 · ${peak} ครั้ง` : 'ไม่มีกิจกรรม'}</span>
+        </div>
+        <div class="bar-chart small" id="hmDayChart"></div>`;
+      detail.classList.add('show');
+      barChart($('hmDayChart'), row.map((c, h) => ({ h: String(h).padStart(2, '0'), c })), (d) => d.h);
+    };
+    el.onclick = (e) => {
+      const cell = e.target.closest('.hm-cal-day[data-i]');
+      if (cell) openDay(Number(cell.dataset.i));
+    };
+    const tip = $('hmTip');
+    const pct = (v) => total ? Math.round(v / total * 100) : 0;
+    el.onmouseover = (e) => {
+      const bar = e.target.closest('.hm-cal-bars i');
+      let i, h, v;
+      if (bar) {
+        i = Number(bar.dataset.i); h = Number(bar.dataset.h); v = Number(bar.dataset.v);
+      } else {
+        const cell = e.target.closest('.hm-cal-day[data-i]');
+        if (!cell) return;
+        i = Number(cell.dataset.i); v = dayTotals[i];
+        const peak = Math.max(0, ...(matrix[i] || []));
+        h = peak ? matrix[i].indexOf(peak) : 0;
+      }
+      const hh = String(h).padStart(2, '0');
+      tip.innerHTML = bar
+        ? `<b>${dateFull(dates[i], dowOf(dates[i]))} ${hh}:00–${hh}:59</b><br/>${v} ครั้ง · ${pct(v)}% ของกิจกรรมในช่วงนี้${v ? '' : '<br/><span style="color:var(--muted)">ไม่มีกิจกรรม</span>'}`
+        : `<b>${dateFull(dates[i], dowOf(dates[i]))}</b><br/>รวม ${v} ครั้ง · ${pct(v)}% ของกิจกรรมในช่วงนี้`;
+      tip.classList.add('show');
+    };
+    el.onmousemove = (e) => {
+      if (!tip.classList.contains('show')) return;
+      const pad = 14;
+      let x = e.clientX + pad, y = e.clientY + pad;
+      const r = tip.getBoundingClientRect();
+      if (x + r.width > innerWidth - 8) x = e.clientX - r.width - pad;
+      if (y + r.height > innerHeight - 8) y = e.clientY - r.height - pad;
+      tip.style.left = x + 'px';
+      tip.style.top = y + 'px';
+    };
+    el.onmouseleave = () => tip.classList.remove('show');
+  }
+
+  async function loadDashboard() {
+    try {
+      const data = await api('/api/admin/dashboard?days=' + dashRange);
+      const k = data.keys || {};
+      $('dkActive').textContent = k.active_now ?? 0;
+      $('dkExpired').textContent = k.expired ?? 0;
+      $('dkFrozen').textContent = k.frozen ?? 0;
+      $('dkLifetime').textContent = k.lifetime ?? 0;
+      $('dashUpdated').textContent = 'อัปเดต ' + fmtTs(data.generated_at);
+      $('dashGames').innerHTML = (data.games || []).map((g) => {
+        const meta = gameMeta(g.game);
+        return `<span class="dash-game">${esc(meta.label)} · ใช้งาน ${g.active} / ทั้งหมด ${g.total}</span>`;
+      }).join('');
+      const ex = data.expiring || {};
+      $('dashExpHint').textContent = `ใน 24 ชม. ${ex.h24 || 0} คีย์ · ใน 3 วัน ${ex.d3 || 0} คีย์`;
+      const items = ex.items || [];
+      $('dashExpList').innerHTML = items.length
+        ? items.map((r) => `
+          <div class="dash-row">
+            <div class="dr-main mono">${esc(r.key_code)}<div class="dr-sub">${esc(keyGames(r).map((g) => gameMeta(g).label).join(' · '))} · ${esc(r.plan || '-')}</div></div>
+            <div class="dr-val">${fmtTs(r.expires_at)}</div>
+          </div>`).join('')
+        : '<div class="sub">ไม่มีคีย์ที่จะหมดอายุใน 3 วัน</div>';
+      const created = data.created || [];
+      const actMap = new Map((data.activated || []).map((d) => [d.d, d.c]));
+      barChart($('chartCreated'), created.map((d) => ({ d: d.d, c: d.c, a: actMap.get(d.d) || 0 })), (d) => d.d.slice(5));
+      $('chartCreated').querySelectorAll('.bar-col').forEach((el, i) => {
+        const a = created[i]?.a || 0;
+        if (a) el.title = `สร้าง ${created[i].c} · เปิดใช้ ${a}`;
+      });
+      barChart($('chartLogs'), data.logs?.days || [], (d) => d.d.slice(5));
+      barChart($('chartHours'), data.logs?.hours || [], (d) => d.h);
+      stackChart($('chartGames'), data.gameActivity || []);
+      const gt = data.gameTotals || [];
+      $('gameActivityHint').textContent = `${data.rangeDays || dashRange} วัน · ` + GAME_SERIES
+        .map((s) => `${s.label.split(' ')[0]} ${gt.find((g) => g.game === s.k)?.c || 0}`).join(' · ');
+      renderHeatmap($('heatmap'), data.heatmap, data.days);
+      const actions = data.logs?.actions24 || [];
+      $('dashActions').innerHTML = actions.length
+        ? actions.map((a) => `<div class="dash-row"><span class="dr-main">${esc(ACTION_TH[a.action] || a.action)}</span><span class="dr-val">${a.c}</span></div>`).join('')
+        : '<div class="sub">ไม่มีกิจกรรมใน 24 ชม.</div>';
+      const cf = data.cloudflare;
+      if (cf) {
+        const today = cf.byDay?.[cf.byDay.length - 1]?.c || 0;
+        const pct = (today / 100000 * 100).toFixed(2);
+        $('dashCf').innerHTML = `
+          <div class="dash-row"><span class="dr-main">requests วันนี้<div class="dr-sub">โควตาฟรี 100,000 req/วัน</div></span><span class="dr-val">${today.toLocaleString()} · ${pct}%</span></div>
+          <div class="dash-row"><span class="dr-main">requests 7 วัน</span><span class="dr-val">${Number(cf.total7d || 0).toLocaleString()}</span></div>
+          <div class="dash-row"><span class="dr-main">errors 7 วัน</span><span class="dr-val">${Number(cf.errors7d || 0).toLocaleString()}</span></div>`;
+      } else {
+        $('dashCf').innerHTML = '<div class="sub">ยังไม่ได้เชื่อม Cloudflare Analytics<br/>เพิ่ม secret <code>CF_ANALYTICS_TOKEN</code> (API Token สิทธิ์ Account Analytics:Read) + var <code>CF_ACCOUNT_ID</code> แล้วจะแสดงจำนวน request/โควตาประจำวันที่นี่</div>';
+      }
+      const res = data.resources || {};
+      $('dashRes').innerHTML = `
+        <div class="dash-row"><span class="dr-main">คีย์ทั้งหมด</span><span class="dr-val">${k.total ?? 0}</span></div>
+        <div class="dash-row"><span class="dr-main">บันทึกกิจกรรม (audit)</span><span class="dr-val">${data.logs?.total ?? 0}</span></div>
+        <div class="dash-row"><span class="dr-main">แผงข้อความ Discord</span><span class="dr-val">${res.panels ?? 0}</span></div>
+        <div class="dash-row"><span class="dr-main">ลิงก์ดาวน์โหลดตามเกม</span><span class="dr-val">${res.links ?? 0}</span></div>
+        <div class="dash-row"><span class="dr-main">เวอร์ชันที่เผยแพร่</span><span class="dr-val">${res.releases ?? 0}</span></div>`;
+      const recent = data.logs?.recent || [];
+      $('dashRecent').innerHTML = recent.length
+        ? recent.map((r) => `
+          <div class="dash-row">
+            <div class="dr-main"><span class="mono">${esc(r.key_code || '-')}</span> · ${esc(ACTION_TH[r.action] || r.action)}<div class="dr-sub">${esc(r.detail || '')}</div></div>
+            <div class="dr-val sub">${fmtTs(r.ts)}</div>
+          </div>`).join('')
+        : '<div class="sub">ยังไม่มีบันทึก</div>';
+    } catch (e) {
+      $('dashRecent').innerHTML = '<div class="sub">โหลดแดชบอร์ดไม่สำเร็จ: ' + esc(REASON_TH[e.message] || e.message) + '</div>';
+    }
+  }
+
+  $('btnDashReload').addEventListener('click', () => { loadDashboard(); showToast('อัปเดตแดชบอร์ดแล้ว'); });
+
+  $('dashRange').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-days]');
+    if (!b) return;
+    dashRange = Number(b.dataset.days) || 7;
+    $('dashRange').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+    loadDashboard();
+  });
+
+  // ---------- tabs ----------
+  $('tabs').addEventListener('click', (e) => {
+    const tab = e.target.closest('.tab');
+    if (!tab) return;
+    const name = tab.dataset.tab;
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === tab));
+    ['dash', 'keys', 'releases', 'logs', 'tools'].forEach((v) => {
+      $('view' + v[0].toUpperCase() + v.slice(1)).classList.toggle('hidden', v !== name);
+    });
+    if (name === 'dash') loadDashboard();
+    $('pageTitle').textContent = TAB_META[name][0];
+    $('pageSub').textContent = TAB_META[name][1];
+  });
+
+  $('toolTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('.subtab');
+    if (!b) return;
+    const pane = b.dataset.pane;
+    $('toolTabs').querySelectorAll('.subtab').forEach((t) => t.classList.toggle('active', t === b));
+    document.querySelectorAll('#viewTools .tool-pane').forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== pane));
+    if (pane === 'hwid') loadHwidRequests();
+    if (pane === 'ips') loadIps();
+    if (pane === 'orders') loadOrders();
+  });
+
+  const HWID_STATUS_TH = { pending: '⏳ รออนุมัติ', approved: '✅ อนุมัติ', denied: '❌ ไม่อนุมัติ' };
+  async function loadHwidRequests() {
+    try {
+      const data = await api('/api/admin/hwid-requests?limit=100');
+      const reqs = data.requests || [];
+      $('navHwidCnt').textContent = data.pending || '';
+      const pend = reqs.filter((r) => r.status === 'pending');
+      const who = (r) => `<@${r.discord_id}> ${esc(r.discord_username || '')}<div class="sub mono">${esc(r.discord_id)}</div>`;
+      const hwid = (r) => `<span class="mono muted">${esc(String(r.old_hwid || '').slice(0, 16))}${r.old_hwid ? '…' : '-'}</span>`;
+      $('hwidReqPendingBody').innerHTML = pend.length
+        ? pend.map((r) => `<tr>
+            <td class="muted">${fmtTs(r.created_at)}</td>
+            <td class="mono">${esc(r.key_code)}</td>
+            <td>${who(r)}</td>
+            <td>${hwid(r)}</td>
+            <td><div class="row" style="gap:4px">
+              <button class="btn primary xs" data-hwid-decide="${r.id}" data-action="approve">✅ อนุมัติ</button>
+              <button class="btn ghost xs" data-hwid-decide="${r.id}" data-action="deny">❌ ไม่อนุมัติ</button>
+            </div></td>
+          </tr>`).join('')
+        : '<tr><td colspan="5" class="empty">-- ไม่มีคำขอรออนุมัติ --</td></tr>';
+      $('hwidReqHistoryBody').innerHTML = reqs.length
+        ? reqs.map((r) => `<tr>
+            <td class="muted">${fmtTs(r.created_at)}</td>
+            <td class="mono">${esc(r.key_code)}</td>
+            <td>${who(r)}</td>
+            <td>${hwid(r)}</td>
+            <td>${HWID_STATUS_TH[r.status] || esc(r.status)}</td>
+            <td class="muted">${esc(r.decided_by_name || '-')}${r.decided_at ? '<div class="sub">' + fmtTs(r.decided_at) + '</div>' : ''}</td>
+            <td class="muted">${esc(r.reason || '-')}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="7" class="empty">-- ยังไม่มีคำขอ --</td></tr>';
+    } catch (e) {
+      showToast('โหลดคำขอ HWID ไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    }
+  }
+
+  const fmtExp = (ts) => ts ? fmtTs(ts) : 'ถาวร';
+  async function loadIps() {
+    try {
+      const [banned, recent] = await Promise.all([api('/api/admin/ips/banned?limit=200'), api('/api/admin/ips/recent?limit=60')]);
+      const now = Math.floor(Date.now() / 1000);
+      const list = banned.ips || [];
+      $('bannedIpsBody').innerHTML = list.length
+        ? list.map((r) => '<tr>' +
+            '<td class="mono">' + esc(r.ip) + '</td>' +
+            '<td class="muted">' + esc(r.reason || '-') + '</td>' +
+            '<td class="muted">' + fmtTs(r.created_at) + '</td>' +
+            '<td class="muted">' + (r.expires_at && r.expires_at <= now ? '<span style="color:var(--crit)">หมดอายุแล้ว</span>' : esc(fmtExp(r.expires_at))) + '</td>' +
+            '<td class="muted">' + esc(r.created_by || '-') + '</td>' +
+            '<td><button class="btn ghost xs" data-ip-unban="' + esc(r.ip) + '">ปลดแบน</button></td>' +
+          '</tr>').join('')
+        : '<tr><td colspan="6" class="empty">-- ยังไม่มี IP ที่ถูกแบน --</td></tr>';
+      const recentList = (recent.ips || []).filter((r) => !list.some((b) => b.ip === r.ip));
+      $('recentIpsBody').innerHTML = recentList.length
+        ? recentList.map((r) => '<tr>' +
+            '<td class="mono">' + esc(r.ip) + '</td>' +
+            '<td class="muted">' + r.c + '</td>' +
+            '<td class="muted">' + fmtTs(r.last_ts) + '</td>' +
+            '<td><button class="btn ghost xs" data-ip-ban="' + esc(r.ip) + '">🚫 แบน</button></td>' +
+          '</tr>').join('')
+        : '<tr><td colspan="4" class="empty">-- ยังไม่มีข้อมูล --</td></tr>';
+    } catch (e) {
+      showToast('โหลด IP ไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    }
+  }
+
+  async function banIp(ip) {
+    const addr = String(ip || $('banIpAddr').value || '').trim();
+    if (!addr) { showToast('กรอก IP ก่อน', true); return; }
+    const reason = $('banIpReason').value.trim();
+    const hours = Number($('banIpHours').value || 0);
+    if (!confirm('แบน IP ' + addr + (hours > 0 ? ' เป็นเวลา ' + hours + ' ชั่วโมง?' : ' แบบถาวร?'))) return;
+    setLoading(true, 'กำลังแบน IP...');
+    try {
+      await api('/api/admin/ips/ban', { method: 'POST', body: JSON.stringify({ ip: addr, reason, hours }) });
+      showToast('แบน IP ' + addr + ' แล้ว');
+    } catch (e) {
+      showToast('แบนไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+    loadIps();
+  }
+
+  $('btnIpsRefresh').addEventListener('click', () => { loadIps(); showToast('อัปเดตรายการ IP แล้ว'); });
+  $('btnBanIp').addEventListener('click', () => banIp(''));
+  $('bannedIpsBody').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-ip-unban]');
+    if (!btn) return;
+    const ip = btn.dataset.ipUnban;
+    if (!confirm('ปลดแบน IP ' + ip + '?')) return;
+    setLoading(true, 'กำลังปลดแบน...');
+    try {
+      await api('/api/admin/ips/unban', { method: 'POST', body: JSON.stringify({ ip }) });
+      showToast('ปลดแบน ' + ip + ' แล้ว');
+    } catch (err) {
+      showToast('ปลดแบนไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true);
+    } finally { setLoading(false); }
+    loadIps();
+  });
+  $('recentIpsBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-ip-ban]');
+    if (!btn) return;
+    $('banIpAddr').value = btn.dataset.ipBan;
+    banIp(btn.dataset.ipBan);
+  });
+
+  const ORDER_STATUS_TH = { pending: '⏳ รอชำระ', processing: '🔎 กำลังตรวจ', paid: '✅ ชำระแล้ว', expired: '⌛ หมดเวลา', cancelled: '❌ ยกเลิก', rejected: '🚫 ปฏิเสธ' };
+  async function loadOrders() {
+    try {
+      const data = await api('/api/admin/orders?limit=100');
+      const s = data.settings || {};
+      if ($('payEnabled')) {
+        $('payEnabled').value = String(s.pay_enabled) === '0' ? '0' : '1';
+        $('payDiscordEnabled').value = String(s.pay_discord_enabled) === '0' ? '0' : '1';
+        $('payBankEnabled').value = String(s.pay_bank_enabled) === '0' ? '0' : '1';
+        $('payWalletEnabled').value = String(s.pay_wallet_enabled) === '0' ? '0' : '1';
+        $('payVoucherEnabled').value = String(s.pay_voucher_enabled) === '1' ? '1' : '0';
+        $('payTmnPhone').value = s.pay_tmn_phone || '';
+        $('payBank').value = s.pay_bank || '';
+        $('payAccount').value = s.pay_account || '';
+        $('payName').value = s.pay_account_name || '';
+        $('payExpire').value = s.pay_expire_minutes || '30';
+        $('payNote').value = s.pay_note || '';
+        $('payCategory').value = s.order_category_id || '';
+      }
+      const list = data.orders || [];
+      currentOrders = list;
+      $('ordersBody').innerHTML = list.length ? list.map((o) => {
+        const games = o.games === '*' ? 'ทุกเกม' : String(o.games || o.game || '').split(',').filter(Boolean).map((g) => gameMeta(g).label || g).join(', ');
+        const canDecide = o.status === 'pending';
+        return `<tr>
+          <td class="mono">${esc(o.order_code)}<div class="sub">${fmtTs(o.created_at)}</div></td>
+          <td>@${esc(o.discord_id)}<div class="sub">${esc(o.discord_username || '')}</div></td>
+          <td class="mono">${esc(PLAN_LABEL_ADMIN[o.plan] || o.plan)}<div class="sub">${esc(games)}</div>${o.pay_method ? `<div class="sub">${esc(ORDER_CHANNEL_TH[o.pay_method] || o.pay_method)}</div>` : ''}</td>
+          <td class="mono">${esc(String(o.price))} ฿</td>
+          <td>${ORDER_STATUS_TH[o.status] || esc(o.status)}${o.note ? `<div class="sub">${esc(o.note)}</div>` : ''}</td>
+          <td class="mono">${o.key_code ? esc(o.key_code) : '-'}${o.slip_ref ? `<div class="sub">${esc(o.slip_ref)}</div>` : ''}${o.slip_amount != null ? `<div class="sub">${esc(String(o.slip_amount))} ฿</div>` : ''}</td>
+          <td><div class="row" style="gap:4px;flex-wrap:wrap"><button class="btn ghost xs" data-order-detail="${esc(o.order_code)}">🔍 รายละเอียด</button>${canDecide ? `<button class="btn primary xs" data-order-decide="approve" data-code="${esc(o.order_code)}">✅ ออกคีย์</button><button class="btn ghost xs" data-order-decide="reject" data-code="${esc(o.order_code)}">❌ ปฏิเสธ</button>` : ''}</div></td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="7" class="empty">-- ยังไม่มีคำสั่งซื้อ --</td></tr>';
+      $('navOrderCnt').textContent = list.filter((o) => o.status === 'pending').length || '';
+    } catch (e) {
+      showToast('โหลดออเดอร์ไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    }
+  }
+  const PLAN_LABEL_ADMIN = { '1h': '1 ชั่วโมง', '3h': '3 ชั่วโมง', '6h': '6 ชั่วโมง', '12h': '12 ชั่วโมง', '1d': '1 วัน', '7d': '7 วัน', '30d': '30 วัน', lifetime: 'ถาวร' };
+  const ORDER_CHANNEL_TH = { bank: '🏦 กรุงไทย', wallet: '🧧 TrueMoney Wallet', voucher: '🎁 ซองอั่งเปา' };
+  let currentOrders = [];
+  function openOrderDetail(code) {
+    const o = currentOrders.find((x) => x.order_code === code);
+    if (!o) { showToast('ไม่พบข้อมูลคำสั่งซื้อ', true); return; }
+    let slipPretty = '';
+    if (o.slip_detail) {
+      try { slipPretty = JSON.stringify(JSON.parse(o.slip_detail), null, 2); }
+      catch { slipPretty = String(o.slip_detail); }
+    }
+    const games = o.games === '*' ? 'ทุกเกม' : String(o.games || o.game || '').split(',').filter(Boolean).map((g) => gameMeta(g).label || g).join(', ');
+    const rows = [
+      ['รหัสคำสั่งซื้อ', o.order_code],
+      ['สถานะ', ORDER_STATUS_TH[o.status] || o.status],
+      ['ช่องทางชำระเงิน', ORDER_CHANNEL_TH[o.pay_method] || o.pay_method || '-'],
+      ['ประเภท', o.type === 'new' ? 'ซื้อคีย์ใหม่' : (o.type || '-')],
+      ['แพ็กเกจ', `${PLAN_LABEL_ADMIN[o.plan] || o.plan || '-'} (${o.plan || '-'})`],
+      ['ราคา', `${o.price ?? '-'} บาท`],
+      ['เกม', games || o.game || '-'],
+      ['ผู้ซื้อ Discord ID', o.discord_id || '-'],
+      ['ชื่อผู้ใช้ Discord', o.discord_username || '-'],
+      ['Channel ID (ห้องคำสั่งซื้อ)', o.channel_id || '-'],
+      ['คีย์ที่ออก', o.key_code || '-'],
+      ['เลขอ้างอิงสลิป / voucher', o.slip_ref || '-'],
+      ['ยอดในสลิป / ซอง', o.slip_amount != null ? String(o.slip_amount) + ' บาท' : '-'],
+      ['สร้างเมื่อ', o.created_at ? fmtTs(o.created_at) : '-'],
+      ['ชำระเมื่อ', o.paid_at ? fmtTs(o.paid_at) : '-'],
+      ['ดำเนินการโดย', o.decided_by || '-'],
+      ['หมายเหตุ', o.note || '-']
+    ];
+    const kv = (k, v, mono) => `<div style="display:grid;grid-template-columns:180px 1fr;gap:8px;padding:4px 0;border-bottom:1px solid var(--border)"><span class="sub">${esc(k)}</span><span class="${mono ? 'mono' : ''}" style="word-break:break-word">${esc(String(v ?? '-'))}</span></div>`;
+    const monoKeys = new Set(['รหัสคำสั่งซื้อ','ผู้ซื้อ Discord ID','Channel ID (ห้องคำสั่งซื้อ)','คีย์ที่ออก','เลขอ้างอิงสลิป / voucher']);
+    $('orderDetailTitle').textContent = '🧾 คำสั่งซื้อ ' + o.order_code;
+    $('orderDetailBody').innerHTML =
+      `<div class="preview-label">ข้อมูลคำสั่งซื้อ</div>` +
+      rows.map(([k, v]) => kv(k, v, monoKeys.has(k))).join('') +
+      `<div class="preview-label" style="margin-top:12px">รายละเอียดสลิป / ซอง (slip_detail)</div>` +
+      (slipPretty
+        ? `<pre class="gen-out" style="max-height:260px">${esc(slipPretty)}</pre>`
+        : `<div class="sub">- ไม่มีข้อมูล -</div>`);
+    $('orderDetailModal').classList.remove('hidden');
+  }
+  const closeOrderDetail = () => $('orderDetailModal').classList.add('hidden');
+  $('btnOrderDetailClose').addEventListener('click', closeOrderDetail);
+  $('orderDetailModal').addEventListener('click', (e) => { if (e.target === $('orderDetailModal')) closeOrderDetail(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOrderDetail(); });
+  $('btnOrdersReload').addEventListener('click', () => { loadOrders(); showToast('อัปเดตออเดอร์แล้ว'); });
+  $('btnSavePay').addEventListener('click', async () => {
+    setLoading(true, 'กำลังบันทึกตั้งค่าการขาย...');
+    try {
+      await api('/api/admin/orders/settings', { method: 'POST', body: JSON.stringify({
+        pay_enabled: $('payEnabled').value,
+        pay_discord_enabled: $('payDiscordEnabled').value,
+        pay_bank_enabled: $('payBankEnabled').value,
+        pay_wallet_enabled: $('payWalletEnabled').value,
+        pay_voucher_enabled: $('payVoucherEnabled').value,
+        pay_tmn_phone: $('payTmnPhone').value,
+        pay_bank: $('payBank').value,
+        pay_account: $('payAccount').value,
+        pay_account_name: $('payName').value,
+        pay_expire_minutes: $('payExpire').value,
+        pay_note: $('payNote').value,
+        order_category_id: $('payCategory').value
+      }) });
+      $('payMsg').textContent = '[OK] บันทึกแล้ว';
+      showToast('บันทึกตั้งค่าการขายแล้ว');
+      loadOrders();
+    } catch (e) {
+      showToast('บันทึกไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  });
+  $('ordersBody').addEventListener('click', async (e) => {
+    const dbtn = e.target.closest('[data-order-detail]');
+    if (dbtn) { openOrderDetail(dbtn.dataset.orderDetail); return; }
+    const btn = e.target.closest('[data-order-decide]');
+    if (!btn) return;
+    const code = btn.dataset.code;
+    const action = btn.dataset.orderDecide;
+    let reason = '';
+    if (action === 'reject') {
+      reason = prompt('เหตุผลที่ปฏิเสธคำสั่งซื้อ ' + code + ' (ไม่บังคับ):') || '';
+      if (!confirm('ปฏิเสธคำสั่งซื้อ ' + code + '?')) return;
+    } else if (!confirm('ยืนยันออกคีย์ให้คำสั่งซื้อ ' + code + '?')) return;
+    setLoading(true, 'กำลังดำเนินการ...');
+    try {
+      const r = await api('/api/admin/orders/decide', { method: 'POST', body: JSON.stringify({ code, action, reason }) });
+      showToast(action === 'approve' ? ('ออกคีย์แล้ว: ' + (r.key || '')) : 'ปฏิเสธคำสั่งซื้อแล้ว');
+    } catch (err) {
+      showToast('ไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true);
+    } finally { setLoading(false); }
+    loadOrders();
+  });
+  $('btnHwidReqRefresh').addEventListener('click', loadHwidRequests);
+  $('hwidReqPendingBody').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-hwid-decide]');
+    if (!btn) return;
+    const id = Number(btn.dataset.hwidDecide);
+    const action = btn.dataset.action;
+    let reason = '';
+    if (action === 'deny') {
+      const input = prompt('เหตุผลที่ไม่อนุมัติ (ไม่บังคับ):');
+      if (input === null) return;
+      reason = input.trim();
+    } else if (!confirm('อนุมัติให้รีเซ็ต HWID ของคีย์นี้? เครื่องเดิมจะถูกปลดล็อก')) {
+      return;
+    }
+    setLoading(true, action === 'approve' ? 'กำลังอนุมัติ...' : 'กำลังไม่อนุมัติ...');
+    try {
+      await api('/api/admin/hwid-requests/decide', { method: 'POST', body: JSON.stringify({ id, action, reason }) });
+      showToast(action === 'approve' ? 'อนุมัติคำขอแล้ว' : 'ไม่อนุมัติคำขอแล้ว');
+    } catch (err) {
+      showToast('ดำเนินการไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true);
+    } finally { setLoading(false); }
+    loadHwidRequests();
+  });
+
+  // ---------- create keys ----------
+  const syncCustomDuration = () => {
+    const on = $('plan').value === 'custom';
+    $('durH').disabled = !on;
+    $('durM').disabled = !on;
+  };
+  $('plan').addEventListener('change', syncCustomDuration);
+  syncCustomDuration();
+
+  const pickedGames = () => [...document.querySelectorAll('#gamePick input:checked')].map((x) => x.value);
+  const allGameCount = () => Object.keys(GAMES).length;
+  const gamesValue = () => {
+    const picked = pickedGames();
+    if (!picked.length) return 'none';
+    if (picked.length === allGameCount()) return '*';
+    return picked.join(',');
+  };
+  const gamesLabel = () => {
+    const picked = pickedGames();
+    if (!picked.length) return 'ไม่ผูกเกม';
+    if (picked.length === allGameCount()) return 'ทุกเกม';
+    return picked.map((g) => gameMeta(g).label).join(', ');
+  };
+  $('btnAllGames').addEventListener('click', () => {
+    document.querySelectorAll('#gamePick input').forEach((x) => { x.checked = true; });
+  });
+
+  $('btnGen').addEventListener('click', async () => {
+    const isCustom = $('plan').value === 'custom';
+    const durationSeconds = isCustom ? Number($('durH').value || 0) * 3600 + Number($('durM').value || 0) * 60 : 0;
+    if (isCustom && durationSeconds < 60) { showToast('กำหนดเวลาขั้นต่ำ 1 นาที', true); return; }
+    setLoading(true, 'กำลังสร้างคีย์...');
+    try {
+      const data = await api('/api/admin/keys/generate', {
+        method: 'POST',
+        body: JSON.stringify({
+          plan: isCustom ? '7d' : $('plan').value,
+          duration_seconds: durationSeconds,
+          game: pickedGames()[0] || 'shootingpoint',
+          games: gamesValue(),
+          hwid_lock: $('hwidLock').checked ? 1 : 0,
+          count: Number($('count').value || 1),
+          custom_key: $('customKey').value.trim(),
+          note: $('note').value.trim(),
+          discord_id: $('buyerDiscord').value.trim(),
+        }),
+      });
+      const list = data.keys || [];
+      $('customKey').value = '';
+      $('buyerDiscord').value = '';
+      $('genOut').classList.remove('hidden');
+      const durLabel = isCustom ? fmtDur(durationSeconds) : $('plan').value;
+      $('genOut').textContent = `# ${gamesLabel()} · HWID ${$('hwidLock').checked ? 'ล็อก' : 'ไม่ล็อก'} · ${durLabel} · ${list.length} คีย์\n` + list.join('\n');
+      await Promise.all([loadKeys(), loadLogs()]);
+      showToast('สร้างคีย์สำเร็จ ' + list.length + ' คีย์');
+    } catch (e) {
+      showToast('สร้างไม่สำเร็จ: ' + e.message, true);
+    } finally { setLoading(false); }
+  });
+
+  $('btnCopyGen').addEventListener('click', () => {
+    if ($('genOut').textContent) {
+      navigator.clipboard?.writeText($('genOut').textContent).catch(() => {});
+      showToast('คัดลอกคีย์ทั้งหมดแล้ว');
+    }
+  });
+
+  // ---------- releases ----------
+  $('btnRelease').addEventListener('click', async () => {
+    const ver = $('relVer').value.trim();
+    if (!ver) { $('relMsg').textContent = '[ERR] กรุณากรอกเลขเวอร์ชัน'; return; }
+    setLoading(true, 'กำลังบันทึกเวอร์ชันใหม่...');
+    try {
+      await api('/api/admin/releases', {
+        method: 'POST',
+        body: JSON.stringify({
+          version: ver,
+          force: !!$('relForce').value,
+          sha256: $('relSha').value.trim(),
+          download_url: $('relUrl').value.trim(),
+          notes: $('relNotes').value.trim(),
+        }),
+      });
+      $('relMsg').textContent = '[OK] บันทึกเวอร์ชัน v' + ver + ' เรียบร้อย';
+      await loadReleases();
+      showToast('บันทึกเวอร์ชัน v' + ver + ' แล้ว');
+    } catch (e) {
+      $('relMsg').textContent = '[ERR] ' + e.message;
+    } finally { setLoading(false); }
+  });
+
+  document.addEventListener('click', async (e) => {
+    const add = e.target.closest('[data-add-dl]');
+    if (add) {
+      const game = add.dataset.addDl;
+      const current = collectDlRows(game);
+      current.push({ label: '', url: '' });
+      renderDlRows(game, current);
+      return;
+    }
+    const rm = e.target.closest('[data-remove-dl]');
+    if (rm) {
+      const rows = rm.closest('.dl-rows');
+      rm.closest('.dl-row').remove();
+      if (!rows.querySelector('.dl-row')) rows.innerHTML = '';
+      return;
+    }
+    const save = e.target.closest('[data-save-dl]');
+    if (!save) return;
+    const game = save.dataset.saveDl;
+    setLoading(true, 'กำลังบันทึกลิงก์...');
+    try {
+      await api('/api/admin/download-links', { method: 'POST', body: JSON.stringify({ game, links: collectDlRows(game) }) });
+      await loadDownloadLinks();
+      $('gameDlMsg').textContent = '[OK] บันทึกลิงก์ของ ' + gameMeta(game).label + ' แล้ว';
+      showToast('บันทึกลิงก์ของ ' + gameMeta(game).label + ' แล้ว');
+    } catch (err) {
+      $('gameDlMsg').textContent = '[ERR] ' + (REASON_TH[err.message] || err.message);
+      showToast('บันทึกไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true);
+    } finally { setLoading(false); }
+  });
+
+  // ---------- tools ----------
+  $('btnTrace').addEventListener('click', async () => {
+    const raw = ($('traceInput').value || '').trim();
+    const m = raw.match(/pb-wm:([0-9a-f]{16})/i)
+      || raw.match(/__pb_wm\s*=\s*["']([0-9a-f]{16})["']/i)
+      || raw.match(/\b([0-9a-f]{16})\b/i);
+    if (!m) {
+      $('traceResult').innerHTML = '<span class="muted" style="color:var(--crit)">ไม่พบรหัสลายน้ำ 16 หลัก (hex) ในข้อความที่วาง</span>';
+      return;
+    }
+    const wm = m[1].toLowerCase();
+    setLoading(true, 'กำลังค้นหาเจ้าของลายน้ำ ' + wm + '...');
+    try {
+      const data = await api('/api/admin/trace?wm=' + encodeURIComponent(wm));
+      const list = data.matches || [];
+      if (!list.length) {
+        $('traceResult').innerHTML = `<span class="muted" style="color:var(--warn)">ไม่พบประวัติลายน้ำ ${esc(wm)}</span>`;
+        return;
+      }
+      $('traceResult').innerHTML = list.map((r) => `
+        <div class="trace-item">
+          <div>
+            <strong class="mono" style="color:var(--crit)">${esc(r.key_code)}</strong>
+            <span class="muted"> (${esc(r.plan || '-')} · โน้ต: ${esc(r.note || '-')})</span><br/>
+            <span class="mono muted">HWID: ${esc(r.hwid || '-')} · IP: ${esc(r.ip || '-')} · เวลา: ${fmtTs(r.ts)}</span>
+          </div>
+          ${actionBtn('ban', r.key_code, 'danger')}
+        </div>`).join('');
+    } finally { setLoading(false); }
+  });
+
+  $('btnClearPanel').addEventListener('click', () => {
+    applyPanel({});
+    renderButtonBuilder([]);
+    $('panelLink').value = '';
+    $('panelMsg').textContent = 'ล้างฟอร์มแล้ว';
+  });
+
+  $('btnPostPanel').addEventListener('click', async () => {
+    const channelId = $('panelChannel').value.trim();
+    if (!channelId) { showToast('ต้องมี Channel ID ก่อน (วางลิงก์ห้อง)', true); return; }
+    const label = lastChannelId === channelId && lastChannelName ? '#' + lastChannelName : channelId;
+    if (!confirm('โพสต์แผงใหม่ใน ' + label + ' ?')) return;
+    setLoading(true, 'กำลังโพสต์แผงใหม่...');
+    try {
+      const data = await api('/api/admin/panel/post', {
+        method: 'POST',
+        body: JSON.stringify({
+          channel_id: channelId,
+          name: $('panelName').value.trim(),
+          content: $('panelContent').value,
+          title: $('panelTitle').value.trim(),
+          description: $('panelDescription').value,
+          footer: $('panelFooter').value.trim(),
+          buttons: collectButtons(),
+        }),
+      });
+      await loadPanelConfig(data.id);
+      showToast('โพสต์แผงใหม่แล้ว: ' + data.message_id);
+    } catch (e) {
+      showToast('โพสต์ไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  });
+
+  $('btnSavePanel').addEventListener('click', async () => {
+    setLoading(true, 'กำลังอัปเดตแผง Discord...');
+    try {
+      const data = await api('/api/admin/panel', {
+        method: 'POST',
+        body: JSON.stringify({
+          id: currentPanelId,
+          name: $('panelName').value.trim(),
+          channel_id: $('panelChannel').value.trim(),
+          message_id: $('panelMessage').value.trim(),
+          content: $('panelContent').value,
+          title: $('panelTitle').value.trim(),
+          description: $('panelDescription').value,
+          footer: $('panelFooter').value.trim(),
+          buttons: collectButtons(),
+        }),
+      });
+      await loadPanelConfig(data.id);
+      $('panelMsg').textContent = '[OK] อัปเดตข้อความใน Discord แล้ว';
+      showToast('อัปเดตแผง Discord แล้ว');
+    } catch (e) {
+      $('panelMsg').textContent = '[ERR] ' + (REASON_TH[e.message] || e.message);
+      showToast('อัปเดตไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  });
+
+  $('btnHealth').addEventListener('click', async () => {
+    $('healthResult').innerHTML = 'กำลังตรวจสอบ...';
+    try {
+      const res = await fetch('/api/health');
+      const data = await res.json();
+      const ok = res.ok && data.ok;
+      $('healthResult').innerHTML = `<span class="dot ${ok ? 'ok' : 'bad'}"></span>${ok ? 'ONLINE' : 'ERROR'} · runtime: ${esc(data.runtime || '-')} · HTTP ${res.status}`;
+    } catch (e) {
+      $('healthResult').innerHTML = `<span class="dot bad"></span>เชื่อมต่อไม่ได้: ${esc(e.message)}`;
+    }
+  });
+
+  // ---------- global buttons ----------
+  $('loginForm').addEventListener('submit', (e) => { e.preventDefault(); unlockWithKey($('adminKey').value); });
+  $('btnLogout').addEventListener('click', () => { $('adminKey').value = ''; lockDashboard(''); });
+
+  $('btnRefreshAll').addEventListener('click', async () => {
+    setLoading(true, 'กำลังรีเฟรชข้อมูลทั้งหมด...');
+    try {
+      await Promise.all([loadKeys(), loadLogs(), loadReleases(), loadDownloadLinks(), loadPanelConfig(), loadTexts(currentTextKey), loadDashboard()]);
+      showToast('อัปเดตข้อมูลแล้ว');
+    } finally { setLoading(false); }
+  });
+
+  $('btnReloadLogs').addEventListener('click', async () => {
+    setLoading(true, 'กำลังโหลดบันทึก...');
+    try { await loadLogs(); showToast('โหลดบันทึกใหม่แล้ว'); }
+    finally { setLoading(false); }
+  });
+
+  // filters
+  $('search').addEventListener('input', renderKeys);
+  $('statusFilter').addEventListener('change', renderKeys);
+  $('gameFilter').addEventListener('change', renderKeys);
+
+  // ---------- boot ----------
+  const saved = sessionStorage.getItem('pb_admin_key');
+  if (saved) {
+    $('adminKey').value = saved;
+    unlockWithKey(saved);
+  }
+})();
+</script>
+</body>
+</html>
