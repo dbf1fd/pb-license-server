@@ -1498,7 +1498,7 @@ async function decideHwidRequest(env, id, action, admin, reason) {
   return { ok: true, request: updated };
 }
 __name(decideHwidRequest, "decideHwidRequest");
-async function buildDownloadReply(env, request, row) {
+async function buildDownloadData(env, request, row) {
   const keyGames = parseKeyGames(row);
   const plat = normalizePlatform(row.platform);
   const gameLabels = keyGames.map((g) => GAMES[g]?.label || g).join(" · ");
@@ -1520,7 +1520,7 @@ async function buildDownloadReply(env, request, row) {
       buttons.push({ type: 2, style: 5, label: gp + `ดาวน์โหลด v${rel.version}`, url: `${origin}/api/v1/client-download/${encodeURIComponent(rel.version)}?ticket=${tq}&g=${g}` });
     }
   }
-  if (!buttons.length) return ephemeral(await botText(env, "err_no_links", `⚠️ ยังไม่มีลิงก์ดาวน์โหลดของ **{game}** ในขณะนี้ กรุณาติดต่อแอดมิน`, { "{game}": gameLabels }));
+  if (!buttons.length) return { ok: false, content: await botText(env, "err_no_links", `⚠️ ยังไม่มีลิงก์ดาวน์โหลดของ **{game}** ในขณะนี้ กรุณาติดต่อแอดมิน`, { "{game}": gameLabels }) };
   const buttonRows = [];
   const limited = buttons.slice(0, 24);
   limited.push({ type: 2, style: 5, label: "หน้าเว็บดาวน์โหลด", url: `${origin}/get` });
@@ -1530,10 +1530,9 @@ async function buildDownloadReply(env, request, row) {
     : row.expires_at
       ? `${new Date(row.expires_at * 1e3).toLocaleString("th-TH")} (เหลืออีก ${Math.max(0, Math.floor((row.expires_at - now) / 60))} นาที)`
       : "ยังไม่เริ่มนับเวลา (นับเมื่อเปิดใช้งานครั้งแรก)";
-  return jsonResp({
-    type: 4,
+  return {
+    ok: true,
     data: {
-      flags: 64,
       embeds: [
         {
           title: "📥 รับโปรแกรมสำเร็จ",
@@ -1553,9 +1552,27 @@ async function buildDownloadReply(env, request, row) {
       ],
       components: buttonRows
     }
-  });
+  };
+}
+__name(buildDownloadData, "buildDownloadData");
+async function buildDownloadReply(env, request, row) {
+  const res = await buildDownloadData(env, request, row);
+  if (!res.ok) return ephemeral(res.content);
+  return jsonResp({ type: 4, data: { flags: 64, ...res.data } });
 }
 __name(buildDownloadReply, "buildDownloadReply");
+async function patchInteractionOriginal(appId, token, data) {
+  try {
+    return await fetch(`https://discord.com/api/v10/webhooks/${appId}/${token}/messages/@original`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+  } catch {
+  }
+}
+__name(patchInteractionOriginal, "patchInteractionOriginal");
+
 async function handleDiscordInteraction(request, env, ctx) {
   const rawBody = await request.text();
   const valid = await verifyDiscordSignature(request, rawBody, env.DISCORD_PUBLIC_KEY);
@@ -1705,33 +1722,43 @@ async function handleDiscordInteraction(request, env, ctx) {
       });
     }
     if (customId === "rental_download_btn") {
-      if (!env.DB) return ephemeral("❌ ระบบฐานข้อมูลไม่พร้อมใช้งาน");
-      const user = body.member?.user || body.user;
-      const uid = String(user?.id || "");
-      if (!uid) return ephemeral("❌ ไม่พบข้อมูลผู้ใช้ Discord");
-      const now = Math.floor(Date.now() / 1e3);
-      const rows = (await env.DB.prepare(
-        "SELECT key_code, plan, game, games, status, frozen, expires_at, activated_at, discord_id, hwid_lock, platform FROM keys WHERE discord_id = ? ORDER BY created_at DESC LIMIT 50"
-      ).bind(uid).all()).results || [];
-      const active = rows.filter((k) => {
-        if (k.status === "revoked" || Number(k.frozen) === 1) return false;
-        if (!k.activated_at) return false;
-        if (String(k.plan || "").toLowerCase() === "lifetime") return true;
-        return k.expires_at && Number(k.expires_at) > now;
-      });
-      if (!active.length) {
-        const unused = rows.filter((k) => k.status !== "revoked" && Number(k.frozen) !== 1 && !k.activated_at).length;
-        const expired = rows.filter((k) => k.status !== "revoked" && Number(k.frozen) !== 1 && k.activated_at && k.expires_at && Number(k.expires_at) <= now).length;
-        let msg = "🔒 ปุ่มดาวน์โหลดนี้สำหรับลูกค้าที่เช่าคีย์อยู่และยังเหลือเวลาใช้งานเท่านั้น";
-        if (!rows.length) msg += "\n\n• ยังไม่มีคีย์ผูกกับบัญชี Discord นี้ — กรุณาติดต่อแอดมินพร้อมหลักฐานการซื้อเพื่อผูก Discord ID";
-        else {
-          if (unused) msg += `\n• คีย์ที่ยังไม่เริ่มใช้งาน ${unused} คีย์ (ต้องกด Activate ครั้งแรกก่อน)`;
-          if (expired) msg += `\n• คีย์หมดอายุแล้ว ${expired} คีย์`;
+      const work = (async () => {
+        try {
+          if (!env.DB) return await patchInteractionOriginal(appId, interactionToken, { content: "❌ ระบบฐานข้อมูลไม่พร้อมใช้งาน" });
+          const user = body.member?.user || body.user;
+          const uid = String(user?.id || "");
+          if (!uid) return await patchInteractionOriginal(appId, interactionToken, { content: "❌ ไม่พบข้อมูลผู้ใช้ Discord" });
+          const now = Math.floor(Date.now() / 1e3);
+          const rows = (await env.DB.prepare(
+            "SELECT key_code, plan, game, games, status, frozen, expires_at, activated_at, discord_id, hwid_lock, platform FROM keys WHERE discord_id = ? ORDER BY created_at DESC LIMIT 50"
+          ).bind(uid).all()).results || [];
+          const active = rows.filter((k) => {
+            if (k.status === "revoked" || Number(k.frozen) === 1) return false;
+            if (!k.activated_at) return false;
+            if (String(k.plan || "").toLowerCase() === "lifetime") return true;
+            return k.expires_at && Number(k.expires_at) > now;
+          });
+          if (!active.length) {
+            const unused = rows.filter((k) => k.status !== "revoked" && Number(k.frozen) !== 1 && !k.activated_at).length;
+            const expired = rows.filter((k) => k.status !== "revoked" && Number(k.frozen) !== 1 && k.activated_at && k.expires_at && Number(k.expires_at) <= now).length;
+            let msg = "🔒 ปุ่มดาวน์โหลดนี้สำหรับลูกค้าที่เช่าคีย์อยู่และยังเหลือเวลาใช้งานเท่านั้น";
+            if (!rows.length) msg += "\n\n• ยังไม่มีคีย์ผูกกับบัญชี Discord นี้ — กรุณาติดต่อแอดมินพร้อมหลักฐานการซื้อเพื่อผูก Discord ID";
+            else {
+              if (unused) msg += `\n• คีย์ที่ยังไม่เริ่มใช้งาน ${unused} คีย์ (ต้องกด Activate ครั้งแรกก่อน)`;
+              if (expired) msg += `\n• คีย์หมดอายุแล้ว ${expired} คีย์`;
+            }
+            msg += "\n\nถ้าเป็นคีย์ทดสอบ/ยังไม่เริ่มใช้งาน ให้ใช้ระบบดาวน์โหลดเดิม (ปุ่ม **รับโปรแกรม**) หรือหน้าเว็บ `/get`";
+            return await patchInteractionOriginal(appId, interactionToken, { content: msg });
+          }
+          const res = await buildDownloadData(env, request, active[0]);
+          if (!res.ok) return await patchInteractionOriginal(appId, interactionToken, { content: res.content });
+          return await patchInteractionOriginal(appId, interactionToken, res.data);
+        } catch (e) {
+          return await patchInteractionOriginal(appId, interactionToken, { content: "❌ เกิดข้อผิดพลาด: " + String(e?.message || e).slice(0, 150) });
         }
-        msg += "\n\nถ้าเป็นคีย์ทดสอบ/ยังไม่เริ่มใช้งาน ให้ใช้ระบบดาวน์โหลดเดิม (ปุ่ม **รับโปรแกรม**) หรือหน้าเว็บ `/get`";
-        return ephemeral(msg);
-      }
-      return buildDownloadReply(env, request, active[0]);
+      })();
+      if (ctx?.waitUntil) ctx.waitUntil(work); else await work;
+      return jsonResp({ type: 5, data: { flags: 64 } });
     }
     if (customId === "key_download_btn") {
       return jsonResp({
