@@ -432,7 +432,7 @@ var D1LicenseDb = class {
       await this.log(code, hw, ip, "heartbeat_expired", "", undefined, hbGame);
       return { ok: false, reason: "key_expired" };
     }
-    return { ok: true, expires_at: row.expires_at, server_time: now };
+    return { ok: true, expires_at: row.expires_at, server_time: now, plan: row.plan || "" };
   }
   async getKeyForDownload(keyCode) {
     const code = String(keyCode || "").trim().toUpperCase();
@@ -3492,7 +3492,7 @@ class EmergencyDb {
     if (Number(row.hwid_lock) !== 0 && row.hwid && row.hwid !== hw) return { ok: false, reason: "hwid_mismatch" };
     const now = Math.floor(Date.now() / 1e3);
     if (row.expires_at && now >= row.expires_at) return { ok: false, reason: "key_expired" };
-    return { ok: true, expires_at: row.expires_at, server_time: now };
+    return { ok: true, expires_at: row.expires_at, server_time: now, plan: row.plan || "" };
   }
   async getKeyForDownload(keyCode) {
     const code = String(keyCode || "").trim().toUpperCase();
@@ -4023,12 +4023,14 @@ var worker_default = {
           return json({ ok: false, reason: "server_key_not_configured" }, 500);
         }
         const privateKey = await importEd25519PrivateKey(env.ED25519_PRIVATE_KEY_PEM);
+        const tokenTtl = 24 * 3600;
         const tokenObj = {
           key: result.key_code,
           hwid: String(body.hwid || "").trim(),
           plan: result.plan,
           expires_at: result.expires_at,
-          issued_at: result.server_time
+          issued_at: result.server_time,
+          token_exp: Math.min(result.expires_at > 0 ? result.expires_at : result.server_time + tokenTtl, result.server_time + tokenTtl)
         };
         const signed = await signJsonPayload(privateKey, tokenObj);
         const game = result.game || "shootingpoint";
@@ -4048,6 +4050,21 @@ var worker_default = {
       if (request.method === "POST" && url.pathname === "/api/v1/heartbeat") {
         const body = await readJson(request, 64 * 1024);
         const result = await dbx.heartbeatKey(body.key, body.hwid, ip, body.game || "");
+        if (result.ok && env.ED25519_PRIVATE_KEY_PEM) {
+          const privateKey = await importEd25519PrivateKey(env.ED25519_PRIVATE_KEY_PEM);
+          const tokenTtl = 24 * 3600;
+          const tokenObj = {
+            key: String(body.key || "").trim().toUpperCase(),
+            hwid: String(body.hwid || "").trim(),
+            plan: result.plan || "",
+            expires_at: result.expires_at,
+            issued_at: result.server_time,
+            token_exp: Math.min(result.expires_at > 0 ? result.expires_at : result.server_time + tokenTtl, result.server_time + tokenTtl)
+          };
+          const signed = await signJsonPayload(privateKey, tokenObj);
+          result.token_payload_b64 = signed.payload_b64;
+          result.token_sig_b64 = signed.sig_b64;
+        }
         return json(result, result.ok ? 200 : 403);
       }
       /* client refused play because the game's guard bundle changed */
