@@ -38,6 +38,14 @@ async function importEd25519PrivateKey(pem) {
   return crypto.subtle.importKey("pkcs8", der, { name: "Ed25519" }, false, ["sign"]);
 }
 __name(importEd25519PrivateKey, "importEd25519PrivateKey");
+async function deriveAssetKey(env) {
+  const der = pemToDerBytes(env.ED25519_PRIVATE_KEY_PEM || "");
+  const norm = bytesToBase64(der);
+  const raw = encoder.encode("pbstealth-asset-v4.5|" + norm);
+  const buf = await crypto.subtle.digest("SHA-256", raw);
+  return bytesToBase64(new Uint8Array(buf));
+}
+__name(deriveAssetKey, "deriveAssetKey");
 async function signJsonPayload(privateKey, obj) {
   const raw = encoder.encode(JSON.stringify(obj));
   const sigBuf = await crypto.subtle.sign("Ed25519", privateKey, raw);
@@ -4044,6 +4052,7 @@ var worker_default = {
           server_time: result.server_time,
           token_payload_b64: signed.payload_b64,
           token_sig_b64: signed.sig_b64,
+          asset_key_b64: await deriveAssetKey(env),
           bundle
         });
       }
@@ -4064,6 +4073,7 @@ var worker_default = {
           const signed = await signJsonPayload(privateKey, tokenObj);
           result.token_payload_b64 = signed.payload_b64;
           result.token_sig_b64 = signed.sig_b64;
+          result.asset_key_b64 = await deriveAssetKey(env);
         }
         return json(result, result.ok ? 200 : 403);
       }
