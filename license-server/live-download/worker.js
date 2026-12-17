@@ -3886,6 +3886,9 @@ var worker_default = {
         }
         return servePbmobilePcUpdateFile(ver, filename, env);
       }
+      if (request.method === "GET" && url.pathname === "/api/v1/guard-policy") {
+        return serveUpdateManifest("guard-policy.json", env, request);
+      }
       if (request.method === "GET" && url.pathname === "/api/v1/pc-update/manifest") {
         return servePcUpdateManifest(env, request);
       }
