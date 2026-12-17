@@ -2774,9 +2774,23 @@ async function findGithubReleaseAsset(env, assetName) {
     Accept: "application/vnd.github+json",
     ...(token ? { Authorization: `Bearer ${token}` } : {})
   };
+  try {
+    const latest = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: ghHeaders });
+    if (latest.ok) {
+      const rel = await latest.json();
+      const asset = (rel?.assets || []).find((a) => a.name === assetName);
+      if (asset?.url) return { asset, release: rel };
+    }
+  } catch {
+  }
   for (let page = 1; page <= 3; page++) {
-    const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100&page=${page}`, { headers: ghHeaders });
-    if (!res.ok) return { error: "github_api_failed", status: 502 };
+    let res;
+    try {
+      res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100&page=${page}`, { headers: ghHeaders });
+    } catch {
+      return { error: "github_api_failed", status: 502 };
+    }
+    if (!res.ok) return { error: "asset_not_found", status: 404 };
     let rels = null;
     try { rels = await res.json(); } catch { rels = null; }
     if (!Array.isArray(rels) || !rels.length) break;
