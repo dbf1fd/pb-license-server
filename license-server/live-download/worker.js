@@ -2766,6 +2766,71 @@ async function proxyDownload(url, filename) {
   });
 }
 __name(proxyDownload, "proxyDownload");
+async function servePcUpdateManifest(env) {
+  const token = env.GITHUB_TOKEN || "";
+  const repo = env.GITHUB_RELEASES_REPO || "rlrclt/pb-native-releases";
+  const ghHeaders = {
+    "User-Agent": "pb-license-server",
+    Accept: "application/vnd.github+json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {})
+  };
+  const relRes = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: ghHeaders });
+  if (!relRes.ok) return json({ ok: false, reason: "release_not_found" }, 404);
+  const rel = await relRes.json();
+  const asset = (rel.assets || []).find((a) => a.name === "update.json");
+  if (!asset?.url) return json({ ok: false, reason: "asset_not_found" }, 404);
+  const aRes = await fetch(asset.url, {
+    headers: {
+      "User-Agent": "pb-license-server",
+      Accept: "application/octet-stream",
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    },
+    redirect: "follow"
+  });
+  if (!aRes.ok) return json({ ok: false, reason: "asset_download_failed" }, 502);
+  const body = await aRes.text();
+  return new Response(body, {
+    status: 200,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+  });
+}
+__name(servePcUpdateManifest, "servePcUpdateManifest");
+async function servePcUpdateFile(ver, filename, env) {
+  if (!/^[0-9A-Za-z._-]+$/.test(ver) || !/^[A-Za-z0-9._-]+\.exe$/i.test(filename)) {
+    return json({ ok: false, reason: "invalid_request" }, 400);
+  }
+  const token = env.GITHUB_TOKEN || "";
+  const repo = env.GITHUB_RELEASES_REPO || "rlrclt/pb-native-releases";
+  const tag = /^v/i.test(ver) ? ver : `v${ver}`;
+  const ghHeaders = {
+    "User-Agent": "pb-license-server",
+    Accept: "application/vnd.github+json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {})
+  };
+  const relRes = await fetch(`https://api.github.com/repos/${repo}/releases/tags/${encodeURIComponent(tag)}`, { headers: ghHeaders });
+  if (!relRes.ok) return json({ ok: false, reason: "release_not_found" }, 404);
+  const rel = await relRes.json();
+  const asset = (rel.assets || []).find((a) => a.name === filename);
+  if (!asset?.url) return json({ ok: false, reason: "asset_not_found" }, 404);
+  const binRes = await fetch(asset.url, {
+    headers: {
+      "User-Agent": "pb-license-server",
+      Accept: "application/octet-stream",
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    },
+    redirect: "follow"
+  });
+  if (!binRes.ok) return json({ ok: false, reason: "asset_download_failed" }, 502);
+  const headers = {
+    "Content-Type": "application/octet-stream",
+    "Content-Disposition": `attachment; filename="${filename}"`,
+    "Cache-Control": "no-store"
+  };
+  const len = binRes.headers.get("content-length") || (asset.size ? String(asset.size) : "");
+  if (len) headers["Content-Length"] = len;
+  return new Response(binRes.body, { status: 200, headers });
+}
+__name(servePcUpdateFile, "servePcUpdateFile");
 async function serveReleaseDownload(ver, env, game = "", db = null) {
   if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(ver)) {
     return json({ ok: false, reason: "invalid_version" }, 400);
@@ -3262,7 +3327,22 @@ var worker_default = {
         }
         return json(latest);
       }
-      if (request.method === "GET" && url.pathname.startsWith("/api/v1/download/")) {
+      if (request.method === "GET" && url.pathname === "/api/v1/pc-update/manifest") {
+        return servePcUpdateManifest(env);
+      }
+      if (request.method === "GET" && url.pathname.startsWith("/api/v1/pc-update/file/")) {
+        const rest = url.pathname.slice("/api/v1/pc-update/file/".length);
+        const parts = rest.split("/");
+        if (parts.length !== 2) return json({ ok: false, reason: "invalid_request" }, 400);
+        let ver = "", filename = "";
+        try {
+          ver = decodeURIComponent(parts[0]);
+          filename = decodeURIComponent(parts[1]);
+        } catch {
+          return json({ ok: false, reason: "invalid_request" }, 400);
+        }
+        return servePcUpdateFile(ver, filename, env);
+      }      if (request.method === "GET" && url.pathname.startsWith("/api/v1/download/")) {
         const ver = url.pathname.slice("/api/v1/download/".length).trim();
         return serveReleaseDownload(ver, env);
       }
