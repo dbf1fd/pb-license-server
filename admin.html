@@ -2516,8 +2516,18 @@ tbody tr:hover { background: #14202c; }
   async function loadDownloadLinks() {
     const data = await api('/api/admin/download-links');
     const byGame = { shootingpoint: [], sfgo: [], pbmobile: [], sdplus: [] };
-    for (const l of data.links || []) (byGame[l.game] || (byGame[l.game] = [])).push(l);
+    const avail = {};
+    for (const l of data.links || []) {
+      (byGame[l.game] || (byGame[l.game] = [])).push(l);
+      const p = String(l.platform || '').toLowerCase();
+      const inferred = (p === 'pc' || p === 'mobile') ? p : inferLinkPlatform(l.label);
+      if (inferred === 'pc' || inferred === 'mobile') {
+        (avail[l.game] || (avail[l.game] = new Set())).add(inferred);
+      }
+    }
+    dlPlatformsByGame = avail;
     for (const g of DL_GAMES) renderDlRows(g, byGame[g]);
+    if (typeof refreshGamePickAvailability === 'function') refreshGamePickAvailability();
   }
 
   let currentPanelId = null;
@@ -3918,19 +3928,66 @@ tbody tr:hover { background: #14202c; }
   $('btnAllGames').addEventListener('click', () => {
     document.querySelectorAll('#gamePick .game-plat-row').forEach((row) => {
       row.querySelector('.gp-on').checked = true;
+      const game = row.dataset.game;
       const plats = [...row.querySelectorAll('.gp-plat')];
-      plats.forEach((p) => { p.disabled = false; });
-      if (!plats.some((p) => p.checked)) plats.forEach((p) => { p.checked = true; });
+      plats.forEach((p) => {
+        const avail = gamePlatformAvailable(game, p.value);
+        if (!avail) p.checked = false;
+        p.disabled = !avail;
+      });
+      if (!plats.some((p) => p.checked && !p.disabled)) {
+        plats.forEach((p) => { if (!p.disabled) p.checked = true; });
+      }
     });
   });
   $('gamePick').addEventListener('change', (e) => {
     const on = e.target.closest('.gp-on');
-    if (!on) return;
-    const row = on.closest('.game-plat-row');
-    const plats = [...row.querySelectorAll('.gp-plat')];
-    plats.forEach((p) => { p.disabled = !on.checked; });
-    if (on.checked && !plats.some((p) => p.checked)) plats.forEach((p) => { p.checked = true; });
+    if (on) {
+      const row = on.closest('.game-plat-row');
+      const plats = [...row.querySelectorAll('.gp-plat')];
+      plats.forEach((p) => { p.disabled = !on.checked || !gamePlatformAvailable(row.dataset.game, p.value); });
+      if (on.checked && !plats.some((p) => p.checked && !p.disabled)) {
+        plats.forEach((p) => { if (!p.disabled) p.checked = true; });
+      }
+      return;
+    }
+    if (e.target.closest('.gp-plat')) {
+      const row = e.target.closest('.game-plat-row');
+      const plats = [...row.querySelectorAll('.gp-plat')];
+      if (!plats.some((p) => p.checked)) {
+        plats.forEach((p) => { if (!p.disabled) p.checked = true; });
+      }
+    }
   });
+  let dlPlatformsByGame = {};
+  const inferLinkPlatform = (label) => {
+    const s = String(label || '').trim().toLowerCase();
+    if (/^(pc|windows|win)\b/i.test(s)) return 'pc';
+    if (/^(mobile|android|apk|ios|ipa)\b/i.test(s)) return 'mobile';
+    if (/\b(pc|windows)\b/i.test(s)) return 'pc';
+    if (/\b(mobile|android|apk|ios|ipa)\b/i.test(s)) return 'mobile';
+    return '';
+  };
+  const gamePlatformAvailable = (game, plat) => {
+    const set = dlPlatformsByGame[game];
+    if (!set || !set.size) return true;
+    return set.has(plat);
+  };
+  const refreshGamePickAvailability = () => {
+    document.querySelectorAll('#gamePick .game-plat-row').forEach((row) => {
+      const game = row.dataset.game;
+      const gameOn = row.querySelector('.gp-on').checked;
+      row.querySelectorAll('.gp-plat').forEach((cb) => {
+        const avail = gamePlatformAvailable(game, cb.value);
+        cb.disabled = !gameOn || !avail;
+        if (!avail) cb.checked = false;
+        const lbl = cb.closest('label');
+        if (lbl) lbl.title = !avail
+          ? 'ยังไม่มีลิงก์ ' + gamePlatShort(cb.value) + ' ของเกมนี้ในหน้าลิงก์ดาวน์โหลด'
+          : (cb.value === 'pc' ? 'PC (Windows)' : 'Mobile (Android APK)');
+      });
+    });
+  };
   const createGamePlatforms = () => {
     const map = {};
     for (const row of document.querySelectorAll('#gamePick .game-plat-row')) {
