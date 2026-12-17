@@ -4093,9 +4093,37 @@ var worker_default = {
           return json({ ok: false, reason: "unauthorized" }, 403);
         }
         const body = await readJson(request, 16 * 1024);
-        const action = body.status === "ok" ? "guard_watch_update" : "guard_watch_fail";
+        const status = String(body.status || "");
         const detail = String(body.detail || "").slice(0, 400);
-        await dbx.log("", "", "", action, detail, env.DISCORD_GUARD_WEBHOOK, "shootingpoint");
+        const target = env.DISCORD_GUARD_WEBHOOK || env.DISCORD_LOG_WEBHOOK || "";
+        const sendThai = async (title, color) => {
+          if (!target) return;
+          try {
+            await fetch(target, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                embeds: [{
+                  title,
+                  description: detail || "-",
+                  color,
+                  timestamp: new Date().toISOString(),
+                  footer: { text: "PBStealth Fly Watcher" }
+                }]
+              })
+            });
+          } catch {}
+        };
+        if (status === "check") {
+          await sendThai("🔍 Fly watcher ตรวจเว็บเกม: ปกติ", 3447003);
+          return json({ ok: true });
+        }
+        if (status !== "ok" && status !== "fail") return json({ ok: false, reason: "invalid_status" }, 400);
+        const isOk = status === "ok";
+        const action = isOk ? "guard_watch_update" : "guard_watch_fail";
+        /* admin audit log only; Thai Discord embed is sent once below */
+        await dbx.log("", "", "", action, detail, "", "shootingpoint");
+        await sendThai(isOk ? "✅ Fly watcher อัปเดต guard สำเร็จ" : "🚨 Fly watcher ตรวจ guard ไม่ผ่าน", isOk ? 3066993 : 15158332);
         return json({ ok: true });
       }
       if (url.pathname.startsWith("/api/admin/")) {
