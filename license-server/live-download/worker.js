@@ -957,6 +957,47 @@ async function fulfillPaidOrder(env, order, info = {}) {
   return { ok: true, key, resetCode };
 }
 __name(fulfillPaidOrder, "fulfillPaidOrder");
+function orderPaidComponents() {
+  return [
+    {
+      type: 1,
+      components: [
+        PANEL_BUTTONS.rental_download_btn,
+        { type: 2, style: 2, label: "🔒 ปิด Ticket", custom_id: "ticket_close" }
+      ]
+    }
+  ];
+}
+__name(orderPaidComponents, "orderPaidComponents");
+async function postOrderPaidNotice(env, order, fulfill, refName = "🧾 เลขอ้างอิงรายการ", refValue = "") {
+  const botToken = env.DISCORD_BOT_TOKEN;
+  if (!botToken || !order?.channel_id) return null;
+  const key = fulfill?.key || order.key_code || "";
+  const gameLabel = orderGameLabels(order);
+  const fields = [
+    { name: "🔑 License Key", value: `\`${key}\``, inline: false },
+    { name: "🔐 รหัสรีเซ็ต HWID", value: fulfill?.resetCode ? `\`${fulfill.resetCode}\`` : "-", inline: false },
+    { name: "📦 แพ็กเกจ", value: `${PLAN_LABELS[order.plan] || order.plan} · ${order.price} บาท`, inline: true },
+    { name: "🎮 เกม", value: gameLabel, inline: true }
+  ];
+  if (refValue) fields.push({ name: refName, value: `\`${String(refValue).slice(0, 64)}\``, inline: false });
+  try {
+    return await discordApi(botToken, `/channels/${order.channel_id}/messages`, "POST", {
+      content: `<@${order.discord_id}> ✅ **ชำระเงินสำเร็จ — ออกคีย์แล้ว**`,
+      allowed_mentions: { parse: ["users"] },
+      embeds: [{
+        title: "🔑 คีย์ของคุณ",
+        color: 6765239,
+        fields,
+        footer: { text: "YORU Auto Shop • กดปุ่ม 📥 รับโปรแกรม เพื่อดาวน์โหลด" }
+      }],
+      components: orderPaidComponents()
+    });
+  } catch {
+    return null;
+  }
+}
+__name(postOrderPaidNotice, "postOrderPaidNotice");
 function orderGameLabels(order) {
   const raw = String(order.games || order.game || "").trim();
   if (raw === "*") return "ทุกเกม";
@@ -1763,10 +1804,10 @@ async function handleDiscordInteraction(request, env, ctx) {
     if (!botToken || !guildId || !user) {
       return ephemeral("\u274C \u0E23\u0E30\u0E1A\u0E1A\u0E1A\u0E2D\u0E17\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E31\u0E49\u0E07\u0E04\u0E48\u0E32 Token \u0E01\u0E23\u0E38\u0E13\u0E32\u0E15\u0E34\u0E14\u0E15\u0E48\u0E2D\u0E41\u0E2D\u0E14\u0E21\u0E34\u0E19");
     }
-    const editReply = /* @__PURE__ */ __name((content) => fetch(`https://discord.com/api/v10/webhooks/${appId}/${interactionToken}/messages/@original`, {
+    const editReply = /* @__PURE__ */ __name((content, components) => fetch(`https://discord.com/api/v10/webhooks/${appId}/${interactionToken}/messages/@original`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content })
+      body: JSON.stringify(components ? { content, components } : { content })
     }).catch(() => {
     }), "editReply");
     if (customId.startsWith("hwid_req_approve:") || customId.startsWith("hwid_req_deny:")) {
@@ -2340,27 +2381,8 @@ async function handleDiscordInteraction(request, env, ctx) {
       }
       const key = fulfill.key;
       const gameLabel = orderGameLabels(order);
-      try {
-        await discordApi(botToken, `/channels/${order.channel_id}/messages`, "POST", {
-          content: `<@${order.discord_id}> ✅ **ชำระเงินสำเร็จ — ออกคีย์แล้ว**`,
-          allowed_mentions: { parse: ["users"] },
-          embeds: [{
-            title: "🔑 คีย์ของคุณ",
-            color: 6765239,
-            fields: [
-              { name: "🔑 License Key", value: `\`${key}\``, inline: false },
-              { name: "🔐 รหัสรีเซ็ต HWID", value: fulfill.resetCode ? `\`${fulfill.resetCode}\`` : "-", inline: false },
-              { name: "📦 แพ็กเกจ", value: `${PLAN_LABELS[order.plan] || order.plan} · ${order.price} บาท`, inline: true },
-              { name: "🎮 เกม", value: gameLabel, inline: true },
-              { name: "🧾 เลขอ้างอิงรายการ", value: `\`${transRef}\``, inline: false }
-            ],
-            footer: { text: "YORU Auto Shop • เก็บรหัส reset HWID ไว้ใช้กับปุ่ม 🔄 รีเซ็ต HWID" }
-          }],
-          components: [{ type: 1, components: [{ type: 2, style: 2, label: "🔒 ปิด Ticket", custom_id: "ticket_close" }] }]
-        });
-      } catch {
-      }
-      return editReply(`✅ ชำระเงินสำเร็จ! คีย์ของคุณ: \`${key}\`\n🔐 รหัสรีเซ็ต HWID: \`${fulfill.resetCode || "-"}\`\nแพ็กเกจ ${PLAN_LABELS[order.plan] || order.plan} · ${gameLabel}\n\nเปิดโปรแกรมแล้วกรอกคีย์เพื่อ Activate ได้เลย — รีเซ็ต HWID เองได้ที่ปุ่ม **🔄 รีเซ็ต HWID** (ใส่คีย์ + รหัสด้านบน) และดูคีย์ย้อนหลังที่ปุ่ม **🔑 คีย์ที่ใช้งานได้**`);
+      await postOrderPaidNotice(env, order, fulfill, "🧾 เลขอ้างอิงรายการ", transRef);
+      return editReply(`✅ ชำระเงินสำเร็จ! คีย์ของคุณ: \`${key}\`\n🔐 รหัสรีเซ็ต HWID: \`${fulfill.resetCode || "-"}\`\nแพ็กเกจ ${PLAN_LABELS[order.plan] || order.plan} · ${gameLabel}\n\nกดปุ่ม **📥 รับโปรแกรม** ด้านล่างเพื่อดาวน์โหลด หรือเปิดโปรแกรมแล้วกรอกคีย์เพื่อ Activate ได้เลย — รีเซ็ต HWID เองได้ที่ปุ่ม **🔄 รีเซ็ต HWID** (ใส่คีย์ + รหัสด้านบน) และดูคีย์ย้อนหลังที่ปุ่ม **🔑 คีย์ที่ใช้งานได้**`, orderPaidComponents());
       })();
       if (ctx?.waitUntil) ctx.waitUntil(work); else await work;
       return jsonResp({ type: 5, data: { flags: 64 } });
@@ -2593,10 +2615,10 @@ ${meta.desc}`,
   if (body.type === 5 && String(body.data?.custom_id || "").startsWith("buy_voucher_modal:")) {
     const appIdM = body.application_id;
     const tokenM = body.token;
-    const replyM = (content) => fetch(`https://discord.com/api/v10/webhooks/${appIdM}/${tokenM}/messages/@original`, {
+    const replyM = (content, components) => fetch(`https://discord.com/api/v10/webhooks/${appIdM}/${tokenM}/messages/@original`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content })
+      body: JSON.stringify(components ? { content, components } : { content })
     }).catch(() => {});
     const work = (async () => {
     if (!env.DB) return replyM("❌ ระบบฐานข้อมูลไม่พร้อมใช้งาน");
@@ -2656,30 +2678,8 @@ ${meta.desc}`,
     }
     const key = fulfill.key;
     const gameLabel = orderGameLabels(order);
-    const botToken = env.DISCORD_BOT_TOKEN;
-    if (botToken && order.channel_id) {
-      try {
-        await discordApi(botToken, `/channels/${order.channel_id}/messages`, "POST", {
-          content: `<@${order.discord_id}> ✅ **ชำระเงินสำเร็จ — ออกคีย์แล้ว**`,
-          allowed_mentions: { parse: ["users"] },
-          embeds: [{
-            title: "🔑 คีย์ของคุณ",
-            color: 6765239,
-            fields: [
-              { name: "🔑 License Key", value: `\`${key}\``, inline: false },
-              { name: "🔐 รหัสรีเซ็ต HWID", value: fulfill.resetCode ? `\`${fulfill.resetCode}\`` : "-", inline: false },
-              { name: "📦 แพ็กเกจ", value: `${PLAN_LABELS[order.plan] || order.plan} · ${order.price} บาท`, inline: true },
-              { name: "🎮 เกม", value: gameLabel, inline: true },
-              { name: "🧧 ซองอั่งเปา", value: `\`${voucherCode.slice(0, 24)}\``, inline: false }
-            ],
-            footer: { text: "YORU Auto Shop • เก็บรหัส reset HWID ไว้ใช้กับปุ่ม 🔄 รีเซ็ต HWID" }
-          }],
-          components: [{ type: 1, components: [{ type: 2, style: 2, label: "🔒 ปิด Ticket", custom_id: "ticket_close" }] }]
-        });
-      } catch {
-      }
-    }
-    return replyM(`✅ ชำระเงินสำเร็จ! คีย์ของคุณ: \`${key}\`\n🔐 รหัสรีเซ็ต HWID: \`${fulfill.resetCode || "-"}\`\nแพ็กเกจ ${PLAN_LABELS[order.plan] || order.plan} · ${gameLabel}\n\nเปิดโปรแกรมแล้วกรอกคีย์เพื่อ Activate ได้เลย — รีเซ็ต HWID เองได้ที่ปุ่ม **🔄 รีเซ็ต HWID** (ใส่คีย์ + รหัสด้านบน) และดูคีย์ย้อนหลังที่ปุ่ม **🔑 คีย์ที่ใช้งานได้**`);
+    await postOrderPaidNotice(env, order, fulfill, "🧧 ซองอั่งเปา", voucherCode.slice(0, 24));
+    return replyM(`✅ ชำระเงินสำเร็จ! คีย์ของคุณ: \`${key}\`\n🔐 รหัสรีเซ็ต HWID: \`${fulfill.resetCode || "-"}\`\nแพ็กเกจ ${PLAN_LABELS[order.plan] || order.plan} · ${gameLabel}\n\nกดปุ่ม **📥 รับโปรแกรม** ด้านล่างเพื่อดาวน์โหลด หรือเปิดโปรแกรมแล้วกรอกคีย์เพื่อ Activate ได้เลย — รีเซ็ต HWID เองได้ที่ปุ่ม **🔄 รีเซ็ต HWID** (ใส่คีย์ + รหัสด้านบน) และดูคีย์ย้อนหลังที่ปุ่ม **🔑 คีย์ที่ใช้งานได้**`, orderPaidComponents());
       })();
     if (ctx?.waitUntil) ctx.waitUntil(work); else await work;
     return jsonResp({ type: 5, data: { flags: 64 } });
@@ -4317,6 +4317,7 @@ var worker_default = {
           if (!(Number(claim?.meta?.changes ?? 0) > 0)) return json({ ok: false, reason: "busy" }, 409);
           try {
             const res = await fulfillPaidOrder(env, order, { slip_ref: order.slip_ref || "", slip_amount: order.slip_amount ?? null, slip_detail: order.slip_detail || "manual approve by dashboard", decided_by: "dashboard" });
+            await postOrderPaidNotice(env, order, res, "🧾 เลขอ้างอิงรายการ", order.slip_ref || "-");
             return json({ ok: true, key: res.key, status: "paid" });
           } catch (e) {
             await env.DB.prepare("UPDATE orders SET status = 'pending', note = ? WHERE order_code = ? AND status = 'processing'").bind(("manual approve failed: " + String(e?.message || e)).slice(0, 250), code).run().catch(() => {});
