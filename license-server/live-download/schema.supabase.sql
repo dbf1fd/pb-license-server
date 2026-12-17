@@ -19,7 +19,8 @@ create table if not exists pb.keys (
   games text,
   hwid_lock integer not null default 1,
   discord_id text not null default '',
-  hwid_reset_code text not null default ''
+  hwid_reset_code text not null default '',
+  platform text not null default ''
 );
 create index if not exists idx_keys_status on pb.keys(status);
 create index if not exists idx_keys_discord_id on pb.keys(discord_id);
@@ -123,7 +124,8 @@ create table if not exists pb.orders (
   note text not null default '',
   created_at bigint not null,
   paid_at bigint,
-  decided_by text not null default ''
+  decided_by text not null default '',
+  platform text not null default ''
 );
 create index if not exists idx_orders_discord on pb.orders(discord_id);
 create index if not exists idx_orders_status_created on pb.orders(status, created_at desc);

@@ -1147,6 +1147,13 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
               <label class="field"><span>หมายเหตุ</span>
                 <input id="note" placeholder="ชื่อลูกค้า / ช่องทางขาย" />
               </label>
+              <label class="field"><span>แพลตฟอร์มของคีย์</span>
+                <select id="platform">
+                  <option value="">ทุกแพลตฟอร์ม (ไม่แยก)</option>
+                  <option value="pc">PC (Windows)</option>
+                  <option value="mobile">Mobile (Android APK)</option>
+                </select>
+              </label>
               <label class="field"><span>Discord ID ผู้ซื้อ (ไม่บังคับ · ไว้ให้ลูกค้าดูคีย์เอง)</span>
                 <input id="buyerDiscord" class="mono" placeholder="123456789012345678" />
               </label>
@@ -1604,6 +1611,7 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
     admin_unban: 'ปลดแบน',
     admin_reset_hwid: 'รีเซ็ตรหัสเครื่อง',
     admin_note: 'แก้หมายเหตุ',
+    admin_platform: 'เปลี่ยนแพลตฟอร์ม',
     admin_extend: 'เพิ่มเวลา',
     admin_delete: 'ลบคีย์',
     admin_freeze: 'ระงับชั่วคราว',
@@ -1662,6 +1670,8 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
     return [k?.game || 'shootingpoint'];
   };
   const gameBadges = (k) => keyGames(k).map((g) => gameBadge(g)).join(' ');
+  const PLATFORM_ADMIN_TH = { pc: 'PC (Windows)', mobile: 'Mobile (Android APK)' };
+  const platText = (v) => PLATFORM_ADMIN_TH[String(v || '').toLowerCase()] || 'ทุกแพลตฟอร์ม';
   const gameListText = (raw) => { const v = String(raw || '').trim(); if (v === '*') return 'ทุกเกม'; if (v === 'none') return 'ไม่ผูกเกม'; return v.split(/[,+]/).filter(Boolean).map((g) => gameMeta(g).label).join(', ') || '-'; };
   const logDetailText = (d) => String(d || '').replace(/\bgames=([^\s]+)/g, (_, v) => 'เกม: ' + gameListText(v)).replace(/\bgame=([^\s]+)/g, (_, v) => 'เกม: ' + gameListText(v)).replace(/\bwrong_game:([^\s]+)->want:([^\s]+)/g, (_, a, b) => 'ไม่ตรงเกม: ' + gameListText(a) + ' -> ' + gameMeta(b).label);
 
@@ -1677,6 +1687,10 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
     owner: {
       tip: 'ผูก Discord ID ผู้ซื้อ (ให้ลูกค้าดูคีย์เองในดิสคอร์ด)',
       icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
+    },
+    platform: {
+      tip: 'เปลี่ยนแพลตฟอร์มของคีย์ (PC / Mobile / ทุกแพลตฟอร์ม)',
+      icon: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>',
     },
     extend: {
       tip: 'เพิ่มเวลา',
@@ -2445,7 +2459,7 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
       else if (st !== 'all' && k.status !== st) return false;
       if (gm !== 'all' && !keyGames(k).includes(gm)) return false;
       if (!q) return true;
-      return [k.key_code, k.note, k.hwid, k.last_ip, k.ban_reason, k.discord_id, k.hwid_reset_code, keyGames(k).map((g) => gameMeta(g).label).join(' ')]
+      return [k.key_code, k.note, k.hwid, k.last_ip, k.ban_reason, k.discord_id, k.hwid_reset_code, k.platform, platText(k.platform), keyGames(k).map((g) => gameMeta(g).label).join(' ')]
         .some((v) => String(v || '').toLowerCase().includes(q));
     });
 
@@ -2473,7 +2487,7 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
       return `
         <tr>
           <td><span class="key-cell">${esc(k.key_code)}</span>${k.created_at ? `<span class="sub">สร้าง ${fmtTs(k.created_at)}</span>` : ''}</td>
-          <td><button type="button" class="game-edit" data-act="games" data-key="${esc(k.key_code)}" title="คลิกเพื่อแก้เกมที่ผูกกับคีย์">${gameBadges(k)}</button></td>
+          <td><button type="button" class="game-edit" data-act="games" data-key="${esc(k.key_code)}" title="คลิกเพื่อแก้เกมที่ผูกกับคีย์">${gameBadges(k)}</button><span class="sub">${esc(platText(k.platform))}</span></td>
           <td class="mono">${esc(k.plan)}${bonus}</td>
           <td><span class="badge ${badgeCls}">${badgeTxt}</span>${reason}</td>
           <td class="mono muted" title="${esc(k.hwid || '')}">${short(k.hwid)}${Number(k.hwid_lock) === 0 ? '<span class="sub" style="color:var(--warn)">ไม่ล็อก HWID</span>' : ''}</td>
@@ -2488,6 +2502,7 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
               ${actionBtn('note', k.key_code)}
               ${actionBtn('owner', k.key_code)}
               ${actionBtn('games', k.key_code)}
+              ${actionBtn('platform', k.key_code)}
               ${actionBtn('extend', k.key_code)}
               ${actionBtn('resethwid', k.key_code)}
               <span class="sep"></span>
@@ -2529,6 +2544,22 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
         const r = await api('/api/admin/keys/owner', { method: 'POST', body: JSON.stringify({ key, discord_id: val.trim() }) });
         await Promise.all([loadKeys(), loadLogs()]);
         showToast(r.discord_id ? 'ผูก Discord แล้ว: ' + r.discord_id : 'ลบการผูก Discord แล้ว');
+      } catch (e) {
+        showToast('บันทึกไม่สำเร็จ: ' + e.message, true);
+      } finally { setLoading(false); }
+    },
+
+    platform: async (key) => {
+      const cur = allKeys.find((x) => x.key_code === key)?.platform || 'all';
+      const val = prompt('แพลตฟอร์มของคีย์ ' + key + '\nพิมพ์: pc / mobile / all (ทุกแพลตฟอร์ม)', cur || 'all');
+      if (val === null) return;
+      const v = val.trim().toLowerCase();
+      if (!['pc', 'mobile', 'all', ''].includes(v)) { showToast('ต้องเป็น pc, mobile หรือ all', true); return; }
+      setLoading(true, 'กำลังบันทึกแพลตฟอร์ม...');
+      try {
+        const r = await api('/api/admin/keys/platform', { method: 'POST', body: JSON.stringify({ key, platform: v === 'all' ? '' : v }) });
+        await Promise.all([loadKeys(), loadLogs()]);
+        showToast('แพลตฟอร์ม: ' + (r.platform || 'all'));
       } catch (e) {
         showToast('บันทึกไม่สำเร็จ: ' + e.message, true);
       } finally { setLoading(false); }
@@ -3068,7 +3099,7 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
         return `<tr>
           <td class="mono">${esc(o.order_code)}<div class="sub">${fmtTs(o.created_at)}</div></td>
           <td>@${esc(o.discord_id)}<div class="sub">${esc(o.discord_username || '')}</div></td>
-          <td class="mono">${esc(PLAN_LABEL_ADMIN[o.plan] || o.plan)}<div class="sub">${esc(games)}</div>${o.pay_method ? `<div class="sub">${esc(ORDER_CHANNEL_TH[o.pay_method] || o.pay_method)}</div>` : ''}</td>
+          <td class="mono">${esc(PLAN_LABEL_ADMIN[o.plan] || o.plan)}<div class="sub">${esc(games)}</div>${o.platform ? `<div class="sub">${esc(platText(o.platform))}</div>` : ''}${o.pay_method ? `<div class="sub">${esc(ORDER_CHANNEL_TH[o.pay_method] || o.pay_method)}</div>` : ''}</td>
           <td class="mono">${esc(String(o.price))} ฿</td>
           <td>${ORDER_STATUS_TH[o.status] || esc(o.status)}${o.note ? `<div class="sub">${esc(o.note)}</div>` : ''}</td>
           <td class="mono">${o.key_code ? esc(o.key_code) : '-'}${o.slip_ref ? `<div class="sub">${esc(o.slip_ref)}</div>` : ''}${o.slip_amount != null ? `<div class="sub">${esc(String(o.slip_amount))} ฿</div>` : ''}</td>
@@ -3100,6 +3131,7 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
       ['แพ็กเกจ', `${PLAN_LABEL_ADMIN[o.plan] || o.plan || '-'} (${o.plan || '-'})`],
       ['ราคา', `${o.price ?? '-'} บาท`],
       ['เกม', games || o.game || '-'],
+      ['แพลตฟอร์ม', o.platform ? platText(o.platform) : 'ทุกแพลตฟอร์ม'],
       ['ผู้ซื้อ Discord ID', o.discord_id || '-'],
       ['ชื่อผู้ใช้ Discord', o.discord_username || '-'],
       ['Channel ID (ห้องคำสั่งซื้อ)', o.channel_id || '-'],
@@ -3241,6 +3273,7 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
           count: Number($('count').value || 1),
           custom_key: $('customKey').value.trim(),
           note: $('note').value.trim(),
+          platform: $('platform').value,
           discord_id: $('buyerDiscord').value.trim(),
         }),
       });
@@ -3249,7 +3282,7 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
       $('buyerDiscord').value = '';
       $('genOut').classList.remove('hidden');
       const durLabel = isCustom ? fmtDur(durationSeconds) : $('plan').value;
-      $('genOut').textContent = `# ${gamesLabel()} · HWID ${$('hwidLock').checked ? 'ล็อก' : 'ไม่ล็อก'} · ${durLabel} · ${list.length} คีย์\n` + list.join('\n');
+      $('genOut').textContent = `# ${gamesLabel()} · ${platText($('platform').value)} · HWID ${$('hwidLock').checked ? 'ล็อก' : 'ไม่ล็อก'} · ${durLabel} · ${list.length} คีย์\n` + list.join('\n');
       await Promise.all([loadKeys(), loadLogs()]);
       showToast('สร้างคีย์สำเร็จ ' + list.length + ' คีย์');
     } catch (e) {
