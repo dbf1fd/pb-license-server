@@ -993,7 +993,8 @@ var PANEL_BUTTONS = {
   ticket_support: { type: 2, style: 2, label: "\u0E41\u0E08\u0E49\u0E07\u0E1B\u0E31\u0E0D\u0E2B\u0E32", emoji: { name: "\u{1F6E0}\uFE0F" }, custom_id: "ticket_support" },
   ticket_buy: { type: 2, style: 3, label: "\u0E0B\u0E37\u0E49\u0E2D / \u0E15\u0E48\u0E2D\u0E2D\u0E32\u0E22\u0E38\u0E04\u0E35\u0E22\u0E4C", emoji: { name: "\u{1F6D2}" }, custom_id: "ticket_buy" },
   panel_edit_btn: { type: 2, style: 2, label: "\u0E41\u0E01\u0E49\u0E44\u0E02\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E1C\u0E07", emoji: { name: "\u2699\uFE0F" }, custom_id: "panel_edit_btn" },
-  my_keys_btn: { type: 2, style: 1, label: "คีย์ที่ใช้งานได้", emoji: { name: "\u{1F511}" }, custom_id: "my_keys_btn" }
+  my_keys_btn: { type: 2, style: 1, label: "คีย์ที่ใช้งานได้", emoji: { name: "\u{1F511}" }, custom_id: "my_keys_btn" },
+  rental_download_btn: { type: 2, style: 1, label: "ดาวน์โหลดโปรแกรม (ลูกค้าเช่า)", emoji: { name: "\u{1F4E5}" }, custom_id: "rental_download_btn" }
 };
 var DEFAULT_PANEL_BUTTONS = ["ticket_hwid", "key_check_btn", "key_download_btn", "my_keys_btn", "ticket_support", "ticket_buy"];
 function panelButtonRows(ids) {
@@ -1027,7 +1028,8 @@ var BUTTON_META = [
   { id: "ticket_support", name: "\u0E41\u0E08\u0E49\u0E07\u0E1B\u0E31\u0E0D\u0E2B\u0E32", defLabel: PANEL_BUTTONS.ticket_support.label, defEmoji: "\u{1F6E0}\uFE0F", defStyle: 2 },
   { id: "ticket_buy", name: "\u0E0B\u0E37\u0E49\u0E2D / \u0E15\u0E48\u0E2D\u0E2D\u0E32\u0E22\u0E38", defLabel: PANEL_BUTTONS.ticket_buy.label, defEmoji: "\u{1F6D2}", defStyle: 3 },
   { id: "panel_edit_btn", name: "\u0E41\u0E01\u0E49\u0E44\u0E02\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21\u0E41\u0E1C\u0E07", defLabel: PANEL_BUTTONS.panel_edit_btn.label, defEmoji: "\u2699\uFE0F", defStyle: 2 },
-  { id: "my_keys_btn", name: "คีย์ที่ใช้งานได้", defLabel: PANEL_BUTTONS.my_keys_btn.label, defEmoji: "\u{1F511}", defStyle: 1 }
+  { id: "my_keys_btn", name: "คีย์ที่ใช้งานได้", defLabel: PANEL_BUTTONS.my_keys_btn.label, defEmoji: "\u{1F511}", defStyle: 1 },
+  { id: "rental_download_btn", name: "ดาวน์โหลดโปรแกรม (ลูกค้าเช่า)", defLabel: PANEL_BUTTONS.rental_download_btn.label, defEmoji: "\u{1F4E5}", defStyle: 1 }
 ];
 var PANEL_TEMPLATES = [
   {
@@ -1435,6 +1437,62 @@ async function decideHwidRequest(env, id, action, admin, reason) {
   return { ok: true, request: updated };
 }
 __name(decideHwidRequest, "decideHwidRequest");
+async function buildDownloadReply(env, request, row) {
+  const keyGames = parseKeyGames(row);
+  const gameLabels = keyGames.map((g) => GAMES[g]?.label || g).join(" · ");
+  const now = Math.floor(Date.now() / 1e3);
+  const rel = await env.DB.prepare("SELECT version, download_url FROM releases ORDER BY created_at DESC LIMIT 1").first();
+  const ticket = await signTicket({ k: row.key_code, g: keyGames[0], exp: now + 300 }, env);
+  const origin = new URL(request.url).origin;
+  const tq = encodeURIComponent(ticket);
+  const buttons = [];
+  for (const g of keyGames) {
+    const linkRes = await env.DB.prepare("SELECT label, url FROM download_links WHERE game = ? ORDER BY sort, id LIMIT 9").bind(g).all();
+    const gameLinks = linkRes.results || [];
+    const gp = keyGames.length > 1 ? `[${String(g).toUpperCase()}] ` : "";
+    if (gameLinks.length) {
+      gameLinks.forEach((l, i) => buttons.push({ type: 2, style: 5, label: (gp + String(l.label || GAMES[g]?.label || g)).slice(0, 80), url: `${origin}/api/v1/client-download?ticket=${tq}&g=${g}&i=${i}` }));
+    } else if (rel?.download_url) {
+      buttons.push({ type: 2, style: 5, label: gp + "ดาวน์โหลดโปรแกรม", url: `${origin}/api/v1/client-download?ticket=${tq}&g=${g}` });
+    } else if (rel?.version) {
+      buttons.push({ type: 2, style: 5, label: gp + `ดาวน์โหลด v${rel.version}`, url: `${origin}/api/v1/client-download/${encodeURIComponent(rel.version)}?ticket=${tq}&g=${g}` });
+    }
+  }
+  if (!buttons.length) return ephemeral(await botText(env, "err_no_links", `⚠️ ยังไม่มีลิงก์ดาวน์โหลดของ **{game}** ในขณะนี้ กรุณาติดต่อแอดมิน`, { "{game}": gameLabels }));
+  const buttonRows = [];
+  const limited = buttons.slice(0, 24);
+  limited.push({ type: 2, style: 5, label: "หน้าเว็บดาวน์โหลด", url: `${origin}/get` });
+  for (let i = 0; i < limited.length; i += 5) buttonRows.push({ type: 1, components: limited.slice(i, i + 5) });
+  const expText = String(row.plan || "").toLowerCase() === "lifetime"
+    ? "ถาวร ไม่มีวันหมดอายุ"
+    : row.expires_at
+      ? `${new Date(row.expires_at * 1e3).toLocaleString("th-TH")} (เหลืออีก ${Math.max(0, Math.floor((row.expires_at - now) / 60))} นาที)`
+      : "ยังไม่เริ่มนับเวลา (นับเมื่อเปิดใช้งานครั้งแรก)";
+  return jsonResp({
+    type: 4,
+    data: {
+      flags: 64,
+      embeds: [
+        {
+          title: "📥 รับโปรแกรมสำเร็จ",
+          color: 5763719,
+          description: await botText(env, "download_ok", `กดปุ่มด้านล่างเพื่อดาวน์โหลดโปรแกรม **{game}** ที่ผูกกับคีย์ของคุณ\nหรือเปิดหน้าเว็บ: {origin}/get`, { "{game}": gameLabels, "{key}": row.key_code, "{plan}": row.plan, "{origin}": origin }),
+          fields: [
+            { name: "🔑 คีย์", value: `\`${row.key_code}\``, inline: true },
+            { name: "🎮 เกม", value: keyGames.map((g) => (GAMES[g]?.url ? `[${GAMES[g].label}](${GAMES[g].url})` : GAMES[g]?.label || g)).join(" · "), inline: true },
+            { name: "📦 แพ็กเกจ", value: `\`${row.plan}\``, inline: true },
+            { name: "⏳ หมดอายุ", value: expText, inline: false },
+            { name: "📄 เวอร์ชัน", value: rel?.version ? `v${rel.version}` : "ลิงก์ตรงจากแอดมิน", inline: true }
+          ],
+          footer: { text: "ลิงก์มีอายุ 5 นาที • อย่าแชร์ลิงก์นี้ให้ผู้อื่น" },
+          timestamp: (/* @__PURE__ */ new Date()).toISOString()
+        }
+      ],
+      components: buttonRows
+    }
+  });
+}
+__name(buildDownloadReply, "buildDownloadReply");
 async function handleDiscordInteraction(request, env, ctx) {
   const rawBody = await request.text();
   const valid = await verifyDiscordSignature(request, rawBody, env.DISCORD_PUBLIC_KEY);
@@ -1582,6 +1640,35 @@ async function handleDiscordInteraction(request, env, ctx) {
           ]
         }
       });
+    }
+    if (customId === "rental_download_btn") {
+      if (!env.DB) return ephemeral("❌ ระบบฐานข้อมูลไม่พร้อมใช้งาน");
+      const user = body.member?.user || body.user;
+      const uid = String(user?.id || "");
+      if (!uid) return ephemeral("❌ ไม่พบข้อมูลผู้ใช้ Discord");
+      const now = Math.floor(Date.now() / 1e3);
+      const rows = (await env.DB.prepare(
+        "SELECT key_code, plan, game, games, status, frozen, expires_at, activated_at, discord_id, hwid_lock FROM keys WHERE discord_id = ? ORDER BY created_at DESC LIMIT 50"
+      ).bind(uid).all()).results || [];
+      const active = rows.filter((k) => {
+        if (k.status === "revoked" || Number(k.frozen) === 1) return false;
+        if (!k.activated_at) return false;
+        if (String(k.plan || "").toLowerCase() === "lifetime") return true;
+        return k.expires_at && Number(k.expires_at) > now;
+      });
+      if (!active.length) {
+        const unused = rows.filter((k) => k.status !== "revoked" && Number(k.frozen) !== 1 && !k.activated_at).length;
+        const expired = rows.filter((k) => k.status !== "revoked" && Number(k.frozen) !== 1 && k.activated_at && k.expires_at && Number(k.expires_at) <= now).length;
+        let msg = "🔒 ปุ่มดาวน์โหลดนี้สำหรับลูกค้าที่เช่าคีย์อยู่และยังเหลือเวลาใช้งานเท่านั้น";
+        if (!rows.length) msg += "\n\n• ยังไม่มีคีย์ผูกกับบัญชี Discord นี้ — กรุณาติดต่อแอดมินพร้อมหลักฐานการซื้อเพื่อผูก Discord ID";
+        else {
+          if (unused) msg += `\n• คีย์ที่ยังไม่เริ่มใช้งาน ${unused} คีย์ (ต้องกด Activate ครั้งแรกก่อน)`;
+          if (expired) msg += `\n• คีย์หมดอายุแล้ว ${expired} คีย์`;
+        }
+        msg += "\n\nถ้าเป็นคีย์ทดสอบ/ยังไม่เริ่มใช้งาน ให้ใช้ระบบดาวน์โหลดเดิม (ปุ่ม **รับโปรแกรม**) หรือหน้าเว็บ `/get`";
+        return ephemeral(msg);
+      }
+      return buildDownloadReply(env, request, active[0]);
     }
     if (customId === "key_download_btn") {
       return jsonResp({
@@ -2582,56 +2669,7 @@ ${meta.desc}`,
     if (Number(row.frozen) === 1) return ephemeral(await botText(env, "err_key_frozen", "❌ คีย์นี้ถูกระงับชั่วคราว กรุณาติดต่อแอดมิน"));
     const now = Math.floor(Date.now() / 1e3);
     if (row.expires_at && now >= row.expires_at) return ephemeral(await botText(env, "err_key_expired", "❌ คีย์นี้หมดอายุแล้ว กรุณาต่ออายุหรือซื้อคีย์ใหม่"));
-    const keyGames = parseKeyGames(row);
-    const gameLabels = keyGames.map((g) => GAMES[g]?.label || g).join(" · ");
-    const rel = await env.DB.prepare("SELECT version, download_url FROM releases ORDER BY created_at DESC LIMIT 1").first();
-    const ticket = await signTicket({ k: code, g: keyGames[0], exp: now + 300 }, env);
-    const origin = new URL(request.url).origin;
-    const tq = encodeURIComponent(ticket);
-    const buttons = [];
-    for (const g of keyGames) {
-      const linkRes = await env.DB.prepare("SELECT label, url FROM download_links WHERE game = ? ORDER BY sort, id LIMIT 9").bind(g).all();
-      const gameLinks = linkRes.results || [];
-      const gp = keyGames.length > 1 ? `[${String(g).toUpperCase()}] ` : "";
-      if (gameLinks.length) {
-        gameLinks.forEach((l, i) => buttons.push({ type: 2, style: 5, label: (gp + String(l.label || GAMES[g]?.label || g)).slice(0, 80), url: `${origin}/api/v1/client-download?ticket=${tq}&g=${g}&i=${i}` }));
-      } else if (rel?.download_url) {
-        buttons.push({ type: 2, style: 5, label: gp + "ดาวน์โหลดโปรแกรม", url: `${origin}/api/v1/client-download?ticket=${tq}&g=${g}` });
-      } else if (rel?.version) {
-        buttons.push({ type: 2, style: 5, label: gp + `ดาวน์โหลด v${rel.version}`, url: `${origin}/api/v1/client-download/${encodeURIComponent(rel.version)}?ticket=${tq}&g=${g}` });
-      }
-    }
-    if (!buttons.length) return ephemeral(await botText(env, "err_no_links", `⚠️ ยังไม่มีลิงก์ดาวน์โหลดของ **{game}** ในขณะนี้ กรุณาติดต่อแอดมิน`, { "{game}": gameLabels }));
-    const buttonRows = [];
-    const limited = buttons.slice(0, 24);
-    limited.push({ type: 2, style: 5, label: "หน้าเว็บดาวน์โหลด", url: `${origin}/get` });
-    for (let i = 0; i < limited.length; i += 5) buttonRows.push({ type: 1, components: limited.slice(i, i + 5) });
-    const expText = row.expires_at
-      ? `${new Date(row.expires_at * 1e3).toLocaleString("th-TH")} (เหลืออีก ${Math.max(0, Math.floor((row.expires_at - now) / 60))} นาที)`
-      : "ยังไม่เริ่มนับเวลา (นับเมื่อเปิดใช้งานครั้งแรก)";
-    return jsonResp({
-      type: 4,
-      data: {
-        flags: 64,
-        embeds: [
-          {
-            title: "📥 รับโปรแกรมสำเร็จ",
-            color: 5763719,
-            description: await botText(env, "download_ok", `กดปุ่มด้านล่างเพื่อดาวน์โหลดโปรแกรม **{game}** ที่ผูกกับคีย์ของคุณ\nหรือเปิดหน้าเว็บ: {origin}/get`, { "{game}": gameLabels, "{key}": row.key_code, "{plan}": row.plan, "{origin}": origin }),
-            fields: [
-              { name: "🔑 คีย์", value: `\`${row.key_code}\``, inline: true },
-              { name: "🎮 เกม", value: keyGames.map((g) => (GAMES[g]?.url ? `[${GAMES[g].label}](${GAMES[g].url})` : GAMES[g]?.label || g)).join(" · "), inline: true },
-              { name: "📦 แพ็กเกจ", value: `\`${row.plan}\``, inline: true },
-              { name: "⏳ หมดอายุ", value: expText, inline: false },
-              { name: "📄 เวอร์ชัน", value: rel?.version ? `v${rel.version}` : "ลิงก์ตรงจากแอดมิน", inline: true }
-            ],
-            footer: { text: "ลิงก์มีอายุ 5 นาที • อย่าแชร์ลิงก์นี้ให้ผู้อื่น" },
-            timestamp: (/* @__PURE__ */ new Date()).toISOString()
-          }
-        ],
-        components: buttonRows
-      }
-    });
+    return buildDownloadReply(env, request, row);
   }
   if (body.type === 5 && body.data?.custom_id === "panel_edit_modal") {
     const get = (cid) => (body.data?.components || []).flatMap((r) => r.components || []).find((c) => c.custom_id === cid)?.value || "";
