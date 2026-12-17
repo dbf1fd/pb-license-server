@@ -4095,35 +4095,66 @@ var worker_default = {
         const body = await readJson(request, 16 * 1024);
         const status = String(body.status || "");
         const detail = String(body.detail || "").slice(0, 400);
-        const target = env.DISCORD_GUARD_WEBHOOK || env.DISCORD_LOG_WEBHOOK || "";
-        const sendThai = async (title, color) => {
-          if (!target) return;
+        const postWebhook = async (target, payload) => {
+          if (!target) return false;
           try {
-            await fetch(target, {
+            const res = await fetch(target, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                embeds: [{
-                  title,
-                  description: detail || "-",
-                  color,
-                  timestamp: new Date().toISOString(),
-                  footer: { text: "PBStealth Fly Watcher" }
-                }]
-              })
+              body: JSON.stringify(payload)
             });
-          } catch {}
+            return res.ok;
+          } catch { return false; }
         };
+        const heartbeatTarget = env.DISCORD_GUARD_WEBHOOK || env.DISCORD_LOG_WEBHOOK || "";
         if (status === "check") {
-          await sendThai("🔍 Fly watcher ตรวจเว็บเกม: ปกติ", 3447003);
+          await postWebhook(heartbeatTarget, {
+            embeds: [{
+              title: "🔍 Fly watcher ตรวจเว็บเกม: ปกติ",
+              description: detail || "-",
+              color: 3447003,
+              timestamp: new Date().toISOString(),
+              footer: { text: "PBStealth Fly Watcher" }
+            }]
+          });
           return json({ ok: true });
         }
         if (status !== "ok" && status !== "fail") return json({ ok: false, reason: "invalid_status" }, 400);
         const isOk = status === "ok";
+        const isTest = body.force === true;
         const action = isOk ? "guard_watch_update" : "guard_watch_fail";
-        /* admin audit log only; Thai Discord embed is sent once below */
+        /* admin audit log only; Thai Discord embeds are sent below */
         await dbx.log("", "", "", action, detail, "", "shootingpoint");
-        await sendThai(isOk ? "✅ Fly watcher อัปเดต guard สำเร็จ" : "🚨 Fly watcher ตรวจ guard ไม่ผ่าน", isOk ? 3066993 : 15158332);
+        const changeTarget = env.DISCORD_GUARD_CHANGE_WEBHOOK || env.DISCORD_GUARD_WEBHOOK || env.DISCORD_LOG_WEBHOOK || "";
+        await postWebhook(changeTarget, {
+          embeds: [{
+            title: (isTest ? "🧪 [ทดสอบ] " : "") + (isOk ? "✅ รายงานการเปลี่ยนแปลง guard: อัปเดตอัตโนมัติสำเร็จ" : "🚨 รายงานการเปลี่ยนแปลง guard: ตรวจไม่ผ่าน"),
+            description: detail || "-",
+            color: isOk ? 3066993 : 15158332,
+            timestamp: new Date().toISOString(),
+            footer: { text: "PBStealth Fly Watcher • Guard Change Report" }
+          }]
+        });
+        const alertTarget = env.DISCORD_GUARD_ALERT_WEBHOOK || "";
+        if (alertTarget && !isTest) {
+          const gm = /guard=([A-Za-z0-9_.-]+)/.exec(detail);
+          const sm = /sha=([0-9a-f]+)/i.exec(detail);
+          await postWebhook(alertTarget, {
+            content: "@everyone ⚠️ **หยุดเล่นด่วน!** ระบบตรวจพบว่า guard ของเกม **ShootingPoint** มีการอัปเดต\nกรุณาหยุดเล่นทันที และรอประกาศจากแอดมินก่อนกลับเข้าเล่น",
+            allowed_mentions: { parse: ["everyone"] },
+            embeds: [{
+              title: "⛔ พบการเปลี่ยนแปลง guard ของเกม ShootingPoint",
+              description: "กรุณาหยุดเล่นและรอแอดมินตรวจสอบ/ประกาศก่อนกลับเข้าเล่น",
+              color: 15158332,
+              fields: [
+                { name: "ไฟล์ guard", value: gm ? gm[1] : "-", inline: true },
+                { name: "SHA-256", value: sm ? sm[1] : "-", inline: true }
+              ],
+              timestamp: new Date().toISOString(),
+              footer: { text: "PBStealth • ประกาศลูกค้า" }
+            }]
+          });
+        }
         return json({ ok: true });
       }
       if (url.pathname.startsWith("/api/admin/")) {
