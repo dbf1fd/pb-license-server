@@ -949,7 +949,7 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
 
   <div id="gamesModal" class="overlay hidden" style="z-index:75">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="gamesModalTitle">
-      <h3 id="gamesModalTitle">แก้เกมที่ผูกกับคีย์</h3>
+      <h3 id="gamesModalTitle">แก้เกม &amp; แพลตฟอร์มที่ผูกกับคีย์</h3>
       <div id="gamesModalKey" class="sub mono" style="margin-bottom:10px"></div>
       <div class="chip-checks" id="gamesModalPick">
         <label><input type="checkbox" value="shootingpoint" /> ShootingPoint (PB)</label>
@@ -958,6 +958,13 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
         <label><input type="checkbox" value="sdplus" /> SDPLUS (SF Plus)</label>
       </div>
       <div class="sub" style="margin-top:6px">ติ๊กครบทุกช่อง = ใช้ได้ทุกเกม · ไม่ติ๊กเลย = ไม่ผูกเกม (คีย์ใช้ไม่ได้)</div>
+      <label class="field" style="margin-top:12px"><span>แพลตฟอร์มของคีย์ (ใช้กรองลิงก์ดาวน์โหลด)</span>
+        <select id="gamesModalPlatform">
+          <option value="">ทุกแพลตฟอร์ม (ไม่แยก)</option>
+          <option value="pc">PC (Windows)</option>
+          <option value="mobile">Mobile (Android APK)</option>
+        </select>
+      </label>
       <div class="row" style="justify-content:flex-end;margin-top:14px">
         <button type="button" id="btnGamesCancel" class="btn ghost">ยกเลิก</button>
         <button type="button" id="btnGamesSave" class="btn primary">บันทึก</button>
@@ -2671,9 +2678,12 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
   let gamesEditKey = '';
   function openGamesEditor(key) {
     gamesEditKey = key;
-    const list = keyGames(allKeys.find((x) => x.key_code === key) || {});
+    const record = allKeys.find((x) => x.key_code === key) || {};
+    const list = keyGames(record);
     $('gamesModalKey').textContent = key;
     document.querySelectorAll('#gamesModalPick input').forEach((x) => { x.checked = list.includes(x.value); });
+    const plat = String(record.platform || '').toLowerCase();
+    $('gamesModalPlatform').value = (plat === 'pc' || plat === 'mobile') ? plat : '';
     $('gamesModal').classList.remove('hidden');
   }
   const closeGamesEditor = () => $('gamesModal').classList.add('hidden');
@@ -2684,12 +2694,14 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
     const picked = [...document.querySelectorAll('#gamesModalPick input:checked')].map((x) => x.value);
     const totalGames = document.querySelectorAll('#gamesModalPick input').length;
     const games = !picked.length ? 'none' : (picked.length === totalGames ? '*' : picked.join(','));
-    setLoading(true, 'กำลังแก้เกมที่ผูก...');
+    const platform = $('gamesModalPlatform').value;
+    setLoading(true, 'กำลังแก้เกม & แพลตฟอร์มที่ผูก...');
     try {
       await api('/api/admin/keys/games', { method: 'POST', body: JSON.stringify({ key: gamesEditKey, games }) });
+      await api('/api/admin/keys/platform', { method: 'POST', body: JSON.stringify({ key: gamesEditKey, platform }) });
       await Promise.all([loadKeys(), loadLogs()]);
       closeGamesEditor();
-      showToast('แก้เกมที่ผูกแล้ว: ' + gamesEditKey);
+      showToast('บันทึกเกม & แพลตฟอร์มแล้ว: ' + gamesEditKey + ' · ' + platText(platform));
     } catch (e) {
       showToast('แก้ไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
     } finally { setLoading(false); }
