@@ -996,7 +996,7 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
         <button class="tab active" data-tab="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>ภาพรวม</button>
         <div class="nav-label">จัดการ</div>
         <button class="tab" data-tab="keys"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M16 7l3 3"/><path d="M19 4l2 2"/></svg>คีย์ <span class="count" id="navKeyCnt">0</span></button>
-        <button class="tab" data-tab="releases"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>เวอร์ชัน / ดาวน์โหลด</button>
+        <button class="tab" data-tab="releases"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>ลิงก์ดาวน์โหลด</button>
         <button class="tab" data-tab="logs"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>บันทึก</button>
         <div class="nav-label">ระบบ</div>
         <button class="tab" data-tab="tools"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.7-.3-.3-2.7z"/></svg>เครื่องมือ</button>
@@ -1249,40 +1249,6 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-head">
-            <h2>เผยแพร่เวอร์ชัน pb-native</h2>
-            <span class="hint">ระบบอัปเดตเวอร์ชันเดิม — ไม่เกี่ยวกับลิงก์ดาวน์โหลดลูกค้าด้านบน</span>
-          </div>
-          <div class="card-body">
-            <div class="form-grid">
-              <label class="field"><span>เวอร์ชัน</span><input id="relVer" class="mono" placeholder="0.3.1" /></label>
-              <label class="field"><span>SHA-256 (ไม่บังคับ)</span><input id="relSha" class="mono" placeholder="hex" /></label>
-              <label class="field"><span>Download URL (ไม่บังคับ)</span><input id="relUrl" class="mono" placeholder="เว้นว่าง = worker proxy" /></label>
-              <label class="field"><span>หมายเหตุ</span><input id="relNotes" placeholder="รายละเอียดเวอร์ชัน" /></label>
-              <label class="field"><span>บังคับอัปเดต</span>
-                <select id="relForce">
-                  <option value="">ไม่บังคับ</option>
-                  <option value="1">บังคับ (force)</option>
-                </select>
-              </label>
-              <div class="form-actions">
-                <button id="btnRelease" class="btn primary">บันทึกเวอร์ชัน</button>
-              </div>
-            </div>
-            <div id="relMsg" class="sub" style="margin-top:10px"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head"><h2>ประวัติเวอร์ชัน</h2></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>เวอร์ชัน</th><th>บังคับ</th><th>SHA-256</th><th>Download</th><th>หมายเหตุ</th><th>วันที่</th></tr></thead>
-              <tbody id="releasesBody"></tbody>
-            </table>
-          </div>
-        </div>
       </section>
 
       <!-- ===== TAB: LOGS ===== -->
@@ -1650,7 +1616,7 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
   const TAB_META = {
     dash: ['ภาพรวมระบบ', 'สถิติคีย์ กิจกรรม และโควตา Cloudflare'],
     keys: ['คีย์ทั้งหมด', 'สร้าง จัดการ ระงับ หรือลบคีย์ใบอนุญาต'],
-    releases: ['เวอร์ชัน / ดาวน์โหลด', 'ตั้งค่าลิงก์ดาวน์โหลดของแต่ละเกม และจัดการเวอร์ชันอัปเดต'],
+    releases: ['ลิงก์ดาวน์โหลด', 'จัดการลิงก์ดาวน์โหลดลูกค้าแยกตามเกม (PC / Mobile)'],
     logs: ['บันทึก', 'ประวัติการกระทำทั้งหมดบนระบบ'],
     tools: ['เครื่องมือ', 'จัดการแผงข้อความ Discord ข้อความอัตโนมัติ ตรวจสอบลายน้ำ และสถานะระบบ'],
   };
@@ -1824,7 +1790,7 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
     sessionStorage.removeItem('pb_admin_key');
     $('keysBody').innerHTML = '';
     $('logsBody').innerHTML = '';
-    $('releasesBody').innerHTML = '';
+    const relBody = $('releasesBody'); if (relBody) relBody.innerHTML = '';
     $('genOut').classList.add('hidden');
     $('genOut').textContent = '';
     $('dashboard').classList.add('hidden');
@@ -1886,21 +1852,7 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
       : '<tr><td colspan="7" class="empty">-- ยังไม่มีประวัติการใช้งาน --</td></tr>';
   }
 
-  async function loadReleases() {
-    const data = await api('/api/admin/releases');
-    const list = data.releases || [];
-    $('releasesBody').innerHTML = list.length
-      ? list.map((r) => `
-        <tr>
-          <td><span class="badge active mono">v${esc(r.version)}</span></td>
-          <td>${r.min_version === r.version ? '<span class="badge revoked">บังคับ</span>' : '<span class="badge unused">ไม่บังคับ</span>'}</td>
-          <td class="mono muted">${short(r.sha256)}</td>
-          <td class="mono muted">${esc(r.download_url || '(worker proxy)')}</td>
-          <td>${esc(r.notes || '-')}</td>
-          <td class="muted">${fmtTs(r.created_at)}</td>
-        </tr>`).join('')
-      : '<tr><td colspan="6" class="empty">-- ยังไม่มีประวัติเวอร์ชัน --</td></tr>';
-  }
+  async function loadReleases() { /* removed old pb-native version UI */ }
 
   const DL_GAMES = ['shootingpoint', 'sfgo', 'pbmobile', 'sdplus'];
 
@@ -3307,30 +3259,6 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
       navigator.clipboard?.writeText($('genOut').textContent).catch(() => {});
       showToast('คัดลอกคีย์ทั้งหมดแล้ว');
     }
-  });
-
-  // ---------- releases ----------
-  $('btnRelease').addEventListener('click', async () => {
-    const ver = $('relVer').value.trim();
-    if (!ver) { $('relMsg').textContent = '[ERR] กรุณากรอกเลขเวอร์ชัน'; return; }
-    setLoading(true, 'กำลังบันทึกเวอร์ชันใหม่...');
-    try {
-      await api('/api/admin/releases', {
-        method: 'POST',
-        body: JSON.stringify({
-          version: ver,
-          force: !!$('relForce').value,
-          sha256: $('relSha').value.trim(),
-          download_url: $('relUrl').value.trim(),
-          notes: $('relNotes').value.trim(),
-        }),
-      });
-      $('relMsg').textContent = '[OK] บันทึกเวอร์ชัน v' + ver + ' เรียบร้อย';
-      await loadReleases();
-      showToast('บันทึกเวอร์ชัน v' + ver + ' แล้ว');
-    } catch (e) {
-      $('relMsg').textContent = '[ERR] ' + e.message;
-    } finally { setLoading(false); }
   });
 
   document.addEventListener('click', async (e) => {
