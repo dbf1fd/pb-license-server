@@ -821,7 +821,11 @@ td.empty { padding: 36px 20px; color: var(--muted); font-size: 12.5px; }
 /* downloads */
 .dl-group { background: #0e1625; border: 1px solid var(--border); border-radius: 14px; padding: 14px; gap: 10px; }
 .dl-head { font-size: 13px; }
-.dl-row { gap: 8px; }
+.dl-row { gap: 8px; grid-template-columns: minmax(130px, 1fr) minmax(180px, 1.7fr) 150px auto; }
+.dl-platform { min-height: 36px; font-size: 12px; }
+@media (max-width: 700px) {
+  .dl-row { grid-template-columns: 1fr; }
+}
 
 /* panels */
 .bot-console { grid-template-columns: 250px minmax(0, 1fr); gap: 18px; }
@@ -1374,14 +1378,39 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
           </div>
           <div class="card-body">
             <div class="form-grid">
-              <div class="field"><span>เกมที่ผูกกับคีย์ (เลือกได้หลายเกม · ติ๊กครบ = ทุกเกม)</span>
-                <div class="chip-checks" id="gamePick">
-                  <label><input type="checkbox" value="shootingpoint" checked /> PB</label>
-                  <label><input type="checkbox" value="sfgo" /> SFGO</label>
-                  <label><input type="checkbox" value="pbmobile" /> PBMobile.ch (INDO)</label>
-                  <label><input type="checkbox" value="sdplus" /> SDPLUS (SF Plus)</label>
-                  <button type="button" id="btnAllGames" class="btn ghost xs">ทุกเกม</button>
+              <div class="field" style="grid-column:1/-1"><span>เกม &amp; แพลตฟอร์มที่ผูกกับคีย์ (เลือกเกม + แพลตฟอร์มของแต่ละเกม)</span>
+                <div class="game-plat-list" id="gamePick">
+                  <div class="game-plat-row" data-game="shootingpoint">
+                    <label class="gp-game"><input type="checkbox" class="gp-on" value="shootingpoint" checked /> <span>ShootingPoint (PB)</span></label>
+                    <div class="gp-plats">
+                      <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" checked /> PC</label>
+                      <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" checked /> Mobile</label>
+                    </div>
+                  </div>
+                  <div class="game-plat-row" data-game="sfgo">
+                    <label class="gp-game"><input type="checkbox" class="gp-on" value="sfgo" /> <span>Special Force GO (SFGO)</span></label>
+                    <div class="gp-plats">
+                      <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" disabled /> PC</label>
+                      <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" disabled /> Mobile</label>
+                    </div>
+                  </div>
+                  <div class="game-plat-row" data-game="pbmobile">
+                    <label class="gp-game"><input type="checkbox" class="gp-on" value="pbmobile" /> <span>PBMobile.ch (INDO)</span></label>
+                    <div class="gp-plats">
+                      <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" disabled /> PC</label>
+                      <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" disabled /> Mobile</label>
+                    </div>
+                  </div>
+                  <div class="game-plat-row" data-game="sdplus">
+                    <label class="gp-game"><input type="checkbox" class="gp-on" value="sdplus" /> <span>SDPLUS (SF Plus)</span></label>
+                    <div class="gp-plats">
+                      <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" disabled /> PC</label>
+                      <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" disabled /> Mobile</label>
+                    </div>
+                  </div>
                 </div>
+                <div class="row" style="margin-top:6px"><button type="button" id="btnAllGames" class="btn ghost xs">เลือกทุกเกม</button></div>
+                <div class="sub">ติ๊กเกมที่ผูกกับคีย์ และเลือกแพลตฟอร์มของแต่ละเกม · ติ๊กทั้ง PC และ Mobile = เกมนั้นใช้ได้ทุกแพลตฟอร์ม</div>
               </div>
               <div class="field"><span>การผูกเครื่อง (HWID) · ปิดเมื่อเทสหลายเครื่อง/อีมูเลเตอร์</span>
                 <div class="chip-checks">
@@ -1415,13 +1444,6 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
               </label>
               <label class="field"><span>หมายเหตุ</span>
                 <input id="note" placeholder="ชื่อลูกค้า / ช่องทางขาย" />
-              </label>
-              <label class="field"><span>แพลตฟอร์มของคีย์</span>
-                <select id="platform">
-                  <option value="">ทุกแพลตฟอร์ม (ไม่แยก)</option>
-                  <option value="pc">PC (Windows)</option>
-                  <option value="mobile">Mobile (Android APK)</option>
-                </select>
               </label>
               <label class="field"><span>Discord ID ผู้ซื้อ (ไม่บังคับ · ไว้ให้ลูกค้าดูคีย์เอง)</span>
                 <input id="buyerDiscord" class="mono" placeholder="123456789012345678" />
@@ -1472,7 +1494,7 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
         <div class="card">
           <div class="card-head">
             <h2>ลิงก์ดาวน์โหลดลูกค้า (/get)</h2>
-            <span class="hint">PC / Mobile ล่าสุดดึงจาก GitHub Releases อัตโนมัติแล้ว · ลิงก์ด้านล่างเป็นลิงก์เสริม/กำหนดเอง</span>
+            <span class="hint">PC / Mobile ล่าสุดดึงจาก GitHub Releases อัตโนมัติแล้ว · ลิงก์ด้านล่างเป็นลิงก์เสริม/กำหนดเอง เลือกแพลตฟอร์มของแต่ละลิงก์ได้</span>
           </div>
           <div class="card-body" style="display:grid;gap:18px">
             <div class="dl-group">
@@ -2139,11 +2161,13 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
   const DL_GAMES = ['shootingpoint', 'sfgo', 'pbmobile', 'sdplus'];
 
   function renderDlRows(game, links) {
-    const list = links && links.length ? links : [{ label: '', url: '' }];
+    const list = links && links.length ? links : [{ label: '', url: '', platform: '' }];
+    const platOpts = (cur) => ['', 'pc', 'mobile'].map((v) => `<option value="${v}" ${String(cur || '').toLowerCase() === v ? 'selected' : ''}>${v === '' ? 'อัตโนมัติ (ตามชื่อ)' : v === 'pc' ? 'PC (Windows)' : 'Mobile (Android APK)'}</option>`).join('');
     $('dlRows_' + game).innerHTML = list.map((l) => `
       <div class="dl-row">
         <input class="dl-label" placeholder="ข้อความบนลิงก์ (เช่น ดาวน์โหลด PB)" value="${esc(l.label || '')}" maxlength="80" />
         <input class="dl-url mono" placeholder="https://..." value="${esc(l.url || '')}" />
+        <select class="dl-platform" title="แพลตฟอร์มของลิงก์นี้">${platOpts(l.platform)}</select>
         <button class="icon-btn danger" data-remove-dl title="ลบลิงก์นี้" aria-label="ลบลิงก์นี้">
           <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
         </button>
@@ -2684,7 +2708,7 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
 
   function collectDlRows(game) {
     return [...$('dlRows_' + game).querySelectorAll('.dl-row')]
-      .map((row) => ({ label: row.querySelector('.dl-label').value.trim(), url: row.querySelector('.dl-url').value.trim() }))
+      .map((row) => ({ label: row.querySelector('.dl-label').value.trim(), url: row.querySelector('.dl-url').value.trim(), platform: row.querySelector('.dl-platform').value }))
       .filter((l) => l.url);
   }
 
@@ -3530,7 +3554,7 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
   $('plan').addEventListener('change', syncCustomDuration);
   syncCustomDuration();
 
-  const pickedGames = () => [...document.querySelectorAll('#gamePick input:checked')].map((x) => x.value);
+  const pickedGames = () => [...document.querySelectorAll('#gamePick .gp-on:checked')].map((x) => x.value);
   const allGameCount = () => Object.keys(GAMES).length;
   const gamesValue = () => {
     const picked = pickedGames();
@@ -3545,13 +3569,39 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
     return picked.map((g) => gameMeta(g).label).join(', ');
   };
   $('btnAllGames').addEventListener('click', () => {
-    document.querySelectorAll('#gamePick input').forEach((x) => { x.checked = true; });
+    document.querySelectorAll('#gamePick .game-plat-row').forEach((row) => {
+      row.querySelector('.gp-on').checked = true;
+      const plats = [...row.querySelectorAll('.gp-plat')];
+      plats.forEach((p) => { p.disabled = false; });
+      if (!plats.some((p) => p.checked)) plats.forEach((p) => { p.checked = true; });
+    });
   });
+  $('gamePick').addEventListener('change', (e) => {
+    const on = e.target.closest('.gp-on');
+    if (!on) return;
+    const row = on.closest('.game-plat-row');
+    const plats = [...row.querySelectorAll('.gp-plat')];
+    plats.forEach((p) => { p.disabled = !on.checked; });
+    if (on.checked && !plats.some((p) => p.checked)) plats.forEach((p) => { p.checked = true; });
+  });
+  const createGamePlatforms = () => {
+    const map = {};
+    for (const row of document.querySelectorAll('#gamePick .game-plat-row')) {
+      if (!row.querySelector('.gp-on').checked) continue;
+      const g = row.dataset.game;
+      const plats = [...row.querySelectorAll('.gp-plat:checked')].map((x) => x.value);
+      if (!plats.length) return { error: 'เลือกแพลตฟอร์มของเกม ' + gameMeta(g).label + ' อย่างน้อย 1 ช่อง' };
+      map[g] = plats.length === 2 ? '' : plats[0];
+    }
+    return { map };
+  };
 
   $('btnGen').addEventListener('click', async () => {
     const isCustom = $('plan').value === 'custom';
     const durationSeconds = isCustom ? Number($('durH').value || 0) * 3600 + Number($('durM').value || 0) * 60 : 0;
     if (isCustom && durationSeconds < 60) { showToast('กำหนดเวลาขั้นต่ำ 1 นาที', true); return; }
+    const gpInfo = createGamePlatforms();
+    if (gpInfo.error) { showToast(gpInfo.error, true); return; }
     setLoading(true, 'กำลังสร้างคีย์...');
     try {
       const data = await api('/api/admin/keys/generate', {
@@ -3565,7 +3615,8 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
           count: Number($('count').value || 1),
           custom_key: $('customKey').value.trim(),
           note: $('note').value.trim(),
-          platform: $('platform').value,
+          platform: '',
+          game_platforms: gpInfo.map,
           discord_id: $('buyerDiscord').value.trim(),
         }),
       });
@@ -3574,7 +3625,8 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
       $('buyerDiscord').value = '';
       $('genOut').classList.remove('hidden');
       const durLabel = isCustom ? fmtDur(durationSeconds) : $('plan').value;
-      $('genOut').textContent = `# ${gamesLabel()} · ${platText($('platform').value)} · HWID ${$('hwidLock').checked ? 'ล็อก' : 'ไม่ล็อก'} · ${durLabel} · ${list.length} คีย์\n` + list.join('\n');
+      const gpText = Object.entries(gpInfo.map).map(([g, v]) => `${gameMeta(g).short}:${gamePlatShort(v)}`).join(' · ') || '-';
+      $('genOut').textContent = `# ${gamesLabel()} · ${gpText} · HWID ${$('hwidLock').checked ? 'ล็อก' : 'ไม่ล็อก'} · ${durLabel} · ${list.length} คีย์\n` + list.join('\n');
       await Promise.all([loadKeys(), loadLogs()]);
       showToast('สร้างคีย์สำเร็จ ' + list.length + ' คีย์');
     } catch (e) {
@@ -3594,7 +3646,7 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
     if (add) {
       const game = add.dataset.addDl;
       const current = collectDlRows(game);
-      current.push({ label: '', url: '' });
+      current.push({ label: '', url: '', platform: '' });
       renderDlRows(game, current);
       return;
     }

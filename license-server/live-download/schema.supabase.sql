@@ -68,6 +68,7 @@ create table if not exists pb.download_links (
   game text not null,
   label text not null default '',
   url text not null,
+  platform text not null default '',
   sort integer not null default 0,
   updated_at bigint not null
 );
