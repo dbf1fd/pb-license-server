@@ -1162,7 +1162,7 @@ var PANEL_BUTTONS = {
   my_keys_btn: { type: 2, style: 1, label: "คีย์ที่ใช้งานได้", emoji: { name: "\u{1F511}" }, custom_id: "my_keys_btn" },
   rental_download_btn: { type: 2, style: 1, label: "รับโปรแกรม", emoji: { name: "\u{1F4E5}" }, custom_id: "rental_download_btn" }
 };
-var DEFAULT_PANEL_BUTTONS = ["ticket_hwid", "key_check_btn", "key_download_btn", "my_keys_btn", "ticket_support", "ticket_buy"];
+var DEFAULT_PANEL_BUTTONS = ["ticket_hwid", "key_check_btn", "rental_download_btn", "my_keys_btn", "ticket_support", "ticket_buy"];
 function panelButtonRows(ids) {
   const list = (Array.isArray(ids) ? ids : []).map((entry) => {
     const id = typeof entry === "string" ? entry : entry && entry.id;
@@ -1209,11 +1209,11 @@ var PANEL_TEMPLATES = [
   },
   {
     id: "support",
-    name: "🎫 ศูนย์ช่วยเหลือ",
-    title: "🎫 ศูนย์ช่วยเหลือ YORU",
-    description: "ต้องการความช่วยเหลือเรื่องไหน เลือกได้เลย\n\n• **รีเซ็ต HWID** — ย้ายไปเครื่องใหม่\n• **เช็คสถานะคีย์** — ดูแพ็กเกจและวันหมดอายุ\n• **รับโปรแกรม** — ดาวน์โหลดไฟล์ตามเกมของคีย์\n• **แจ้งปัญหา** — ติดต่อทีมงานโดยตรง\n• **ซื้อ / ต่ออายุ** — สั่งซื้อหรือต่อเวลา\n\nเปิดเคสแล้วรอทีมงานตอบกลับในห้องนี้ได้เลย",
-    footer: "YORU Support • ตอบกลับภายใน 24 ชม.",
-    buttons: ["ticket_hwid", "key_check_btn", "key_download_btn", "ticket_support", "ticket_buy"]
+    name: "📌 เมนูบริการลูกค้า",
+    title: "📌 YORU • เมนูบริการลูกค้า",
+    description: "สวัสดีครับ 👋 กดปุ่มด้านล่างเพื่อใช้งานได้เลย\n\n🔄 **รีเซ็ต HWID** — ย้ายคีย์ไปเครื่องใหม่\n⏱️ **เช็คสถานะคีย์** — ดูวันหมดอายุและสถานะ\n📥 **รับโปรแกรม** — ดาวน์โหลดโปรแกรมตามเกมของคุณ\n🔑 **คีย์ที่ใช้งานได้** — ดูคีย์ที่ยังไม่หมดอายุ\n🛠️ **แจ้งปัญหา** — ติดต่อทีมงาน\n🛒 **ซื้อ / ต่ออายุ** — ซื้อใหม่หรือต่อเวลา\n\nถ้าดาวน์โหลดไม่ได้ ให้กด **แจ้งปัญหา** เพื่อติดต่อทีมงานครับ",
+    footer: "YORU • ระบบบริการลูกค้าอัตโนมัติ 24 ชม.",
+    buttons: ["ticket_hwid", "key_check_btn", "rental_download_btn", "my_keys_btn", "ticket_support", "ticket_buy"]
   },
   {
     id: "pricing",
