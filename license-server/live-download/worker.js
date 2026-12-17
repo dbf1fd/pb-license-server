@@ -1523,7 +1523,6 @@ async function buildDownloadData(env, request, row) {
   if (!buttons.length) return { ok: false, content: await botText(env, "err_no_links", `⚠️ ยังไม่มีลิงก์ดาวน์โหลดของ **{game}** ในขณะนี้ กรุณาติดต่อแอดมิน`, { "{game}": gameLabels }) };
   const buttonRows = [];
   const limited = buttons.slice(0, 24);
-  limited.push({ type: 2, style: 5, label: "หน้าเว็บดาวน์โหลด", url: `${origin}/get` });
   for (let i = 0; i < limited.length; i += 5) buttonRows.push({ type: 1, components: limited.slice(i, i + 5) });
   const expText = String(row.plan || "").toLowerCase() === "lifetime"
     ? "ถาวร ไม่มีวันหมดอายุ"
@@ -1537,7 +1536,7 @@ async function buildDownloadData(env, request, row) {
         {
           title: "📥 รับโปรแกรมสำเร็จ",
           color: 5763719,
-          description: await botText(env, "download_ok", `กดปุ่มด้านล่างเพื่อดาวน์โหลดโปรแกรม **{game}** ที่ผูกกับคีย์ของคุณ\nหรือเปิดหน้าเว็บ: {origin}/get`, { "{game}": gameLabels, "{key}": row.key_code, "{plan}": row.plan, "{origin}": origin }),
+          description: await botText(env, "download_ok", `กดปุ่มด้านล่างเพื่อดาวน์โหลดโปรแกรม **{game}** ที่ผูกกับคีย์ของคุณ`, { "{game}": gameLabels, "{key}": row.key_code, "{plan}": row.plan, "{origin}": origin }),
           fields: [
             { name: "🔑 คีย์", value: `\`${row.key_code}\``, inline: true },
             { name: "🎮 เกม", value: keyGames.map((g) => (GAMES[g]?.url ? `[${GAMES[g].label}](${GAMES[g].url})` : GAMES[g]?.label || g)).join(" · "), inline: true },
