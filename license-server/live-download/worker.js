@@ -3052,22 +3052,33 @@ async function findGithubReleaseAsset(env, assetName, opts = {}) {
   } catch {
   }
   for (let page = 1; page <= 3; page++) {
-    let res;
+    let tagsRes;
     try {
-      res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100&page=${page}`, { headers: ghHeaders });
+      tagsRes = await fetch(`https://api.github.com/repos/${repo}/tags?per_page=100&page=${page}`, { headers: ghHeaders });
     } catch {
       return { error: "github_api_failed", status: 502 };
     }
-    if (!res.ok) return { error: "asset_not_found", status: 404 };
-    let rels = null;
-    try { rels = await res.json(); } catch { rels = null; }
-    if (!Array.isArray(rels) || !rels.length) break;
-    for (const rel of rels) {
+    if (!tagsRes.ok) return { error: "asset_not_found", status: 404 };
+    let tags = null;
+    try { tags = await tagsRes.json(); } catch { tags = null; }
+    if (!Array.isArray(tags) || !tags.length) break;
+    for (const tag of tags) {
+      const tagName = String(tag?.name || "").trim();
+      if (!tagName) continue;
+      let relRes;
+      try {
+        relRes = await fetch(`https://api.github.com/repos/${repo}/releases/tags/${encodeURIComponent(tagName)}`, { headers: ghHeaders });
+      } catch {
+        continue;
+      }
+      if (!relRes.ok) continue;
+      let rel = null;
+      try { rel = await relRes.json(); } catch { rel = null; }
       if (!rel || rel.draft) continue;
       const asset = (rel.assets || []).find((a) => a.name === assetName);
       if (asset?.url) return { asset, release: rel };
     }
-    if (rels.length < 100) break;
+    if (tags.length < 100) break;
   }
   return { error: "asset_not_found", status: 404 };
 }
