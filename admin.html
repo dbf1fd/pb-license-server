@@ -1176,6 +1176,337 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
 .gp-plats label:has(input:disabled) { opacity: .35; cursor: not-allowed; }
 .gp-plats input { min-height: 0; margin: 0; }
 </style>
+<style id="ux-industrial">
+/* ===== Industrial / factory control-panel theme ===== */
+:root {
+  --bg: #0a0e13;
+  --sidebar: #0c1219;
+  --panel: #101821;
+  --panel-2: #141d27;
+  --panel-3: #192430;
+  --border: rgba(125, 150, 175, .13);
+  --border-2: #22313f;
+  --text: #dbe7f2;
+  --muted: #7f92a6;
+  --accent: #2f81f7;
+  --accent-2: #38bdf8;
+  --ok: #22c55e;
+  --warn: #eab308;
+  --crit: #ef4444;
+  --radius: 6px;
+  --mono: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  --sans: 'Inter', 'Segoe UI', Tahoma, sans-serif;
+}
+body {
+  background: linear-gradient(180deg, #0a0e13 0%, #0b1118 100%);
+  font-size: 12.5px;
+}
+.sidebar {
+  width: 240px;
+  padding: 0;
+  gap: 0;
+  background: #0c1219;
+  border-right: 1px solid var(--border-2);
+  box-shadow: none;
+}
+.brand {
+  padding: 13px 14px;
+  margin: 0;
+  gap: 10px;
+  border-bottom: 1px solid var(--border-2);
+  background: #0e151d;
+}
+.brand-logo {
+  width: 34px; height: 34px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 12px;
+  background: #1f6feb;
+  border: 1px solid #3b82f6;
+  box-shadow: none;
+}
+.brand-text strong { font-size: 12.5px; letter-spacing: .05em; text-transform: uppercase; font-family: var(--mono); }
+.brand-text span { font-size: 8.5px; letter-spacing: .14em; color: #6b8199; }
+.tabs { padding: 8px 8px 12px; gap: 2px; }
+.nav-label {
+  padding: 12px 10px 4px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .16em;
+  color: #52677c;
+}
+.tab {
+  min-height: 34px;
+  padding: 7px 10px;
+  border-radius: 0 4px 4px 0;
+  border-left: 2px solid transparent;
+  font-size: 12px;
+  color: #93a6ba;
+  transition: background .1s, color .1s, border-color .1s;
+}
+.tab svg { width: 15px; height: 15px; opacity: .7; }
+.tab:hover { background: #131d28; color: #e6f0fa; }
+.tab.active {
+  background: #162331;
+  color: #fff;
+  box-shadow: none;
+  border-left-color: #2f81f7;
+}
+.tab.active::before { display: none; }
+.tab.active svg { color: #4da3ff; opacity: 1; }
+.tab .count {
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  background: #1b2836;
+}
+.tab.active .count { background: #233b57; color: #d6e9ff; }
+.side-foot {
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid var(--border-2);
+  background: #0a1016;
+}
+.side-foot .btn {
+  min-height: 32px;
+  border-radius: 4px;
+  background: #121b24;
+  border: 1px solid var(--border);
+  color: #9fb1c4;
+  font-size: 11px;
+}
+.side-foot .btn:hover { background: #182431; border-color: #2e4155; color: #fff; }
+#dashboard.sidebar-collapsed .sidebar { width: 58px; padding: 0; }
+#dashboard.sidebar-collapsed .brand { justify-content: center; padding: 13px 0; }
+#dashboard.sidebar-collapsed .tab { justify-content: center; padding: 7px 0; min-height: 36px; }
+#dashboard.sidebar-collapsed .side-foot { grid-template-columns: 1fr; padding: 6px; }
+#dashboard.sidebar-collapsed .side-foot .btn { min-height: 32px; padding: 0; }
+
+.toolbar {
+  height: 56px;
+  padding: 0 18px;
+  gap: 12px;
+  background: #0e151d;
+  border-bottom: 1px solid var(--border-2);
+  backdrop-filter: none;
+}
+.toolbar-left { gap: 12px; }
+.icon-btn {
+  width: 34px; height: 34px;
+  border-radius: 4px;
+  background: #121b24;
+  border: 1px solid var(--border);
+  color: #a7b8ca;
+}
+.icon-btn:hover { background: #172432; border-color: #35506b; color: #fff; }
+.toolbar h1 { font-size: 15px; font-weight: 650; letter-spacing: .01em; }
+.toolbar p { font-size: 11px; color: #7f92a6; }
+.toolbar-right {
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: #111922;
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 5px 10px;
+  color: #8fa3b8;
+}
+.live-dot { width: 6px; height: 6px; background: var(--ok); box-shadow: none; }
+main { padding: 16px 18px 48px; }
+main > section { max-width: 1680px; }
+
+.card {
+  background: #101821;
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+  box-shadow: none;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.card-head {
+  padding: 10px 14px;
+  min-height: 40px;
+  background: #0e161e;
+  border-bottom: 1px solid var(--border-2);
+}
+.card-head h2 { font-size: 12px; font-weight: 650; letter-spacing: .02em; color: #dbe8f5; }
+.card-head .hint { font-size: 10.5px; color: #72869b; }
+.card-body { padding: 14px; }
+
+/* quick actions */
+.quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 9px 10px;
+  background: #0e161e;
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+}
+.quick-bar .qb-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #6b8199;
+  margin-right: 4px;
+}
+.quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: #121c26;
+  color: #b9cade;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.quick-btn:hover { background: #172533; border-color: #35506b; color: #fff; }
+.quick-btn.primary { background: #1f6feb; border-color: #3b82f6; color: #fff; }
+.quick-btn.primary:hover { background: #2b7bf5; }
+
+.stats { gap: 8px; margin-bottom: 12px; }
+.stat {
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: #101821;
+  border: 1px solid var(--border-2);
+  box-shadow: none;
+}
+.stat:hover { transform: none; border-color: #35506b; }
+.stat::before { width: 3px; opacity: 1; }
+.stat-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: #7d91a6;
+}
+.stat-val { font-family: var(--mono); font-size: 21px; font-weight: 700; letter-spacing: -.5px; }
+
+.dash { gap: 10px; }
+.range-bar {
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  background: #0e161e;
+  border: 1px solid var(--border-2);
+  border-radius: 6px;
+}
+.range-bar .sub { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #7d91a6; }
+.segmented { background: #0a1016; border: 1px solid var(--border); border-radius: 4px; padding: 2px; gap: 2px; }
+.segmented button { padding: 5px 12px; border-radius: 3px; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; }
+.segmented button.active { background: #1f6feb; box-shadow: none; color: #fff; }
+
+input, select, textarea {
+  background: #0b1219;
+  border: 1px solid #263748;
+  color: var(--text);
+  border-radius: 4px;
+  padding: 6px 9px;
+  font-size: 12px;
+  min-height: 32px;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #2f81f7;
+  box-shadow: 0 0 0 2px rgba(47,129,247,.20);
+  background: #0c141c;
+}
+.field > span { font-size: 11px; color: #8fa3b8; font-weight: 500; }
+.form-grid { gap: 10px; }
+.btn {
+  border-radius: 4px;
+  min-height: 32px;
+  padding: 0 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #17222e;
+  border: 1px solid #2a3d50;
+  color: var(--text);
+}
+.btn:hover { background: #1d2d3d; border-color: #3a556f; }
+.btn.primary { background: #1f6feb; border-color: #3b82f6; color: #fff; box-shadow: none; }
+.btn.primary:hover { background: #2b7bf5; }
+.btn.ghost { background: transparent; border-color: transparent; color: #8fa3b8; }
+.btn.ghost:hover { background: #151f2a; color: #fff; }
+.btn.danger { background: rgba(239,68,68,.10); border-color: rgba(239,68,68,.35); color: #fca5a5; }
+.btn.ok { background: rgba(34,197,94,.10); border-color: rgba(34,197,94,.35); color: #86efac; }
+.btn.warn { background: rgba(234,179,8,.10); border-color: rgba(234,179,8,.35); color: #fde047; }
+.btn.xs { min-height: 26px; padding: 0 8px; font-size: 10.5px; border-radius: 3px; }
+.chip-checks { gap: 6px; }
+.chip-checks label { border-radius: 4px; background: #0b1219; border-color: #263748; font-size: 11.5px; min-height: 30px; padding: 5px 9px; }
+.chip-checks label:hover { background: #101c28; border-color: #2f81f7; }
+
+.table-wrap { border-radius: 4px; border: 1px solid var(--border); }
+table { font-size: 12px; }
+th {
+  background: #0c141c;
+  color: #7f95ab;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .08em;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border-2);
+}
+td { padding: 9px 10px; border-bottom: 1px solid #1a2633; }
+tbody tr:nth-child(even) { background: rgba(255,255,255,.012); }
+tbody tr:hover { background: #14202c; }
+.key-cell { font-size: 12px; }
+
+.subtabs {
+  background: #0e161e;
+  border: 1px solid var(--border-2);
+  border-radius: 4px;
+  padding: 3px;
+  gap: 2px;
+}
+.subtab { border-radius: 3px; padding: 7px 11px; font-size: 11.5px; }
+.subtab.active { background: #1f6feb; color: #fff; box-shadow: none; }
+
+.game-plat-row { border-radius: 5px; background: #0c141c; border-color: #263748; }
+.game-plat-row:has(.gp-on:checked) { border-color: #2f81f7; background: rgba(47,129,247,.08); }
+.gp-plats label { border-radius: 3px; font-family: var(--mono); font-size: 10.5px; padding: 4px 8px; }
+.gp-plats label:has(input:checked) { border-color: #2f81f7; background: rgba(47,129,247,.20); color: #fff; }
+
+/* login */
+.login-gate {
+  background-color: #090e14;
+  background-image:
+    linear-gradient(rgba(47,129,247,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47,129,247,.055) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.login-card {
+  border-radius: 6px;
+  border: 1px solid #2a3d50;
+  background: #101821;
+  box-shadow: 0 18px 50px rgba(0,0,0,.55);
+  padding: 28px;
+}
+.login-logo { width: 42px; height: 42px; border-radius: 5px; background: #1f6feb; box-shadow: none; font-family: var(--mono); }
+.login-card h1 { font-family: var(--mono); font-size: 19px; letter-spacing: .07em; text-transform: uppercase; }
+.login-card p { font-size: 11.5px; }
+.login-card input, .login-card button { min-height: 38px; border-radius: 4px; }
+
+@media (max-width: 900px) {
+  .sidebar { width: 250px !important; padding: 0 !important; }
+  #dashboard.sidebar-collapsed .sidebar { width: 250px !important; padding: 0 !important; }
+  .toolbar { height: 54px; padding: 0 12px; }
+  main { padding: 12px 12px 42px; }
+}
+@media (max-width: 700px) {
+  .quick-bar { gap: 6px; }
+  .quick-btn { height: 30px; font-size: 11px; padding: 0 9px; }
+}
+</style>
 </head>
 <body>
   <div id="orderDetailModal" class="overlay hidden" style="z-index:70">
@@ -1291,6 +1622,14 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
             <button data-days="14">14 วัน</button>
             <button data-days="30">30 วัน</button>
           </div>
+        </div>
+        <div class="quick-bar">
+          <span class="qb-label">ทางลัด</span>
+          <button type="button" class="quick-btn primary" data-quick-tab="keys">+ สร้างคีย์</button>
+          <button type="button" class="quick-btn" data-quick-tab="releases">ลิงก์ดาวน์โหลด</button>
+          <button type="button" class="quick-btn" data-quick-tab="tools" data-quick-pane="panels">แผง Discord</button>
+          <button type="button" class="quick-btn" data-quick-tab="tools" data-quick-pane="orders">ออเดอร์</button>
+          <button type="button" class="quick-btn" data-quick-tab="logs">บันทึก</button>
         </div>
         <div class="dash">
           <div class="card c5">
@@ -3270,6 +3609,14 @@ tbody tr:hover { background: rgba(91,150,255,.055); }
     $('pageTitle').textContent = TAB_META[name][0];
     $('pageSub').textContent = TAB_META[name][1];
   });
+
+  document.querySelectorAll('[data-quick-tab]').forEach((b) => b.addEventListener('click', () => {
+    const tabName = b.dataset.quickTab;
+    const tabBtn = document.querySelector(`.tab[data-tab="${tabName}"]`);
+    if (tabBtn) tabBtn.click();
+    const pane = b.dataset.quickPane;
+    if (pane) setTimeout(() => document.querySelector(`#toolTabs .subtab[data-pane="${pane}"]`)?.click(), 0);
+  }));
 
   $('toolTabs').addEventListener('click', (e) => {
     const b = e.target.closest('.subtab');
