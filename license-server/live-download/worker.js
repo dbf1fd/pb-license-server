@@ -3185,6 +3185,56 @@ async function servePbmobilePcUpdateFile(ver, filename, env) {
   return new Response(binRes.body, { status: 200, headers });
 }
 __name(servePbmobilePcUpdateFile, "servePbmobilePcUpdateFile");
+async function servePbmobileApkUpdateManifest(env, request) {
+  const repo = env.PBMOBILE_RELEASES_REPO || "rlrclt/pbmobile-ch";
+  const token = env.PBMOBILE_GITHUB_TOKEN || env.GITHUB_TOKEN || "";
+  let found = await findGithubReleaseAsset(env, "pbmobile-apk-update.json", { repo, token });
+  if (!found.asset) found = await findGithubReleaseAsset(env, "apk-update.json", { repo, token });
+  if (!found.asset) return json({ ok: false, reason: found.error || "asset_not_found" }, found.status || 404);
+  const aRes = await fetchGithubReleaseAsset(found.asset, env, { token });
+  if (!aRes.ok) return json({ ok: false, reason: "asset_download_failed" }, 502);
+  let manifest;
+  try {
+    manifest = JSON.parse(await aRes.text());
+  } catch {
+    return json({ ok: false, reason: "invalid_manifest" }, 502);
+  }
+  if (!manifest || typeof manifest !== "object" || !manifest.file || (!manifest.version && manifest.versionCode == null)) {
+    return json({ ok: false, reason: "invalid_manifest" }, 502);
+  }
+  if (manifest.size == null && found.asset.size) manifest.size = found.asset.size;
+  const origin = request ? new URL(request.url).origin : "";
+  if (manifest.url) manifest.github_url = manifest.url;
+  const verKey = manifest.versionCode != null ? String(manifest.versionCode) : String(manifest.version || "latest");
+  if (origin) {
+    manifest.url = `${origin}/api/v1/pbmobile-apk-update/file/${encodeURIComponent(verKey)}/${encodeURIComponent(String(manifest.file))}`;
+  }
+  return new Response(JSON.stringify(manifest), {
+    status: 200,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+  });
+}
+__name(servePbmobileApkUpdateManifest, "servePbmobileApkUpdateManifest");
+async function servePbmobileApkUpdateFile(versionCode, filename, env) {
+  if (!/^[0-9A-Za-z._-]+$/.test(versionCode) || !/^[A-Za-z0-9 ._-]+\.apk$/i.test(filename)) {
+    return json({ ok: false, reason: "invalid_request" }, 400);
+  }
+  const repo = env.PBMOBILE_RELEASES_REPO || "rlrclt/pbmobile-ch";
+  const token = env.PBMOBILE_GITHUB_TOKEN || env.GITHUB_TOKEN || "";
+  const found = await findGithubReleaseAsset(env, filename, { repo, token });
+  if (!found.asset) return json({ ok: false, reason: found.error || "asset_not_found" }, found.status || 404);
+  const binRes = await fetchGithubReleaseAsset(found.asset, env, { token });
+  if (!binRes.ok) return json({ ok: false, reason: "asset_download_failed" }, 502);
+  const headers = {
+    "Content-Type": "application/vnd.android.package-archive",
+    "Content-Disposition": `attachment; filename="${filename}"`,
+    "Cache-Control": "no-store"
+  };
+  const len = binRes.headers.get("content-length") || (found.asset.size ? String(found.asset.size) : "");
+  if (len) headers["Content-Length"] = len;
+  return new Response(binRes.body, { status: 200, headers });
+}
+__name(servePbmobileApkUpdateFile, "servePbmobileApkUpdateFile");
 async function servePcUpdateFile(ver, filename, env) {
   if (!/^[0-9A-Za-z._-]+$/.test(ver) || !/^[A-Za-z0-9._-]+\.exe$/i.test(filename)) {
     return json({ ok: false, reason: "invalid_request" }, 400);
@@ -3732,7 +3782,23 @@ var worker_default = {
           return json({ ok: false, reason: "invalid_request" }, 400);
         }
         return serveApkUpdateFile(versionCode, filename, env);
-      }      if (request.method === "GET" && url.pathname === "/api/v1/pbmobile-pc-update/manifest") {
+      }      if (request.method === "GET" && url.pathname === "/api/v1/pbmobile-apk-update/manifest") {
+        return servePbmobileApkUpdateManifest(env, request);
+      }
+      if (request.method === "GET" && url.pathname.startsWith("/api/v1/pbmobile-apk-update/file/")) {
+        const rest = url.pathname.slice("/api/v1/pbmobile-apk-update/file/".length);
+        const parts = rest.split("/");
+        if (parts.length !== 2) return json({ ok: false, reason: "invalid_request" }, 400);
+        let ver = "", filename = "";
+        try {
+          ver = decodeURIComponent(parts[0]);
+          filename = decodeURIComponent(parts[1]);
+        } catch {
+          return json({ ok: false, reason: "invalid_request" }, 400);
+        }
+        return servePbmobileApkUpdateFile(ver, filename, env);
+      }
+      if (request.method === "GET" && url.pathname === "/api/v1/pbmobile-pc-update/manifest") {
         return servePbmobileUpdateManifest(env, request);
       }
       if (request.method === "GET" && url.pathname.startsWith("/api/v1/pbmobile-pc-update/file/")) {
