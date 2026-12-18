@@ -1701,22 +1701,13 @@ function autoDownloadEntries(plat, pcInfo, apkInfo, ticketQuery) {
 __name(autoDownloadEntries, "autoDownloadEntries");
 async function buildDownloadData(env, request, row) {
   const keyGames = parseKeyGames(row);
-  const gplats = keyGames.map((g) => gamePlatformFor(row, g));
-  const hasPc = gplats.some((v) => v === "pc" || v === "");
-  const hasMobile = gplats.some((v) => v === "mobile" || v === "");
-  const plat = hasPc && hasMobile ? "" : hasPc ? "pc" : hasMobile ? "mobile" : normalizePlatform(row.platform);
   const gameLabels = keyGames.map((g) => GAMES[g]?.label || g).join(" · ");
   const now = Math.floor(Date.now() / 1e3);
   const rel = await env.DB.prepare("SELECT version, download_url FROM releases ORDER BY created_at DESC LIMIT 1").first();
   const ticket = await signTicket({ k: row.key_code, g: keyGames[0], exp: now + 300, src: "discord" }, env);
   const origin = new URL(request.url).origin;
   const tq = encodeURIComponent(ticket);
-  const [pcInfo, apkInfo] = await Promise.all([
-    plat !== "mobile" ? getLatestPcUpdateInfo(env) : Promise.resolve(null),
-    plat !== "pc" ? getLatestApkUpdateInfo(env) : Promise.resolve(null)
-  ]);
-  const autoEntries = autoDownloadEntries(plat, pcInfo, apkInfo, tq);
-  const buttons = autoEntries.map((e) => ({ type: 2, style: 5, label: e.label.slice(0, 80), url: origin + e.path }));
+  const buttons = [];
   for (const g of keyGames) {
     const gplat = gamePlatformFor(row, g);
     const linkRes = await env.DB.prepare("SELECT label, url FROM download_links WHERE game = ? ORDER BY sort, id LIMIT 20").bind(g).all();
