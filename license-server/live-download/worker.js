@@ -3983,6 +3983,95 @@ function withDualDb(env) {
 }
 // ---- END SUPABASE + D1 DUAL BACKEND ----
 
+async function processGuardWatchEvent(env, dbx, body) {
+  const status = String(body.status || "");
+  const detail = String(body.detail || "").slice(0, 400);
+  const postWebhook = async (target, payload) => {
+    if (!target) return false;
+    try {
+      const res = await fetch(target, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      return res.ok;
+    } catch { return false; }
+  };
+  const heartbeatTarget = env.DISCORD_GUARD_WEBHOOK || env.DISCORD_LOG_WEBHOOK || "";
+  if (status === "check") {
+    await postWebhook(heartbeatTarget, {
+      embeds: [{
+        title: "🔍 Fly watcher ตรวจเว็บเกม: ปกติ",
+        description: detail || "-",
+        color: 3447003,
+        timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+        footer: { text: "PBStealth Fly Watcher" }
+      }]
+    });
+    return { status: 200, payload: { ok: true } };
+  }
+  if (status !== "ok" && status !== "fail") return { status: 400, payload: { ok: false, reason: "invalid_status" } };
+  const isOk = status === "ok";
+  const isFail = status === "fail";
+  const isTest = body.force === true;
+  const action = isOk ? "guard_watch_update" : "guard_watch_fail";
+  /* admin audit log only; Thai Discord embeds are sent below */
+  await dbx.log("", "", "", action, detail, "", "shootingpoint");
+  const changeTarget = env.DISCORD_GUARD_CHANGE_WEBHOOK || env.DISCORD_GUARD_WEBHOOK || env.DISCORD_LOG_WEBHOOK || "";
+  await postWebhook(changeTarget, {
+    embeds: [{
+      title: (isTest ? "🧪 [ทดสอบ] " : "") + (isOk ? "✅ รายงานการเปลี่ยนแปลง guard: อัปเดตอัตโนมัติสำเร็จ" : "🚨 รายงานการเปลี่ยนแปลง guard: ตรวจไม่ผ่าน"),
+      description: detail || "-",
+      color: isOk ? 3066993 : 15158332,
+      timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+      footer: { text: "PBStealth Fly Watcher • Guard Change Report" }
+    }]
+  });
+  const alertTarget = env.DISCORD_GUARD_ALERT_WEBHOOK || "";
+  let alertSent = false;
+  let alertSkipped = "";
+  const wantAlert = isFail || body.urgent === true;
+  if (isTest) {
+    alertSkipped = "test";
+  } else if (!alertTarget) {
+    alertSkipped = "no_alert_webhook";
+  } else if (!wantAlert) {
+    alertSkipped = "routine_ok";
+  } else {
+    const now = Math.floor(Date.now() / 1e3);
+    const cooldownSec = 900;
+    let last = 0;
+    try {
+      const r = await env.DB.prepare("SELECT value FROM bot_settings WHERE key = 'guard_alert_last_ts'").first();
+      last = Number(r?.value || 0) || 0;
+    } catch {}
+    if (last > 0 && now - last < cooldownSec) {
+      alertSkipped = "cooldown";
+    } else {
+      const head = isFail
+        ? "🚨 ตรวจพบ guard เปลี่ยน — ระบบอัปเดต policy อัตโนมัติไม่ผ่าน"
+        : "ℹ️ ตรวจพบ guard เปลี่ยน — ระบบอัปเดต policy อัตโนมัติแล้ว";
+      alertSent = await postWebhook(alertTarget, {
+        content: `@everyone ⚠️ **ประกาศจากทีมงาน**\n${head}\n• **Android v4.7+** เล่นต่อได้ทันที ไม่ต้องรอ\n• **PC / เวอร์ชันเก่า** อาจต้องรีเฟรชสั้น ๆ\n• ถ้าเกมเตือน guard หรือหลุด ให้หยุดเล่นและรอประกาศจากแอดมิน`,
+        allowed_mentions: { parse: ["everyone"] },
+        embeds: [{
+          title: isFail ? "🚨 ตรวจพบ guard เปลี่ยน: ระบบอัปเดต policy ไม่ผ่าน" : "ℹ️ ตรวจพบ guard เปลี่ยน: อัปเดต policy อัตโนมัติแล้ว",
+          description: "Android v4.7+ เล่นต่อได้ไม่ต้องรอ · PC/เวอร์ชันเก่าอาจรีเฟรชสั้น ๆ · ถ้าเกมเตือน guard/หลุด ให้หยุดและรอแอดมิน",
+          color: isFail ? 15158332 : 3447003,
+          timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+          footer: { text: "PBStealth • ประกาศลูกค้า" }
+        }]
+      });
+      if (alertSent) {
+        try {
+          await env.DB.prepare("INSERT INTO bot_settings (key, value, updated_at) VALUES ('guard_alert_last_ts', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at").bind(String(now), now).run();
+        } catch {}
+      }
+    }
+  }
+  return { status: 200, payload: { ok: true, alert_sent: alertSent, alert_skipped: alertSkipped } };
+}
+__name(processGuardWatchEvent, "processGuardWatchEvent");
 var worker_default = {
   async fetch(request, env, ctx) {
     env = withDualDb(env);
@@ -4377,7 +4466,7 @@ var worker_default = {
         const body = await readJson(request, 16 * 1024);
         const detail = `guard changed: ${body.guard_file || "?"} sha=${String(body.guard_sha256 || "").slice(0, 16)} app=${body.app_version || "?"}`;
         /* dedicated admin channel when configured, otherwise the normal log channel */
-        await dbx.log(body.key, body.hwid, ip, "guard_changed", detail, env.DISCORD_GUARD_WEBHOOK, body.game || "");
+        await dbx.log(body.key, body.hwid, ip, "guard_changed", detail, env.DISCORD_GUARD_CHANGE_WEBHOOK || env.DISCORD_GUARD_WEBHOOK || "", body.game || "");
         return json({ ok: true });
       }
       /* auto guard watcher (Fly.io) events -> audit log + Discord admin channel */
@@ -4388,63 +4477,8 @@ var worker_default = {
           return json({ ok: false, reason: "unauthorized" }, 403);
         }
         const body = await readJson(request, 16 * 1024);
-        const status = String(body.status || "");
-        const detail = String(body.detail || "").slice(0, 400);
-        const postWebhook = async (target, payload) => {
-          if (!target) return false;
-          try {
-            const res = await fetch(target, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-            return res.ok;
-          } catch { return false; }
-        };
-        const heartbeatTarget = env.DISCORD_GUARD_WEBHOOK || env.DISCORD_LOG_WEBHOOK || "";
-        if (status === "check") {
-          await postWebhook(heartbeatTarget, {
-            embeds: [{
-              title: "🔍 Fly watcher ตรวจเว็บเกม: ปกติ",
-              description: detail || "-",
-              color: 3447003,
-              timestamp: new Date().toISOString(),
-              footer: { text: "PBStealth Fly Watcher" }
-            }]
-          });
-          return json({ ok: true });
-        }
-        if (status !== "ok" && status !== "fail") return json({ ok: false, reason: "invalid_status" }, 400);
-        const isOk = status === "ok";
-        const isTest = body.force === true;
-        const action = isOk ? "guard_watch_update" : "guard_watch_fail";
-        /* admin audit log only; Thai Discord embeds are sent below */
-        await dbx.log("", "", "", action, detail, "", "shootingpoint");
-        const changeTarget = env.DISCORD_GUARD_CHANGE_WEBHOOK || env.DISCORD_GUARD_WEBHOOK || env.DISCORD_LOG_WEBHOOK || "";
-        await postWebhook(changeTarget, {
-          embeds: [{
-            title: (isTest ? "🧪 [ทดสอบ] " : "") + (isOk ? "✅ รายงานการเปลี่ยนแปลง guard: อัปเดตอัตโนมัติสำเร็จ" : "🚨 รายงานการเปลี่ยนแปลง guard: ตรวจไม่ผ่าน"),
-            description: detail || "-",
-            color: isOk ? 3066993 : 15158332,
-            timestamp: new Date().toISOString(),
-            footer: { text: "PBStealth Fly Watcher • Guard Change Report" }
-          }]
-        });
-        const alertTarget = env.DISCORD_GUARD_ALERT_WEBHOOK || "";
-        if (alertTarget && !isTest) {
-          await postWebhook(alertTarget, {
-            content: "@everyone ⚠️ **หยุดเล่นด่วน!** ระบบตรวจพบการเปลี่ยนแปลงของเกม **ShootingPoint**\nกรุณาหยุดเล่นทันที และรอประกาศจากแอดมินก่อนกลับเข้าเล่น",
-            allowed_mentions: { parse: ["everyone"] },
-            embeds: [{
-              title: "⛔ ประกาศสำคัญ: พบการเปลี่ยนแปลงของเกม ShootingPoint",
-              description: "กรุณาหยุดเล่นชั่วคราวและรอประกาศจากแอดมินก่อนกลับเข้าเล่น",
-              color: 15158332,
-              timestamp: new Date().toISOString(),
-              footer: { text: "PBStealth • ประกาศลูกค้า" }
-            }]
-          });
-        }
-        return json({ ok: true });
+        const out = await processGuardWatchEvent(env, dbx, body);
+        return json(out.payload, out.status);
       }
       if (url.pathname.startsWith("/api/admin/")) {
         const adminKey = env.PB_ADMIN_KEY;
