@@ -3991,6 +3991,7 @@ var worker_default = {
       return handleDiscordInteraction(request, env, ctx);
     }
     const ip = (request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+    const ua = String(request.headers.get("user-agent") || "").slice(0, 300);
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ ok: true, runtime: "cloudflare-workers" });
     }
