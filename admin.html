@@ -3332,9 +3332,11 @@ tbody tr:hover { background: #14202c; }
       }
       setLoading(true, 'กำลังต่ออายุคีย์...');
       try {
-        await api('/api/admin/keys/extend', { method: 'POST', body: JSON.stringify({ key, days, hours }) });
+        const r = await api('/api/admin/keys/extend', { method: 'POST', body: JSON.stringify({ key, days, hours }) });
         await Promise.all([loadKeys(), loadLogs()]);
-        showToast('ต่ออายุ ' + key + ' +' + (hours ? hours + ' ชม.' : days + ' วัน') + ' แล้ว');
+        const delta = (days ? days + ' วัน' : '') + (hours ? (days ? ' ' : '') + hours + ' ชม.' : '');
+        const note = r.notified ? ' · แจ้งเตือนลูกค้าแล้ว ✅' : (r.notify_reason === 'no_owner_or_token' ? ' · คีย์นี้ยังไม่ผูก Discord' : ' · ส่ง DM แจ้งเตือนไม่สำเร็จ');
+        showToast('ต่ออายุ ' + key + ' +' + delta + ' แล้ว' + note);
       } finally { setLoading(false); }
     },
 
