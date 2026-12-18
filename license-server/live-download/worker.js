@@ -845,27 +845,27 @@ async function notifyKeyExtended(env, info) {
   try {
     const dm = await discordApi(token, "/users/@me/channels", "POST", { recipient_id: uid });
     if (!dm || !dm.id || dm.code) return { notified: false, reason: String(dm?.code === 50007 ? "dm_blocked" : dm?.message || dm?.code || "dm_open_failed").slice(0, 120) };
-    const fields = [
-      { name: "🔑 License Key", value: `\`${info.keyCode}\``, inline: false },
-      { name: "⏱️ เพิ่มเวลา", value: formatExtendDelta(info.days, info.hours), inline: true },
-      { name: "📦 แพ็กเกจ", value: String(info.plan || "-"), inline: true }
+    const delta = formatExtendDelta(info.days, info.hours);
+    const lines = [
+      `⏳ เพิ่มเวลาแล้ว +${delta}`,
+      `🔑 \`${info.keyCode}\``
     ];
     if (info.expiresAt) {
-      fields.push({ name: "📅 หมดอายุใหม่", value: new Date(Number(info.expiresAt) * 1e3).toLocaleString("th-TH"), inline: false });
-    } else if (info.bonusSeconds) {
-      const mins = Math.max(1, Math.round(Number(info.bonusSeconds) / 60));
-      const txt = mins >= 1440 ? Math.round(mins / 1440) + " วัน" : mins >= 60 ? Math.floor(mins / 60) + " ชม." + (mins % 60 ? " " + (mins % 60) + " น." : "") : mins + " น.";
-      fields.push({ name: "🎁 โบนัสเวลา (ใช้เมื่อ Activate)", value: "+" + txt, inline: false });
+      const expText = new Date(Number(info.expiresAt) * 1e3).toLocaleString("th-TH", {
+        timeZone: "Asia/Bangkok",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+      lines.push(`📅 หมดอายุ: ${expText}`);
+    } else {
+      lines.push("📅 ยังไม่เริ่มนับเวลา (เริ่มเมื่อ Activate)");
     }
     const msg = await discordApi(token, `/channels/${dm.id}/messages`, "POST", {
-      embeds: [{
-        title: "⏳ คีย์ของคุณถูกเพิ่มเวลาแล้ว",
-        description: "แอดมินได้เพิ่มเวลาใช้งานให้คีย์ของคุณเรียบร้อยแล้ว",
-        color: 3447003,
-        fields,
-        footer: { text: "YORU License Server • แจ้งเตือนจากแอดมิน" },
-        timestamp: (/* @__PURE__ */ new Date()).toISOString()
-      }],
+      content: lines.join("\n"),
       allowed_mentions: { parse: [] }
     });
     if (!msg || msg.code || !msg.id) return { notified: false, reason: String(msg?.message || "dm_send_failed").slice(0, 120) };
