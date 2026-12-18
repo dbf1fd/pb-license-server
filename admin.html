@@ -1827,6 +1827,7 @@ tbody tr:hover { background: #14202c; }
           <div class="card-head">
             <h2>รายการคีย์</h2>
             <div class="filters">
+              <button id="btnSyncGameRoles" class="btn ghost xs" title="ดึงรายชื่อเกมจากฐานข้อมูลแล้วเพิ่มยศ Discord ให้ลูกค้า">🎭 ซิงค์ยศเกม</button>
               <input id="search" placeholder="ค้นหาคีย์ / โน้ต / HWID" style="width:220px" />
               <select id="statusFilter">
                 <option value="all">ทุกสถานะ</option>
@@ -2584,6 +2585,17 @@ tbody tr:hover { background: #14202c; }
     allKeys = data.keys || [];
     renderKeys();
   }
+  $('btnSyncGameRoles').addEventListener('click', async () => {
+    if (!confirm('ซิงค์ยศเกม Discord จากฐานข้อมูลคีย์ทั้งหมด?\n(สร้างยศถ้ายังไม่มี + เพิ่ม/ลบยศตามเกมที่ลูกค้ามี)')) return;
+    setLoading(true, 'กำลังซิงค์ยศเกม Discord...');
+    try {
+      const r = await api('/api/admin/roles/sync', { method: 'POST', body: JSON.stringify({}) });
+      if (r.ok) showToast('ซิงค์ยศแล้ว: เพิ่ม ' + (r.assigned || 0) + ' · ลบ ' + (r.removed || 0) + ' · ไม่พบในเซิร์ฟ ' + (r.missing_member || 0) + ' · พลาด ' + (r.errors || 0));
+      else showToast('ซิงค์ยศไม่สำเร็จ: ' + (r.reason || 'unknown'), true);
+    } catch (e) {
+      showToast('ซิงค์ยศไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  });
 
   async function loadLogs() {
     const data = await api('/api/admin/logs?limit=50');
