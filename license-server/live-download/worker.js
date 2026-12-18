@@ -3128,12 +3128,16 @@ async function proxyDownload(url, filename) {
   const type = res.headers.get("content-type") || "";
   if (/^text\/html/i.test(type)) return json({ ok: false, reason: "download_link_not_direct" }, 502);
   const name = upstreamFilename(res, filename);
+  const ct = /\.apk$/i.test(name)
+    ? "application/vnd.android.package-archive"
+    : /\.exe$/i.test(name) ? "application/vnd.microsoft.portable-executable" : "application/octet-stream";
   return new Response(res.body, {
     status: 200,
     headers: {
-      "Content-Type": "application/octet-stream",
+      "Content-Type": ct,
       "Content-Disposition": `attachment; filename="${name}"; filename*=UTF-8''${encodeURIComponent(name)}`,
-      "Cache-Control": "no-store"
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
     }
   });
 }
@@ -3249,9 +3253,10 @@ async function serveApkUpdateFile(versionCode, filename, env) {
   const binRes = await fetchGithubReleaseAsset(found.asset, env);
   if (!binRes.ok) return json({ ok: false, reason: "asset_download_failed" }, 502);
   const headers = {
-    "Content-Type": "application/octet-stream",
+    "Content-Type": "application/vnd.android.package-archive",
     "Content-Disposition": `attachment; filename="${filename}"`,
-    "Cache-Control": "no-store"
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff"
   };
   const len = binRes.headers.get("content-length") || (found.asset.size ? String(found.asset.size) : "");
   if (len) headers["Content-Length"] = len;
@@ -3297,9 +3302,10 @@ async function servePbmobilePcUpdateFile(ver, filename, env) {
   const binRes = await fetchGithubReleaseAsset(found.asset, env, { token });
   if (!binRes.ok) return json({ ok: false, reason: "asset_download_failed" }, 502);
   const headers = {
-    "Content-Type": "application/octet-stream",
+    "Content-Type": "application/vnd.microsoft.portable-executable",
     "Content-Disposition": `attachment; filename="${filename}"`,
-    "Cache-Control": "no-store"
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff"
   };
   const len = binRes.headers.get("content-length") || (found.asset.size ? String(found.asset.size) : "");
   if (len) headers["Content-Length"] = len;
@@ -3383,9 +3389,10 @@ async function servePcUpdateFile(ver, filename, env) {
   });
   if (!binRes.ok) return json({ ok: false, reason: "asset_download_failed" }, 502);
   const headers = {
-    "Content-Type": "application/octet-stream",
+    "Content-Type": "application/vnd.microsoft.portable-executable",
     "Content-Disposition": `attachment; filename="${filename}"`,
-    "Cache-Control": "no-store"
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff"
   };
   const len = binRes.headers.get("content-length") || (asset.size ? String(asset.size) : "");
   if (len) headers["Content-Length"] = len;
@@ -3440,9 +3447,10 @@ async function serveReleaseDownload(ver, env, game = "", db = null) {
   return new Response(binRes.body, {
     status: 200,
     headers: {
-      "Content-Type": "application/octet-stream",
+      "Content-Type": "application/vnd.microsoft.portable-executable",
       "Content-Disposition": `attachment; filename="pb-native-${ver}.exe"`,
-      "Cache-Control": "no-store"
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
     }
   });
 }
