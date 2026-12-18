@@ -1925,6 +1925,7 @@ tbody tr:hover { background: #14202c; }
           <button class="subtab" data-pane="hwid">🔄 คำขอ HWID <span class="count" id="navHwidCnt"></span></button>
           <button class="subtab" data-pane="ips">🚫 IP ที่แบน</button>
           <button class="subtab" data-pane="orders">🛒 ออเดอร์ <span class="count" id="navOrderCnt"></span></button>
+          <button class="subtab" data-pane="downloads">📥 ดาวน์โหลด</button>
           <button class="subtab" data-pane="trace">🔎 ตรวจสอบลายน้ำ</button>
           <button class="subtab" data-pane="health">❤️ สถานะระบบ</button>
         </div>
@@ -2186,6 +2187,37 @@ tbody tr:hover { background: #14202c; }
               <table>
                 <thead><tr><th>คำสั่งซื้อ</th><th>ผู้ซื้อ</th><th>แพ็กเกจ / เกม</th><th>ยอด</th><th>สถานะ</th><th>คีย์ / สลิป</th><th>จัดการ</th></tr></thead>
                 <tbody id="ordersBody"><tr><td colspan="7" class="empty">-- ยังไม่มีคำสั่งซื้อ --</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        </div>
+        <div class="tool-pane hidden" data-pane="downloads">
+        <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:12px">
+          <div class="stat ok"><div class="stat-label">ดาวน์โหลดสำเร็จ 24 ชม.</div><div id="dl24h" class="stat-val">0</div></div>
+          <div class="stat"><div class="stat-label">คีย์ที่โหลด 24 ชม.</div><div id="dlKeys24h" class="stat-val">0</div></div>
+          <div class="stat danger"><div class="stat-label">ถูกปฏิเสธ 24 ชม.</div><div id="dlDenied24h" class="stat-val">0</div></div>
+          <div class="stat"><div class="stat-label">ดาวน์โหลดสำเร็จ 7 วัน</div><div id="dl7d" class="stat-val">0</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>ประวัติดาวน์โหลดโปรแกรม</h2>
+            <div class="filters">
+              <input id="dlFilterQ" placeholder="ค้นหา คีย์ / ลูกค้า / IP / ไฟล์" style="width:220px" />
+              <select id="dlFilterStatus">
+                <option value="">ทุกสถานะ</option>
+                <option value="ok">✅ สำเร็จ</option>
+                <option value="denied">❌ ถูกปฏิเสธ</option>
+                <option value="error">⚠️ ผิดพลาด</option>
+              </select>
+              <button id="btnDownloadsReload" class="btn ghost xs">รีเฟรช</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>เวลา</th><th>คีย์ / ลูกค้า</th><th>เกม / แพลตฟอร์ม</th><th>รายการ / ไฟล์</th><th>IP / UA</th><th>สถานะ</th></tr></thead>
+                <tbody id="downloadsBody"><tr><td colspan="6" class="empty">-- ยังไม่มีประวัติดาวน์โหลด --</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -3713,6 +3745,7 @@ tbody tr:hover { background: #14202c; }
     if (pane === 'hwid') loadHwidRequests();
     if (pane === 'ips') loadIps();
     if (pane === 'orders') loadOrders();
+    if (pane === 'downloads') loadDownloads();
   });
 
   const HWID_STATUS_TH = { pending: '⏳ รออนุมัติ', approved: '✅ อนุมัติ', denied: '❌ ไม่อนุมัติ' };
@@ -3868,6 +3901,54 @@ tbody tr:hover { background: #14202c; }
       showToast('โหลดออเดอร์ไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
     }
   }
+  const DL_KIND_TH = {
+    ticket_request: 'ขอ ticket',
+    ticket_denied: 'ขอ ticket ไม่ผ่าน',
+    web_download: 'ดาวน์โหลด (/get)',
+    discord_download: 'ดาวน์โหลด (Discord)',
+    auto_update: 'อัปเดตอัตโนมัติ',
+    legacy_download: 'ลิงก์เก่า',
+    download_denied: 'ถูกปฏิเสธ'
+  };
+  const DL_STATUS_TH = { ok: '✅ สำเร็จ', denied: '❌ ถูกปฏิเสธ', error: '⚠️ ผิดพลาด' };
+  async function loadDownloads() {
+    try {
+      const q = encodeURIComponent(($('dlFilterQ')?.value || '').trim());
+      const st = encodeURIComponent(($('dlFilterStatus')?.value || '').trim());
+      const data = await api('/api/admin/downloads?limit=200&q=' + q + '&status=' + st);
+      const s = data.stats || {};
+      if ($('dl24h')) $('dl24h').textContent = Number(s.downloads24h || 0).toLocaleString('th-TH');
+      if ($('dlKeys24h')) $('dlKeys24h').textContent = Number(s.keys24h || 0).toLocaleString('th-TH');
+      if ($('dlDenied24h')) $('dlDenied24h').textContent = Number(s.denied24h || 0).toLocaleString('th-TH');
+      if ($('dl7d')) $('dl7d').textContent = Number(s.downloads7d || 0).toLocaleString('th-TH');
+      const list = data.events || [];
+      $('downloadsBody').innerHTML = list.length ? list.map((ev) => {
+        const gm = ev.game && GAMES[ev.game] ? `${gameBadge(ev.game)} <span class="muted">${esc(gameMeta(ev.game).label)}</span>` : '<span class="muted">-</span>';
+        const plat = ev.platform ? platText(ev.platform) : '-';
+        const kind = DL_KIND_TH[ev.kind] || ev.kind || '-';
+        const stTxt = DL_STATUS_TH[ev.status] || ev.status || '-';
+        const stColor = ev.status === 'ok' ? 'var(--ok)' : ev.status === 'denied' ? 'var(--crit)' : 'var(--warn)';
+        const cust = ev.discord_id
+          ? customerChip({ discord_id: ev.discord_id, discord_username: ev.discord_username, discord_display_name: ev.discord_display_name, discord_avatar: ev.discord_avatar }, true)
+          : '';
+        const ua = String(ev.ua || '');
+        const uaShort = ua.length > 70 ? ua.slice(0, 70) + '…' : ua;
+        return `<tr>
+          <td class="muted">${fmtTs(ev.ts)}</td>
+          <td>${ev.key_code ? `<span class="mono">${esc(ev.key_code)}</span>` : '<span class="muted">-</span>'}${cust ? `<div style="margin-top:4px">${cust}</div>` : ''}</td>
+          <td>${gm}<div class="sub">${esc(plat)}</div></td>
+          <td>${esc(kind)}<div class="sub mono">${esc(ev.label || '-')}${ev.file ? ' · ' + esc(ev.file) : ''}${ev.version ? ' · v' + esc(ev.version) : ''}</div></td>
+          <td class="mono">${esc(ev.ip || '-')}<div class="sub" title="${esc(ua)}">${esc(uaShort || '-')}</div></td>
+          <td style="color:${stColor};font-weight:600">${esc(stTxt)}${ev.reason ? `<div class="sub">${esc(ev.reason)}</div>` : ''}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="6" class="empty">-- ยังไม่มีประวัติดาวน์โหลด --</td></tr>';
+    } catch (e) {
+      showToast('โหลดประวัติดาวน์โหลดไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    }
+  }
+  $('btnDownloadsReload').addEventListener('click', () => { loadDownloads(); showToast('อัปเดตประวัติดาวน์โหลดแล้ว'); });
+  $('dlFilterStatus').addEventListener('change', loadDownloads);
+  $('dlFilterQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadDownloads(); });
   const PLAN_LABEL_ADMIN = { '1h': '1 ชั่วโมง', '3h': '3 ชั่วโมง', '6h': '6 ชั่วโมง', '12h': '12 ชั่วโมง', '1d': '1 วัน', '7d': '7 วัน', '30d': '30 วัน', lifetime: 'ถาวร' };
   const ORDER_CHANNEL_TH = { bank: '🏦 กรุงไทย', wallet: '🧧 TrueMoney Wallet', voucher: '🎁 ซองอั่งเปา' };
   let currentOrders = [];
