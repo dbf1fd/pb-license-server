@@ -1,0 +1,157 @@
+# AI Operations Handoff — discoard / PB-LICENSE
+
+เอกสารนี้สำหรับ AI/ผู้พัฒนาคนถัดไปที่เข้ามาทำงานในโปรเจกต์นี้ เพื่อไม่ต้องถามหา **Discord bot token** หรือ **Cloudflare token/key** จากเจ้าของซ้ำอีก
+
+> กฎเหล็ก: ห้ามพิมพ์ค่า secret/token/private key ลงแชท ไฟล์ หรือ git และห้าม hardcode ลง source
+
+## 1. พิกัดโปรเจกต์
+
+- Root: `C:\Users\YoruDekD\Documents\discoard`
+- Live Worker source: `license-server/live-download/worker.js` (bundled single-file worker)
+- Wrangler config: `license-server/live-download/wrangler.toml`
+- Admin UI source: `admin.html` → sync เข้า `worker.js` ด้วย `node sync-ui.js`
+- Customer page source: `get.html` → sync ด้วย `node sync-ui.js`
+- Deploy script: `powershell -File deploy.ps1` (sync-ui แล้ว wrangler deploy)
+- Live base URL: `https://pb-license-server.l41nzxgen1c3.workers.dev`
+- Worker name: `pb-license-server`
+- GitHub repo: `rlrclt/pb-license-server` (branch `main`, remote `origin`)
+- Release repo: `rlrclt/pb-native-releases` (ใช้ `gh releases`, ต้องมี gh CLI login)
+
+## 2. Cloudflare — ใช้ wrangler ที่ login ไว้แล้ว ไม่ต้องขอ token จากผู้ใช้
+
+เครื่องนี้ login Wrangler ไว้แล้ว (OAuth token ใน credential store ของ Windows user):
+
+```powershell
+cd C:\Users\YoruDekD\Documents\discoard\license-server\live-download
+npx wrangler whoami
+# คาดหวัง: logged in ด้วย email l41nzxgen1c3@gmail.com
+```
+
+**Deploy worker**
+
+```powershell
+cd C:\Users\YoruDekD\Documents\discoard\license-server\live-download
+node ..\..\..\sync-ui.js   # ถ้าแก้ admin.html/get.html (หรือใช้ deploy.ps1)
+npx wrangler deploy
+```
+
+Deploy จะ preserve Worker secrets เดิมอัตโนมัติ ไม่ต้องส่ง secret ใหม่
+
+**D1 database**
+
+```powershell
+cd C:\Users\YoruDekD\Documents\discoard\license-server\live-download
+npx wrangler d1 execute pb-licenses --remote --json --command "SELECT ..."
+```
+
+- D1 binding: `DB`, database name: `pb-licenses`, id: `f6f49ed1-95b1-43ce-a860-717df2be0461`
+- KV binding: `EMERGENCY_KV`, id: `1f2ad1961e594716b8d6b4a9abf41284`
+
+**ตรวจหลัง deploy**
+
+```powershell
+Invoke-RestMethod https://pb-license-server.l41nzxgen1c3.workers.dev/api/health
+# ต้องได้ { ok = true; runtime = cloudflare-workers }
+```
+
+ถ้า `wrangler whoami` หมดอายุ/ฟ้อง login ให้ใช้ `npx wrangler login` (ต้องมี browser) ก่อน; อย่าขอ token ดิบจากผู้ใช้เป็นอย่างแรก
+
+## 3. Worker secrets (อยู่บน Cloudflare ไม่ได้เก็บในเครื่อง)
+
+Secrets ที่ Worker มีให้ใช้ผ่าน `env.*` ใน runtime:
+
+- Discord: `DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY`, `DISCORD_GUILD_ID`, `DISCORD_GUARD_WEBHOOK`, `DISCORD_GUARD_CHANGE_WEBHOOK`, `DISCORD_GUARD_ALERT_WEBHOOK`, `DISCORD_LOG_WEBHOOK`
+- Cloudflare/Worker app: `PB_ADMIN_KEY`, `GUARD_WATCH_TOKEN`, `DOWNLOAD_TICKET_SECRET`, `ED25519_PRIVATE_KEY_PEM`
+- อื่นๆ: `GITHUB_TOKEN`, `SUPABASE_SERVICE_KEY`, `SUPABASE_URL`, `SLIP2GO_SECRET_KEY`
+
+**อย่าถามผู้ใช้หา Discord bot token / Cloudflare token** — ใช้ 방법ข้างล่างนี้แทน
+
+### วิธีเรียก Discord API โดยไม่ต้องรู้ token
+
+Worker มี helper `discordApi(botToken, path, method, body)` อยู่ใน `worker.js` และมี token ใน `env.DISCORD_BOT_TOKEN`
+
+ถ้าต้อง inspect/create channel/message/role:
+
+1. Backup `worker.js` ไป temp:
+   ```powershell
+   Copy-Item license-server/live-download/worker.js "$env:TEMP\opencode\worker.backup.js" -Force
+   ```
+2. เพิ่ม route ชั่วคราวใน `worker.js` หลังบรรทัดนี้:
+   ```js
+   env = withDualDb(env);
+   const url = new URL(request.url);
+   ```
+   ตัวอย่าง:
+   ```js
+   if (request.method === "POST" && url.pathname === "/__tmp_probe_<random>") {
+     const channels = await discordApi(env.DISCORD_BOT_TOKEN, `/guilds/${env.DISCORD_GUILD_ID}/channels`);
+     return json({ ok: true, channels });
+   }
+   ```
+3. `node --check` + `npx wrangler deploy`
+4. เรียก route ด้วย `curl.exe`/`Invoke-RestMethod`
+5. Restore backup แล้ว deploy กลับทันที
+6. ตรวจว่า route ชั่วคราวตอบ **404** และ `/api/health` = 200
+
+**ห้าม commit route ชั่วคราว** และห้ามทิ้ง route ที่ไม่มี auth ไว้บน production
+
+### Admin API
+
+`/api/admin/*` ต้องใช้ `PB_ADMIN_KEY` ซึ่งไม่ได้เก็บในเครื่อง này ถ้าต้องทำงานกับ panel/keys โดยไม่ต้องรู้ key ให้แก้ผ่าน Worker/D1 โดยตรง หรือใช้ route ชั่วคราวตามวิธีข้างบน; อย่าขอ key จากผู้ใช้เว้นแต่จำเป็นจริงๆ
+
+## 4. Discord server / channel IDs
+
+- Guild ID: `1577283604252200990`
+- Bot: `Nexus_Bot` (token อยู่ใน Worker secret)
+
+**Categories / channels สำคัญ**
+- `📢・announcements`: `1577797539304972428`
+  - เวลาโพสต์แผงประกาศใหม่ผ่าน `/api/admin/panel/post` เข้าห้องนี้ ระบบจะเติม `@everyone` อัตโนมัติ (ถ้ายังไม่มี), เปิด allowed_mentions, และปักหมุดให้
+  - Templates `update`, `announce`, `maintenance` ขึ้นต้นด้วย `@everyone`
+- `🎫 SUPPORT` category: `1577797578869969016`
+  - `📌・ครบจบที่เดียว` (panel เดิม): `1577797581109461012`
+  - `🐛・bug-report`: `1577797583483703508`
+  - แยกห้องใหม่ต่อปุ่ม (สร้างแล้ว):
+    - `📥・รับโปรแกรม`: `1583776084791660676`
+    - `⏱・เช็คสถานะคีย์`: `1583776086188359772`
+    - `🔑・คีย์ที่ใช้งานได้`: `1583776087811432518`
+    - `🔄・รีเซ็ต-hwid`: `1583776089975554048`
+    - `🛠・แจ้งปัญหา`: `1583776091460341870`
+    - `🛒・ซื้อ-ต่ออายุ`: `1583776092811165737`
+- `🔒 STAFF & LOGS` category: `1577798081909358683`
+  - `🔑・key-admin`: `1577798089324896346`
+  - `📋・ticket-logs`: `1577798083901915250`
+  - `📊・usage-logs`: `1577799380428394596`
+  - `🛡️・guard-alerts`: `1581773389352144930`
+  - `order-nykk`: `1583487899637252256`
+- `#guard-change-report`: `1583235081286328380`
+- `⛑️announce-stop-play`: `1583235087120474253`
+
+## 5. Discord bot behavior ที่แก้ล่าสุด
+
+- Panel buttons: `ticket_hwid`, `key_check_btn`, `rental_download_btn`, `my_keys_btn`, `ticket_support`, `ticket_buy`
+- `ticket_hwid` (ปุ่มรีเซ็ต HWID): ตอนกดจะตอบเป็น select menu `hwid_pick_key` ให้เลือกคีย์ของตัวเอง (เฉพาะคีย์ที่ผูก `discord_id` และล็อกเครื่องอยู่) จากนั้น **auto reset `hwid = NULL` ทันที** ไม่เปิด ticket รอแอดมิน; บันทึก `audit_logs.action = 'hwid_self_reset'` และปิด `hwid_requests` pending ของคีย์นั้น
+- `hwid_reset_modal` เดิมยังอยู่ในโค้ดเป็น dead path; flow หลักคือ select menu
+- `bot_panels` เก็บ panel แต่ละห้อง (id 20-25 คือห้องใหม่ทั้ง 6)
+- ประกาศ:`POST /api/admin/panel/post` เข้า channel `1577797539304972428` → auto `@everyone` + pin; `POST /api/admin/panel` (แก้ panel) และ `/api/admin/panel/sync` ส่ง `allowed_mentions` ให้ everyone ถ้าเนื้อหามี `@everyone`/`@here`
+- ทดสอบประกาศล่าสุด: message id `1583778752213549073` ถูกปักหมุดใน announcements (ถ้าต้องลบ ให้ใช้ Discord API ผ่าน temp route)
+
+## 6. Release / auto-update (PC + Android)
+
+- Signing key (ห้ามพิมพ์เนื้อหา): `C:\Users\YoruDekD\AppData\Local\PBStealth\update-private.pem`
+- APK manifest script: `C:\Users\YoruDekD\Documents\PB-old-checkpoint1\PBStealthMobile\scripts\make-apk-update-manifest.mjs`
+- Release repo: `rlrclt/pb-native-releases`
+- Manifest endpoints:
+  - PC: `/api/v1/pc-update/manifest` (ล่าสุด 0.8.26)
+  - APK: `/api/v1/apk-update/manifest`
+- **สถานะชั่วคราวที่ต้องรู้**: ตอนนี้ `android-v4.9.0` ถูกแทน `apk-update.json` ด้วย manifest `versionCode: 1` เพื่อปิด auto-update ชั่วคราวระหว่างเทส APK เก่า — เมื่อเทสเสร็จต้องคืน manifest vc38 (versionName 4.9.0, sha `fe9199097e1841962831dd300b7f9444f6664bdb495701c4a2e5903974e6078b`) ด้วย `make-apk-update-manifest.mjs` + `gh release upload android-v4.9.0 apk-update.json -R rlrclt/pb-native-releases --clobber`
+
+## 7. Workflow แนะนำ
+
+1. อ่าน `README.md` และ source ที่เกี่ยวข้องก่อนแก้
+2. แก้ `admin.html`/`get.html` → `node sync-ui.js`; แก้ `worker.js` โดยตรงได้
+3. ตรวจ syntax: copy เป็น `.mjs` แล้ว `node --check`
+4. `npx wrangler deploy` → verify `/api/health` = 200
+5. ถ้าใช้ temp route: backup → deploy → call → restore → deploy → verify route 404
+6. Commit/push เฉพาะไฟล์ที่แก้ (ระวังอย่า add `artifacts/` หรือ temp files)
+7. อย่าแตะ APK artifact หรือ source `PB-old-checkpoint1` ระหว่าง publish release
