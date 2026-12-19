@@ -1397,11 +1397,11 @@ var PANEL_TEMPLATES = [
   {
     id: "update",
     name: "🚀 ประกาศอัปเดต",
-    content: "<@USER_ID> อัปเดตใหม่มาแล้ว! รายละเอียดใน <#CHANNEL_ID>",
+    content: "@everyone 📢 อัปเดตใหม่มาแล้ว — รายละเอียดด้านล่าง (อ่านสั้น ๆ ก่อนนะครับ)",
     title: "🚀 อัปเดตเวอร์ชัน vX.Y.Z",
     description: "**มีอะไรใหม่**\n• เพิ่ม ...\n• ปรับ ...\n\n**แก้ไขปัญหา**\n• แก้ ...\n\n**วิธีอัปเดต**\n1. เปิดโปรแกรมแล้วกดอัปเดต หรือดาวน์โหลดจากปุ่มด้านล่าง\n2. ใช้คีย์เดิมได้เลย ไม่ต้องซื้อใหม่\n\nขอบคุณที่สนับสนุน YORU ❤️",
     footer: "YORU Update Notes",
-    buttons: ["key_download_btn", "ticket_support"]
+    buttons: ["key_download_btn", "key_check_btn", "ticket_support"]
   },
   {
     id: "support",
@@ -1430,7 +1430,7 @@ var PANEL_TEMPLATES = [
   {
     id: "announce",
     name: "📢 ประกาศทั่วไป",
-    content: "<@USER_ID> ประกาศจากทีมงาน <#CHANNEL_ID>",
+    content: "@everyone 📢 ประกาศจากทีมงาน — อ่านรายละเอียดด้านล่างก่อนนะครับ",
     title: "📢 ประกาศจากทีมงาน YORU",
     description: "**หัวข้อ:** ...\n\nรายละเอียด ...\n\n• ...\n• ...\n\nหากมีคำถาม ติดต่อทีมงานผ่านปุ่มด้านล่างได้เลย",
     footer: "YORU Announcement",
@@ -1439,7 +1439,7 @@ var PANEL_TEMPLATES = [
   {
     id: "maintenance",
     name: "🛠️ ปิดปรับปรุง",
-    content: "<@USER_ID> ระบบปิดปรับปรุงชั่วคราว ดูรายละเอียดที่ <#CHANNEL_ID>",
+    content: "@everyone 🛠️ ระบบปิดปรับปรุงชั่วคราว — รายละเอียดด้านล่าง",
     title: "🛠️ ปิดปรับปรุงชั่วคราว",
     description: "**ระบบปิดปรับปรุง**\nช่วงเวลา: ...\nคาดว่าจะกลับมา: ...\n\n• ดาวน์โหลด / ตรวจสอบคีย์อาจใช้งานไม่ได้ชั่วคราว\n• คีย์ที่ยังไม่หมดอายุไม่ได้รับผลกระทบ\n\nขอบคุณที่อดทนรอ 🙏",
     footer: "YORU Maintenance",
@@ -1655,7 +1655,7 @@ function buildMainPanel(cfg = {}) {
   const content = String(cfg.content || "").trim();
   if (content) {
     out.content = content.slice(0, 2000);
-    out.allowed_mentions = { parse: ["users"] };
+    out.allowed_mentions = { parse: /@(everyone|here)/.test(content) ? ["everyone", "users", "roles"] : ["users"] };
   }
   return out;
 }
@@ -5019,9 +5019,11 @@ var worker_default = {
             const current = await discordApi(botToken, `/channels/${cfg.channel_id}/messages/${cfg.message_id}`);
             const isPlain = current && !current.code && !(current.embeds && current.embeds.length);
             const panel = buildMainPanel({ ...cfg, buttons: parseButtons(cfg.buttons) });
+            const contentText = String(isPlain ? (cfg.content || cfg.description || "") : (cfg.content || ""));
+            const allowedMentions = { parse: /@(everyone|here)/.test(contentText) ? ["everyone", "users", "roles"] : ["users"] };
             const patch = isPlain
-              ? { content: cfg.content || cfg.description || "" }
-              : { content: cfg.content || "", embeds: panel.embeds, components: panel.components };
+              ? { content: contentText, allowed_mentions: allowedMentions }
+              : { content: contentText, embeds: panel.embeds, components: panel.components, allowed_mentions: allowedMentions };
             const res = await discordApi(botToken, `/channels/${cfg.channel_id}/messages/${cfg.message_id}`, "PATCH", patch);
             if (res && res.code) return json({ ok: false, reason: res.message || res.code }, 400);
           }
@@ -5076,7 +5078,8 @@ var worker_default = {
           if (!botToken) return json({ ok: false, reason: "no_bot_token" }, 400);
           if (!cfg.channel_id || !cfg.message_id) return json({ ok: false, reason: "missing_target" }, 400);
           const panel = buildMainPanel({ ...cfg, buttons: parseButtons(cfg.buttons) });
-          const res = await discordApi(botToken, `/channels/${cfg.channel_id}/messages/${cfg.message_id}`, "PATCH", { content: cfg.content || "", embeds: panel.embeds, components: panel.components });
+          const syncAllowed = { parse: /@(everyone|here)/.test(String(cfg.content || "")) ? ["everyone", "users", "roles"] : ["users"] };
+          const res = await discordApi(botToken, `/channels/${cfg.channel_id}/messages/${cfg.message_id}`, "PATCH", { content: cfg.content || "", embeds: panel.embeds, components: panel.components, allowed_mentions: syncAllowed });
           if (res && res.code) return json({ ok: false, reason: res.message || res.code }, 400);
           return json({ ok: true });
         }
@@ -5169,8 +5172,15 @@ var worker_default = {
           const channelId = String(body.channel_id || "").trim();
           if (!channelId) return json({ ok: false, reason: "missing_channel_id" }, 400);
           const cfg = { content: String(body.content || ""), title: String(body.title || ""), description: String(body.description || ""), footer: String(body.footer || ""), buttons: Array.isArray(body.buttons) ? body.buttons : [] };
+          const ANNOUNCE_CHANNEL_ID = "1577797539304972428";
+          if (channelId === ANNOUNCE_CHANNEL_ID && cfg.content && !/@(everyone|here)/.test(cfg.content)) {
+            cfg.content = ("@everyone " + cfg.content).slice(0, 2000);
+          }
           const res = await discordApi(botToken, `/channels/${channelId}/messages`, "POST", buildMainPanel(cfg));
           if (!res || res.code) return json({ ok: false, reason: res?.message || res?.code || "post_failed" }, 400);
+          if (channelId === ANNOUNCE_CHANNEL_ID && res.id) {
+            try { await discordApi(botToken, `/channels/${channelId}/pins/${res.id}`, "PUT"); } catch {}
+          }
           const id = await db.upsertPanel({ id: null, name: body.name || "", channel_id: channelId, message_id: res.id, content: cfg.content, title: cfg.title, description: cfg.description, footer: cfg.footer, buttons: cfg.buttons });
           return json({ ok: true, id, message_id: res.id });
         }
