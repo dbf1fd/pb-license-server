@@ -2153,42 +2153,81 @@ async function handleDiscordInteraction(request, env, ctx) {
       });
     }
     if (customId === "ticket_hwid") {
+      if (!env.DB) return ephemeral("❌ ระบบฐานข้อมูลไม่พร้อมใช้งาน");
+      const uid = String(user?.id || "");
+      if (!uid) return ephemeral("❌ ไม่พบข้อมูลผู้ใช้ Discord");
+      const now = Math.floor(Date.now() / 1e3);
+      let rows = [];
+      try {
+        rows = (await env.DB.prepare("SELECT key_code, plan, status, frozen, hwid, expires_at, activated_at FROM keys WHERE discord_id = ? AND status != 'revoked' AND COALESCE(frozen, 0) != 1 AND hwid IS NOT NULL AND hwid != '' ORDER BY created_at DESC LIMIT 25").bind(uid).all()).results || [];
+      } catch (e) {
+        return ephemeral("❌ โหลดรายการคีย์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+      }
+      if (!rows.length) {
+        return ephemeral("ℹ️ ไม่พบคีย์ที่ผูกกับ Discord นี้และล็อกเครื่องอยู่\nถ้ามีคีย์แต่ยังไม่ได้ผูก Discord กรุณาติดต่อทีมงานผ่านช่อง <#1583776091460341870>");
+      }
+      const optRows = rows.map((k) => {
+        const exp = Number(k.expires_at || 0);
+        let remain;
+        if (!exp) remain = String(k.plan || "").toLowerCase() === "lifetime" ? "ถาวร" : "ยังไม่เริ่มนับเวลา";
+        else if (exp <= now) remain = "หมดอายุแล้ว";
+        else {
+          const sec = exp - now;
+          const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
+          remain = d > 0 ? "เหลือ " + d + " วัน " + h + " ชม." : h > 0 ? "เหลือ " + h + " ชม. " + m + " น." : "เหลือ " + m + " น.";
+        }
+        return { label: String(k.key_code).slice(0, 100), value: String(k.key_code).slice(0, 100), description: String((k.plan || "-") + " · " + remain).slice(0, 100) };
+      });
       return jsonResp({
-        type: 9,
+        type: 4,
         data: {
-          custom_id: "hwid_reset_modal",
-          title: "\u{1F504} \u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15 HWID \u0E14\u0E49\u0E27\u0E22\u0E15\u0E19\u0E40\u0E2D\u0E07",
-          components: [
-            {
-              type: 1,
-              components: [
-                {
-                  type: 4,
-                  custom_id: "hwid_key_input",
-                  label: "\u0E43\u0E2A\u0E48 License Key \u0E17\u0E35\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E01\u0E32\u0E23\u0E23\u0E35\u0E40\u0E0B\u0E47\u0E15",
-                  style: 1,
-                  placeholder: "YORU-XXXX-XXXX-XXXX",
-                  required: true,
-                  min_length: 3,
-                  max_length: 64
-                }
-              ]
-            },
-            {
-              type: 1,
-              components: [
-                {
-                  type: 4,
-                  custom_id: "hwid_code_input",
-                  label: "รหัสรีเซ็ต HWID (เว้นว่าง=ขอแอดมิน)",
-                  style: 1,
-                  placeholder: "XXXX-XXXX",
-                  required: false,
-                  max_length: 32
-                }
-              ]
-            }
-          ]
+          flags: 64,
+          embeds: [{
+            title: "🔄 รีเซ็ต HWID อัตโนมัติ",
+            color: BRAND_COLOR,
+            description: "เลือกคีย์ที่ต้องการรีเซ็ต HWID จากเมนูด้านล่าง\nระบบจะปลดล็อกเครื่องเดิมให้ทันที ไม่ต้องรอแอดมิน\n\n⚠️ หลังรีเซ็ตแล้ว เปิดโปรแกรมบนเครื่องใหม่และกด **Activate** ด้วยคีย์เดิม",
+            footer: { text: "YORU Auto Reset • เลือกคีย์ของคุณด้านล่าง" }
+          }],
+          components: [{
+            type: 1,
+            components: [{
+              type: 3,
+              custom_id: "hwid_pick_key",
+              placeholder: "เลือกคีย์ที่ต้องการรีเซ็ต HWID",
+              min_values: 1,
+              max_values: 1,
+              options: optRows
+            }]
+          }]
+        }
+      });
+    }
+    if (customId === "hwid_pick_key") {
+      if (!env.DB) return ephemeral("❌ ระบบฐานข้อมูลไม่พร้อมใช้งาน");
+      const uid = String(user?.id || "");
+      const code = String(body.data?.values?.[0] || "").trim();
+      if (!uid || !code) return ephemeral("❌ ไม่ได้เลือกคีย์ กรุณาลองใหม่อีกครั้ง");
+      const row = await env.DB.prepare("SELECT key_code, status, frozen, hwid, ban_reason, discord_id FROM keys WHERE key_code = ? AND discord_id = ?").bind(code, uid).first();
+      if (!row) return ephemeral("❌ ไม่พบคีย์นี้ในบัญชี Discord ของคุณ");
+      if (row.status === "revoked") return ephemeral("❌ คีย์นี้ถูกระงับ/แบน ไม่สามารถรีเซ็ตได้ กรุณาติดต่อแอดมิน");
+      if (Number(row.frozen) === 1) return ephemeral("❌ คีย์นี้ถูกระงับชั่วคราว ไม่สามารถรีเซ็ตได้ กรุณาติดต่อแอดมิน");
+      if (!row.hwid) return ephemeral("ℹ️ คีย์นี้ไม่ได้ล็อกเครื่องอยู่แล้ว นำไปเปิดใช้บนเครื่องใหม่ได้เลยครับ");
+      const now = Math.floor(Date.now() / 1e3);
+      await env.DB.prepare("UPDATE keys SET hwid = NULL WHERE key_code = ? AND discord_id = ?").bind(code, uid).run();
+      await env.DB.prepare("UPDATE hwid_requests SET status = 'denied', reason = ?, decided_by = 'self', decided_by_name = 'self-reset', decided_at = ? WHERE key_code = ? AND status = 'pending'").bind("รีเซ็ตด้วยตัวเอง (เลือกคีย์อัตโนมัติ)", now, code).run();
+      await env.DB.prepare("INSERT INTO audit_logs (ts, key_code, hwid, ip, action, detail) VALUES (?, ?, ?, ?, ?, ?)").bind(now, code, null, null, "hwid_self_reset", "discord:" + uid + " (" + (user?.username || "?") + ") auto-select").run();
+      const oldPrefix = String(row.hwid || "").slice(0, 16);
+      return jsonResp({
+        type: 7,
+        data: {
+          flags: 64,
+          embeds: [{
+            title: "✅ รีเซ็ต HWID สำเร็จ",
+            color: 5763719,
+            description: "ปลดล็อกเครื่องเดิมของคีย์ `" + code + "` แล้ว\n\nเปิดโปรแกรมบนเครื่องใหม่แล้วกด **Activate** ด้วยคีย์เดิมได้เลยครับ",
+            fields: [{ name: "🔑 คีย์", value: "`" + code + "`", inline: true }, { name: "💻 เครื่องเดิม", value: "`" + (oldPrefix ? oldPrefix + "…" : "-") + "`", inline: true }],
+            footer: { text: "YORU Auto Reset • ไม่ต้องรอแอดมิน" }
+          }]
         }
       });
     }
