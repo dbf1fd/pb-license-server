@@ -2139,6 +2139,15 @@ tbody tr:hover { background: #14202c; }
           </div>
           <div class="card-body">
             <div class="form-grid orders-form">
+              <div class="field" style="grid-column:1/-1">
+                <span>เกมที่เปิดขาย (ติ๊กเฉพาะเกมที่ยังทำอยู่ — เกมที่ไม่ติ๊กจะไม่ขึ้นในเมนูซื้อ)</span>
+                <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:4px">
+                  <label style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="saleGame_shootingpoint" value="shootingpoint" /> ShootingPoint</label>
+                  <label style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="saleGame_sfgo" value="sfgo" /> Special Force GO (SFGO)</label>
+                  <label style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="saleGame_pbmobile" value="pbmobile" /> PBMobile.ch (INDO)</label>
+                  <label style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="saleGame_sdplus" value="sdplus" /> SDPLUS (SF Plus)</label>
+                </div>
+              </div>
               <label class="field"><span>ระบบซื้ออัตโนมัติ (สวิตช์หลัก)</span>
                 <select id="payEnabled">
                   <option value="1">เปิดใช้งาน</option>
@@ -3969,6 +3978,9 @@ tbody tr:hover { background: #14202c; }
         $('payBankEnabled').value = String(s.pay_bank_enabled) === '0' ? '0' : '1';
         $('payWalletEnabled').value = String(s.pay_wallet_enabled) === '0' ? '0' : '1';
         $('payVoucherEnabled').value = String(s.pay_voucher_enabled) === '1' ? '1' : '0';
+        const saleRaw = String(s.sale_games ?? '').trim();
+        const saleSet = new Set((saleRaw === 'none' ? '' : (saleRaw || Object.keys(GAMES).join(','))).split(',').map((g) => g.trim()).filter(Boolean));
+        Object.keys(GAMES).forEach((g) => { const el = $('saleGame_' + g); if (el) el.checked = saleSet.has(g); });
         $('payTmnPhone').value = s.pay_tmn_phone || '';
         $('payBank').value = s.pay_bank || '';
         $('payAccount').value = s.pay_account || '';
@@ -4118,6 +4130,7 @@ tbody tr:hover { background: #14202c; }
         pay_bank_enabled: $('payBankEnabled').value,
         pay_wallet_enabled: $('payWalletEnabled').value,
         pay_voucher_enabled: $('payVoucherEnabled').value,
+        sale_games: Object.keys(GAMES).filter((g) => $('saleGame_' + g)?.checked).join(',') || 'none',
         pay_tmn_phone: $('payTmnPhone').value,
         pay_bank: $('payBank').value,
         pay_account: $('payAccount').value,
