@@ -2113,15 +2113,15 @@ tbody tr:hover { background: #14202c; }
             <div class="preview-label" style="margin-top:12px">IP ที่ถูกแบนอยู่</div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>IP</th><th>เหตุผล</th><th>แบนเมื่อ</th><th>หมดอายุ</th><th>โดย</th><th></th></tr></thead>
-                <tbody id="bannedIpsBody"><tr><td colspan="6" class="empty">-- ยังไม่มี IP ที่ถูกแบน --</td></tr></tbody>
+                <thead><tr><th>IP</th><th>ผู้ใช้ / คีย์</th><th>เกม</th><th>เหตุผล</th><th>แบนเมื่อ</th><th>หมดอายุ</th><th>โดย</th><th></th></tr></thead>
+                <tbody id="bannedIpsBody"><tr><td colspan="8" class="empty">-- ยังไม่มี IP ที่ถูกแบน --</td></tr></tbody>
               </table>
             </div>
             <div class="preview-label" style="margin-top:12px">IP ล่าสุดที่เข้าใช้งาน (คลิกเพื่อแบน)</div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>IP</th><th>จำนวนครั้ง</th><th>ล่าสุด</th><th></th></tr></thead>
-                <tbody id="recentIpsBody"><tr><td colspan="4" class="empty">-- ยังไม่มีข้อมูล --</td></tr></tbody>
+                <thead><tr><th>IP</th><th>จำนวนครั้ง</th><th>ล่าสุด</th><th>ผู้ใช้ / คีย์</th><th>เกม</th><th></th></tr></thead>
+                <tbody id="recentIpsBody"><tr><td colspan="6" class="empty">-- ยังไม่มีข้อมูล --</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -3952,6 +3952,17 @@ tbody tr:hover { background: #14202c; }
   }
 
   const fmtExp = (ts) => ts ? fmtTs(ts) : 'ถาวร';
+  const ipUsersCell = (r) => {
+    const users = r.users || [];
+    const keys = r.keys || [];
+    const parts = users.map((u) => customerChip({ discord_id: u.discord_id, discord_username: u.username, discord_display_name: u.display_name, discord_avatar: u.avatar }, true) + (u.key_code ? '<div class="mono muted" style="font-size:10px">' + esc(u.key_code) + '</div>' : ''));
+    if (!parts.length && keys.length) parts.push(keys.map((k) => '<div class="mono muted">' + esc(k) + '</div>').join(''));
+    return parts.length ? parts.join('') : '<span class="muted">-</span>';
+  };
+  const ipGamesCell = (r) => {
+    const gs = r.games || [];
+    return gs.length ? gs.map((g) => gameBadge(g) + ' <span class="muted">' + esc(gameMeta(g).label) + '</span>').join('<br>') : '<span class="muted">-</span>';
+  };
   async function loadIps() {
     try {
       const [banned, recent] = await Promise.all([api('/api/admin/ips/banned?limit=200'), api('/api/admin/ips/recent?limit=60')]);
@@ -3960,22 +3971,26 @@ tbody tr:hover { background: #14202c; }
       $('bannedIpsBody').innerHTML = list.length
         ? list.map((r) => '<tr>' +
             '<td class="mono">' + esc(r.ip) + '</td>' +
+            '<td>' + ipUsersCell(r) + '</td>' +
+            '<td>' + ipGamesCell(r) + '</td>' +
             '<td class="muted">' + esc(r.reason || '-') + '</td>' +
             '<td class="muted">' + fmtTs(r.created_at) + '</td>' +
             '<td class="muted">' + (r.expires_at && r.expires_at <= now ? '<span style="color:var(--crit)">หมดอายุแล้ว</span>' : esc(fmtExp(r.expires_at))) + '</td>' +
             '<td class="muted">' + esc(r.created_by || '-') + '</td>' +
             '<td><button class="btn ghost xs" data-ip-unban="' + esc(r.ip) + '">ปลดแบน</button></td>' +
           '</tr>').join('')
-        : '<tr><td colspan="6" class="empty">-- ยังไม่มี IP ที่ถูกแบน --</td></tr>';
+        : '<tr><td colspan="8" class="empty">-- ยังไม่มี IP ที่ถูกแบน --</td></tr>';
       const recentList = (recent.ips || []).filter((r) => !list.some((b) => b.ip === r.ip));
       $('recentIpsBody').innerHTML = recentList.length
         ? recentList.map((r) => '<tr>' +
             '<td class="mono">' + esc(r.ip) + '</td>' +
             '<td class="muted">' + r.c + '</td>' +
             '<td class="muted">' + fmtTs(r.last_ts) + '</td>' +
+            '<td>' + ipUsersCell(r) + '</td>' +
+            '<td>' + ipGamesCell(r) + '</td>' +
             '<td><button class="btn ghost xs" data-ip-ban="' + esc(r.ip) + '">🚫 แบน</button></td>' +
           '</tr>').join('')
-        : '<tr><td colspan="4" class="empty">-- ยังไม่มีข้อมูล --</td></tr>';
+        : '<tr><td colspan="6" class="empty">-- ยังไม่มีข้อมูล --</td></tr>';
     } catch (e) {
       showToast('โหลด IP ไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
     }
