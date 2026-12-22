@@ -1647,6 +1647,26 @@ img, svg, video, canvas { max-width: 100%; }
   .dh-lab { font-size: 7px; }
   .hm-nav input[type="month"] { font-size: 10px; min-height: 28px; padding: 3px 6px; }
 }
+.hbar-chart { display: flex; flex-direction: column; gap: 10px; padding: 2px 0; }
+.hbar-row { display: grid; grid-template-columns: minmax(108px, 168px) minmax(0, 1fr) 78px; gap: 10px; align-items: center; }
+.hbar-label { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hbar-track { height: 14px; border-radius: 99px; background: #0d1622; border: 1px solid var(--border); overflow: hidden; }
+.hbar-fill { height: 100%; border-radius: 99px; min-width: 2px; transition: width .3s ease; }
+.hbar-val { display: flex; align-items: baseline; justify-content: flex-end; gap: 5px; font-family: var(--mono); font-size: 11.5px; }
+.hbar-val .sub { font-size: 10px; }
+.dash .card.c6 { align-self: stretch; display: flex; flex-direction: column; }
+.dash .card.c6 > .card-body { flex: 1 1 auto; }
+.hm-day-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+.hm-stat { border: 1px solid var(--border-2); background: #0c141c; border-radius: 5px; padding: 6px 10px; font-size: 11.5px; color: var(--muted); }
+.hm-stat b { color: var(--text); font-family: var(--mono); font-size: 13px; margin: 0 2px; }
+#hmDayModal .day-hour-chart { height: 200px; }
+#hmDayModal .dh-val { display: block; }
+@media (max-width: 620px) {
+  .hbar-row { grid-template-columns: minmax(86px, 1fr) minmax(0, 1.5fr) 64px; gap: 7px; }
+  .hbar-label { font-size: 11px; }
+  .hbar-val { font-size: 10.5px; }
+  #hmDayModal .day-hour-chart { height: 170px; }
+}
 </style>
 </head>
 <body>
@@ -1665,6 +1685,17 @@ img, svg, video, canvas { max-width: 100%; }
         <button id="btnCustomerClose" class="btn ghost xs">ปิด</button>
       </div>
       <div id="customerBody" style="margin-top:12px"></div>
+    </div>
+  </div>
+  <div id="hmDayModal" class="overlay hidden" style="z-index:78">
+    <div class="modal-card" role="dialog" aria-modal="true" style="width:min(760px,100%);max-height:88vh;overflow:auto">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h3 id="hmDayTitle" style="margin:0">ช่วงเวลาที่เล่น</h3>
+        <button id="hmDayClose" class="btn ghost xs" type="button">ปิด</button>
+      </div>
+      <div id="hmDayStats" class="hm-day-stats" style="margin-top:12px"></div>
+      <div id="hmDayChart" class="day-hour-chart" style="margin-top:4px"></div>
+      <div class="sub" style="margin-top:8px">แท่ง = จำนวนกิจกรรมต่อชั่วโมง (เวลาไทย) · ตัวเลขบนแท่ง = จำนวนครั้ง</div>
     </div>
   </div>
   <div id="loadingOverlay" class="overlay hidden"><div class="spinner"></div><span id="loadingText">[SYSTEM] กำลังโหลด...</span></div>
@@ -1804,18 +1835,13 @@ img, svg, video, canvas { max-width: 100%; }
             <div class="card-body"><div id="dashExpList" class="dash-list"></div></div>
           </div>
 
-          <div class="card c5">
+          <div class="card c6">
             <div class="card-head"><h2>เกมยอดนิยม</h2><span class="hint" id="gameActivityHint">กิจกรรมผู้ใช้ในช่วงที่เลือก</span></div>
             <div class="card-body">
-              <div id="chartGames" class="bar-chart"></div>
-              <div class="chart-legend">
-                <span><i style="background:var(--game-pb)"></i>ShootingPoint (PB)</span>
-                <span><i style="background:var(--game-sfgo)"></i>Special Force GO</span>
-                <span><i style="background:var(--game-sdplus)"></i>SDPLUS (SF Plus)</span>
-              </div>
+              <div id="chartGames" class="hbar-chart"></div>
             </div>
           </div>
-          <div class="card c7">
+          <div class="card c6">
             <div class="card-head">
               <div><h2>ช่วงเวลาที่เล่น</h2><span class="hint">ปฏิทินรายเดือน · แท่งในช่อง = 24 ชม. · คลิกวันเพื่อดูรายชั่วโมง</span></div>
               <div class="hm-nav">
@@ -3843,6 +3869,7 @@ img, svg, video, canvas { max-width: 100%; }
   const GAME_SERIES = [
     { k: 'shootingpoint', label: 'ShootingPoint (PB)', color: 'var(--game-pb)' },
     { k: 'sfgo', label: 'Special Force GO', color: 'var(--game-sfgo)' },
+    { k: 'pbmobile', label: 'PBMobile.ch (INDO)', color: 'var(--game-pbmobile, #22c55e)' },
     { k: 'sdplus', label: 'SDPLUS (SF Plus)', color: 'var(--game-sdplus)' },
   ];
 
@@ -3863,6 +3890,22 @@ img, svg, video, canvas { max-width: 100%; }
           <span class="bar-lab">${esc(d.d.slice(5))}</span>
         </div>`;
     }).join('');
+  }
+
+  function horizontalGamesChart(el, data) {
+    const map = new Map((data || []).map((x) => [x.game, Number(x.c || 0)]));
+    const rows = GAME_SERIES.map((s) => ({ ...s, c: map.get(s.k) || 0 })).sort((a, b) => b.c - a.c);
+    const total = rows.reduce((s, x) => s + x.c, 0);
+    const max = Math.max(1, ...rows.map((x) => x.c));
+    el.innerHTML = rows.map((s) => {
+      const share = total ? Math.round(s.c / total * 100) : 0;
+      const width = s.c ? Math.max(3, Math.round(s.c / max * 100)) : 0;
+      return '<div class="hbar-row" title="' + esc(s.label + ' · ' + s.c + ' กิจกรรม (' + share + '%)') + '">' +
+        '<div class="hbar-label">' + esc(s.label) + '</div>' +
+        '<div class="hbar-track"><div class="hbar-fill" style="width:' + width + '%;background:' + s.color + '"></div></div>' +
+        '<div class="hbar-val"><b>' + Number(s.c).toLocaleString('th-TH') + '</b><span class="sub">' + share + '%</span></div>' +
+      '</div>';
+    }).join('') || '<div class="sub">ไม่มีข้อมูล</div>';
   }
 
   const DOW_TH = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
@@ -3959,7 +4002,6 @@ img, svg, video, canvas { max-width: 100%; }
     if (!day) return;
     hmSelectedDate = dateStr;
     renderActivityCalendar(hmData);
-    const detail = $('hmDetail');
     const max = Math.max(1, ...day.hours);
     const peak = Math.max(0, ...day.hours);
     const peakHours = day.hours.map((v, h) => (v === peak && v > 0 ? String(h).padStart(2, '0') : null)).filter(Boolean);
@@ -3972,13 +4014,14 @@ img, svg, video, canvas { max-width: 100%; }
         '<div class="dh-lab">' + (h % 3 === 0 ? hh : '') + '</div>' +
       '</div>';
     }).join('');
-    detail.innerHTML = '<div class="hm-detail-head"><span><b>' + esc(hmDateThai(day.date)) + '</b> · รวม ' + Number(day.total || 0).toLocaleString('th-TH') + ' กิจกรรม' + (day.unique_keys ? ' · ' + Number(day.unique_keys).toLocaleString('th-TH') + ' คีย์' : '') + '</span><span>' + (peak ? 'พีค ' + peakHours.join(', ') + ':00 · ' + peak + ' ครั้ง' : 'ไม่มีกิจกรรม') + '</span></div>' +
-      '<div class="day-hour-chart">' + bars + '</div>' +
-      '<div class="sub" style="margin-top:8px">แท่ง = จำนวนกิจกรรมต่อชั่วโมง (เวลาไทย) · ตัวเลขบนแท่ง = จำนวนครั้ง</div>';
-    detail.classList.add('show');
-    detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    $('hmDayTitle').textContent = hmDateThai(day.date);
+    $('hmDayStats').innerHTML =
+      '<span class="hm-stat">รวม <b>' + Number(day.total || 0).toLocaleString('th-TH') + '</b> กิจกรรม</span>' +
+      '<span class="hm-stat"><b>' + Number(day.unique_keys || 0).toLocaleString('th-TH') + '</b> คีย์</span>' +
+      '<span class="hm-stat">' + (peak ? 'พีค <b>' + peakHours.join(', ') + ':00</b> · ' + peak + ' ครั้ง' : 'ไม่มีกิจกรรม') + '</span>';
+    $('hmDayChart').innerHTML = bars;
+    $('hmDayModal').classList.remove('hidden');
   }
-
   function renderHeatmap(el, matrix, days) {
     if (!matrix || !matrix.length) { el.innerHTML = '<div class="sub">ไม่มีข้อมูล</div>'; return; }
     const dates = days || matrix.map((_, i) => '');
@@ -4095,7 +4138,7 @@ img, svg, video, canvas { max-width: 100%; }
       });
       barChart($('chartLogs'), data.logs?.days || [], (d) => d.d.slice(5));
       barChart($('chartHours'), data.logs?.hours || [], (d) => d.h);
-      stackChart($('chartGames'), data.gameActivity || []);
+      horizontalGamesChart($('chartGames'), data.gameTotals || []);
       const gt = data.gameTotals || [];
       $('gameActivityHint').textContent = `${data.rangeDays || dashRange} วัน · ` + GAME_SERIES
         .map((s) => `${s.label.split(' ')[0]} ${gt.find((g) => g.game === s.k)?.c || 0}`).join(' · ');
@@ -4155,6 +4198,9 @@ img, svg, video, canvas { max-width: 100%; }
     if (/^\d{4}-\d{2}$/.test(v)) loadActivityMonth(v);
   });
   $('hmToday').addEventListener('click', () => loadActivityMonth(hmCurrentMonth()));
+  $('hmDayClose').addEventListener('click', () => $('hmDayModal').classList.add('hidden'));
+  $('hmDayModal').addEventListener('click', (e) => { if (e.target === $('hmDayModal')) $('hmDayModal').classList.add('hidden'); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('hmDayModal').classList.add('hidden'); });
 
   // ---------- sidebar collapse / mobile drawer ----------
   const dashEl = $('dashboard');
