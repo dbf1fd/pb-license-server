@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="th">
 <head>
   <meta charset="utf-8" />
@@ -1558,6 +1558,7 @@ tbody tr:hover { background: #14202c; }
           <div class="gp-plats">
             <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" /> PC</label>
             <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" /> Mobile</label>
+            <label title="iOS (IPA)"><input type="checkbox" class="gp-plat" value="ios" /> iOS</label>
           </div>
         </div>
         <div class="game-plat-row" data-game="sfgo">
@@ -1565,6 +1566,7 @@ tbody tr:hover { background: #14202c; }
           <div class="gp-plats">
             <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" /> PC</label>
             <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" /> Mobile</label>
+            <label title="iOS (IPA)"><input type="checkbox" class="gp-plat" value="ios" /> iOS</label>
           </div>
         </div>
         <div class="game-plat-row" data-game="pbmobile">
@@ -1572,6 +1574,7 @@ tbody tr:hover { background: #14202c; }
           <div class="gp-plats">
             <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" /> PC</label>
             <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" /> Mobile</label>
+            <label title="iOS (IPA)"><input type="checkbox" class="gp-plat" value="ios" /> iOS</label>
           </div>
         </div>
         <div class="game-plat-row" data-game="sdplus">
@@ -1579,10 +1582,11 @@ tbody tr:hover { background: #14202c; }
           <div class="gp-plats">
             <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" /> PC</label>
             <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" /> Mobile</label>
+            <label title="iOS (IPA)"><input type="checkbox" class="gp-plat" value="ios" /> iOS</label>
           </div>
         </div>
       </div>
-      <div class="sub" style="margin-top:6px">ติ๊กเกมที่ผูกกับคีย์ และเลือกแพลตฟอร์มของ <b>แต่ละเกม</b> · ติ๊กทั้ง PC และ Mobile ของเกมนั้น = ใช้ได้ทุกแพลตฟอร์ม</div>
+      <div class="sub" style="margin-top:6px">ติ๊กเกมที่ผูกกับคีย์ และเลือกแพลตฟอร์มของ <b>แต่ละเกม</b> · ติ๊กครบ PC + Mobile/APK + iOS ของเกมนั้น = ใช้ได้ทุกแพลตฟอร์ม</div>
       <div class="row" style="justify-content:flex-end;margin-top:14px">
         <button type="button" id="btnGamesCancel" class="btn ghost">ยกเลิก</button>
         <button type="button" id="btnGamesSave" class="btn primary">บันทึก</button>
@@ -1751,6 +1755,7 @@ tbody tr:hover { background: #14202c; }
                     <div class="gp-plats">
                       <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" checked /> PC</label>
                       <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" checked /> Mobile</label>
+                      <label title="iOS (IPA)"><input type="checkbox" class="gp-plat" value="ios" checked /> iOS</label>
                     </div>
                   </div>
                   <div class="game-plat-row" data-game="sfgo">
@@ -1758,6 +1763,7 @@ tbody tr:hover { background: #14202c; }
                     <div class="gp-plats">
                       <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" disabled /> PC</label>
                       <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" disabled /> Mobile</label>
+                      <label title="iOS (IPA)"><input type="checkbox" class="gp-plat" value="ios" disabled /> iOS</label>
                     </div>
                   </div>
                   <div class="game-plat-row" data-game="pbmobile">
@@ -1765,6 +1771,7 @@ tbody tr:hover { background: #14202c; }
                     <div class="gp-plats">
                       <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" disabled /> PC</label>
                       <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" disabled /> Mobile</label>
+                      <label title="iOS (IPA)"><input type="checkbox" class="gp-plat" value="ios" disabled /> iOS</label>
                     </div>
                   </div>
                   <div class="game-plat-row" data-game="sdplus">
@@ -1772,11 +1779,12 @@ tbody tr:hover { background: #14202c; }
                     <div class="gp-plats">
                       <label title="PC (Windows)"><input type="checkbox" class="gp-plat" value="pc" disabled /> PC</label>
                       <label title="Mobile (Android APK)"><input type="checkbox" class="gp-plat" value="mobile" disabled /> Mobile</label>
+                      <label title="iOS (IPA)"><input type="checkbox" class="gp-plat" value="ios" disabled /> iOS</label>
                     </div>
                   </div>
                 </div>
                 <div class="row" style="margin-top:6px"><button type="button" id="btnAllGames" class="btn ghost xs">เลือกทุกเกม</button></div>
-                <div class="sub">ติ๊กเกมที่ผูกกับคีย์ และเลือกแพลตฟอร์มของแต่ละเกม · ติ๊กทั้ง PC และ Mobile = เกมนั้นใช้ได้ทุกแพลตฟอร์ม</div>
+                <div class="sub">ติ๊กเกมที่ผูกกับคีย์ และเลือกแพลตฟอร์มของแต่ละเกม · ติ๊กครบ PC + Mobile/APK + iOS = เกมนั้นใช้ได้ทุกแพลตฟอร์ม</div>
               </div>
               <div class="field"><span>การผูกเครื่อง (HWID) · ปิดเมื่อเทสหลายเครื่อง/อีมูเลเตอร์</span>
                 <div class="chip-checks">
@@ -1934,6 +1942,7 @@ tbody tr:hover { background: #14202c; }
           <button class="subtab" data-pane="orders">🛒 ออเดอร์ <span class="count" id="navOrderCnt"></span></button>
           <button class="subtab" data-pane="downloads">📥 ดาวน์โหลด</button>
           <button class="subtab" data-pane="analytics">📊 วิเคราะห์เกม</button>
+          <button class="subtab" data-pane="resellers">🏪 แผงลูก</button>
           <button class="subtab" data-pane="trace">🔎 ตรวจสอบลายน้ำ</button>
           <button class="subtab" data-pane="health">❤️ สถานะระบบ</button>
         </div>
@@ -2291,6 +2300,53 @@ tbody tr:hover { background: #14202c; }
           <div class="card-body"><div id="anaTopCards" class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))"></div></div>
         </div>
         </div>
+        <div class="tool-pane hidden" data-pane="resellers">
+        <div class="card">
+          <div class="card-head">
+            <h2>🏪 แผงลูก / ร้านตัวแทน</h2>
+            <button id="btnResellersReload" class="btn ghost xs">รีเฟรช</button>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <label class="field"><span>ชื่อร้าน</span><input id="rsName" maxlength="100" placeholder="เช่น ร้านพี่หนึ่ง" /></label>
+              <label class="field"><span>Discord ID เจ้าของร้าน (ใช้ login)</span><input id="rsDiscord" class="mono" placeholder="123456789012345678" /></label>
+              <label class="field"><span>หมายเหตุ</span><input id="rsNote" maxlength="300" placeholder="โน้ตภายใน" /></label>
+              <label class="field"><span>สถานะ</span><select id="rsStatus"><option value="active">เปิดใช้งาน</option><option value="suspended">ระงับ</option></select></label>
+              <div class="field" style="grid-column:1/-1">
+                <span>โควตาคีย์ต่อเกม × แพลตฟอร์ม (จำนวนคีย์สูงสุดที่ร้านสร้างได้ : PC / APK / iOS)</span>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>เกม</th><th>PC (Windows)</th><th>Mobile (APK)</th><th>iOS (IPA)</th></tr></thead>
+                    <tbody id="rsQuotaBody"></tbody>
+                  </table>
+                </div>
+                <div class="sub">ช่องละจำนวนคีย์สูงสุด · ตัวเลข "ใช้แล้ว" เพิ่มเมื่อร้านสร้างคีย์ และไม่คืนเมื่อลบคีย์ (แม่แก้โควตา/ลดได้ตลอด)</div>
+              </div>
+              <div class="form-actions" style="grid-column:1/-1">
+                <button id="btnResellerSave" class="btn primary">💾 บันทึกร้าน</button>
+                <button id="btnResellerReset" class="btn ghost">ล้างฟอร์ม</button>
+                <span id="rsEditHint" class="sub"></span>
+              </div>
+            </div>
+            <div class="preview-label" style="margin-top:12px">รายการแผงลูก</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ชื่อร้าน</th><th>Discord</th><th>สถานะ</th><th>โควตา (ใช้แล้ว/โควตา)</th><th>คีย์ active/total</th><th>จัดการ</th></tr></thead>
+                <tbody id="resellersBody"><tr><td colspan="6" class="empty">-- ยังไม่มีแผงลูก --</td></tr></tbody>
+              </table>
+            </div>
+            <div id="rsKeysBox" class="hidden" style="margin-top:12px">
+              <div class="preview-label" id="rsKeysTitle">คีย์ของร้าน</div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>คีย์</th><th>เกม</th><th>แพ็กเกจ</th><th>แพลตฟอร์ม</th><th>สถานะ</th><th>หมดอายุ</th><th>หมายเหตุ</th><th>สร้างเมื่อ</th></tr></thead>
+                  <tbody id="rsKeysBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
         <div class="tool-pane hidden" data-pane="trace">
         <div class="card">
           <div class="card-head">
@@ -2399,7 +2455,7 @@ tbody tr:hover { background: #14202c; }
     return [k?.game || 'shootingpoint'];
   };
   const gameBadges = (k) => keyGames(k).map((g) => gameBadge(g)).join(' ');
-  const PLATFORM_ADMIN_TH = { pc: 'PC (Windows)', mobile: 'Mobile (Android APK)' };
+  const PLATFORM_ADMIN_TH = { pc: 'PC (Windows)', mobile: 'Mobile (Android APK)', ios: 'iOS (IPA)' };
   const platText = (v) => PLATFORM_ADMIN_TH[String(v || '').toLowerCase()] || 'ทุกแพลตฟอร์ม';
   const parseKeyGamePlatforms = (k) => {
     let m = k && k.game_platforms;
@@ -2410,12 +2466,12 @@ tbody tr:hover { background: #14202c; }
     const m = parseKeyGamePlatforms(k);
     if (Object.prototype.hasOwnProperty.call(m, g)) {
       const v = String(m[g] || '').toLowerCase();
-      return (v === 'pc' || v === 'mobile') ? v : '';
+      return (v === 'pc' || v === 'mobile' || v === 'ios') ? v : '';
     }
     const v = String(k && k.platform || '').toLowerCase();
-    return (v === 'pc' || v === 'mobile') ? v : '';
+    return (v === 'pc' || v === 'mobile' || v === 'ios') ? v : '';
   };
-  const gamePlatShort = (v) => v === 'pc' ? 'PC' : v === 'mobile' ? 'Mobile' : 'PC+Mobile';
+  const gamePlatShort = (v) => v === 'pc' ? 'PC' : v === 'mobile' ? 'APK' : v === 'ios' ? 'iOS' : 'ทุกแพลตฟอร์ม';
   const keyPlatformSummary = (k) => {
     const games = keyGames(k);
     if (!games.length) return platText(k && k.platform);
@@ -2688,7 +2744,7 @@ tbody tr:hover { background: #14202c; }
 
   function renderDlRows(game, links) {
     const list = links && links.length ? links : [{ label: '', url: '', platform: '' }];
-    const platOpts = (cur) => ['', 'pc', 'mobile'].map((v) => `<option value="${v}" ${String(cur || '').toLowerCase() === v ? 'selected' : ''}>${v === '' ? 'อัตโนมัติ (ตามชื่อ)' : v === 'pc' ? 'PC (Windows)' : 'Mobile (Android APK)'}</option>`).join('');
+    const platOpts = (cur) => ['', 'pc', 'mobile', 'ios'].map((v) => `<option value="${v}" ${String(cur || '').toLowerCase() === v ? 'selected' : ''}>${v === '' ? 'อัตโนมัติ (ตามชื่อ)' : v === 'pc' ? 'PC (Windows)' : v === 'mobile' ? 'Mobile (Android APK)' : 'iOS (IPA)'}</option>`).join('');
     $('dlRows_' + game).innerHTML = list.map((l) => `
       <div class="dl-row">
         <input class="dl-label" placeholder="ข้อความบนลิงก์ (เช่น ดาวน์โหลด PB)" value="${esc(l.label || '')}" maxlength="80" />
@@ -2707,8 +2763,8 @@ tbody tr:hover { background: #14202c; }
     for (const l of data.links || []) {
       (byGame[l.game] || (byGame[l.game] = [])).push(l);
       const p = String(l.platform || '').toLowerCase();
-      const inferred = (p === 'pc' || p === 'mobile') ? p : inferLinkPlatform(l.label);
-      if (inferred === 'pc' || inferred === 'mobile') {
+      const inferred = (p === 'pc' || p === 'mobile' || p === 'ios') ? p : inferLinkPlatform(l.label);
+      if (inferred === 'pc' || inferred === 'mobile' || inferred === 'ios') {
         (avail[l.game] || (avail[l.game] = new Set())).add(inferred);
       }
     }
@@ -3341,7 +3397,7 @@ tbody tr:hover { background: #14202c; }
       else if (st !== 'all' && k.status !== st) return false;
       if (gm !== 'all' && !keyGames(k).includes(gm)) return false;
       if (!q) return true;
-      return [k.key_code, k.note, k.hwid, k.last_ip, k.ban_reason, k.discord_id, k.discord_username, k.discord_display_name, k.hwid_reset_code, k.platform, k.game_platforms, platText(k.platform), keyPlatformSummary(k), keyGames(k).map((g) => gameMeta(g).label).join(' ')]
+      return [k.key_code, k.note, k.hwid, k.last_ip, k.ban_reason, k.discord_id, k.discord_username, k.discord_display_name, k.hwid_reset_code, k.platform, k.game_platforms, platText(k.platform), keyPlatformSummary(k), keyGames(k).map((g) => gameMeta(g).label).join(' '), k.reseller_id, k.reseller_name]
         .some((v) => String(v || '').toLowerCase().includes(q));
     });
 
@@ -3370,7 +3426,7 @@ tbody tr:hover { background: #14202c; }
       return `
         <tr>
           <td><input type="checkbox" class="key-sel" data-key="${esc(k.key_code)}" ${selectedKeys.has(k.key_code) ? 'checked' : ''} aria-label="เลือกคีย์ ${esc(k.key_code)}" /></td>
-          <td><span class="key-cell">${esc(k.key_code)}</span>${k.created_at ? `<span class="sub">สร้าง ${fmtTs(k.created_at)}</span>` : ''}</td>
+          <td><span class="key-cell">${esc(k.key_code)}</span>${k.created_at ? `<span class="sub">สร้าง ${fmtTs(k.created_at)}</span>` : ''}${k.reseller_name || k.reseller_id ? `<span class="sub">🏪 ${esc(k.reseller_name || k.reseller_id)}</span>` : ''}</td>
           <td><button type="button" class="game-edit" data-act="games" data-key="${esc(k.key_code)}" title="คลิกเพื่อแก้เกม & แพลตฟอร์มที่ผูกกับคีย์">${gameBadges(k)}</button><span class="sub">${esc(keyPlatformSummary(k))}</span></td>
           <td class="mono">${esc(k.plan)}${bonus}</td>
           <td><span class="badge ${badgeCls}">${badgeTxt}</span>${reason}</td>
@@ -3436,10 +3492,10 @@ tbody tr:hover { background: #14202c; }
 
     platform: async (key) => {
       const cur = allKeys.find((x) => x.key_code === key)?.platform || 'all';
-      const val = prompt('แพลตฟอร์มของคีย์ ' + key + '\nพิมพ์: pc / mobile / all (ทุกแพลตฟอร์ม)', cur || 'all');
+      const val = prompt('แพลตฟอร์มของคีย์ ' + key + '\nพิมพ์: pc / mobile / ios / all (ทุกแพลตฟอร์ม)', cur || 'all');
       if (val === null) return;
       const v = val.trim().toLowerCase();
-      if (!['pc', 'mobile', 'all', ''].includes(v)) { showToast('ต้องเป็น pc, mobile หรือ all', true); return; }
+      if (!['pc', 'mobile', 'ios', 'all', ''].includes(v)) { showToast('ต้องเป็น pc, mobile, ios หรือ all', true); return; }
       setLoading(true, 'กำลังบันทึกแพลตฟอร์ม...');
       try {
         const r = await api('/api/admin/keys/platform', { method: 'POST', body: JSON.stringify({ key, platform: v === 'all' ? '' : v }) });
@@ -3567,12 +3623,10 @@ tbody tr:hover { background: #14202c; }
       const pickedGame = list.includes(g);
       on.checked = pickedGame;
       const plat = gamePlatOf(record, g);
-      const pc = row.querySelector('.gp-plat[value="pc"]');
-      const mob = row.querySelector('.gp-plat[value="mobile"]');
-      pc.checked = plat === '' || plat === 'pc';
-      mob.checked = plat === '' || plat === 'mobile';
-      pc.disabled = !pickedGame;
-      mob.disabled = !pickedGame;
+      row.querySelectorAll('.gp-plat').forEach((p) => {
+        p.checked = plat === '' || plat === p.value;
+        p.disabled = !pickedGame;
+      });
     });
     $('gamesModal').classList.remove('hidden');
   }
@@ -3601,7 +3655,7 @@ tbody tr:hover { background: #14202c; }
         showToast('เลือกแพลตฟอร์มของเกม ' + gameMeta(g).label + ' อย่างน้อย 1 ช่อง', true);
         return;
       }
-      gamePlatforms[g] = plats.length === 2 ? '' : plats[0];
+      gamePlatforms[g] = plats.length === 3 ? '' : plats[0];
     }
     setLoading(true, 'กำลังแก้เกม & แพลตฟอร์มที่ผูก...');
     try {
@@ -3912,7 +3966,187 @@ tbody tr:hover { background: #14202c; }
     if (pane === 'orders') loadOrders();
     if (pane === 'downloads') loadDownloads();
     if (pane === 'analytics') loadAnalytics();
+    if (pane === 'resellers') loadResellers();
   });
+
+  // ---------- reseller panels ----------
+  let rsList = [];
+  let rsEditId = '';
+  const RS_PLATFORMS = ['pc', 'mobile', 'ios'];
+  const RS_PLAT_LABEL = { pc: 'PC', mobile: 'APK', ios: 'iOS' };
+  const rsQuotaMap = (r) => {
+    const m = {};
+    for (const q of (r.quotas || [])) m[q.game + '_' + q.platform] = q;
+    return m;
+  };
+  function renderRsQuotaBody(quotaMap = {}) {
+    const games = Object.keys(GAMES);
+    $('rsQuotaBody').innerHTML = games.map((g) => {
+      const cells = RS_PLATFORMS.map((p) => {
+        const q = quotaMap[g + '_' + p] || { quota: 0, used: 0 };
+        return '<td><input class="rs-q mono" data-game="' + esc(g) + '" data-platform="' + esc(p) + '" type="number" min="0" max="1000000" step="1" value="' + esc(String(Number(q.quota || 0))) + '" style="width:100%;min-width:70px" /><span class="sub">ใช้แล้ว ' + Number(q.used || 0) + '</span></td>';
+      }).join('');
+      return '<tr><td>' + gameBadge(g) + ' <strong>' + esc(gameMeta(g).label) + '</strong></td>' + cells + '</tr>';
+    }).join('');
+  }
+  function resetResellerForm() {
+    rsEditId = '';
+    $('rsName').value = '';
+    $('rsDiscord').value = '';
+    $('rsNote').value = '';
+    $('rsStatus').value = 'active';
+    $('rsEditHint').textContent = '';
+    renderRsQuotaBody({});
+  }
+  function editReseller(did) {
+    const r = rsList.find((x) => String(x.discord_id) === String(did));
+    if (!r) return;
+    rsEditId = String(r.discord_id);
+    $('rsName').value = r.name || '';
+    $('rsDiscord').value = r.discord_id || '';
+    $('rsNote').value = r.note || '';
+    $('rsStatus').value = r.status === 'suspended' ? 'suspended' : 'active';
+    $('rsEditHint').textContent = 'กำลังแก้ไขร้าน Discord ID ' + r.discord_id;
+    renderRsQuotaBody(rsQuotaMap(r));
+    $('rsName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function collectRsQuotas() {
+    const out = {};
+    document.querySelectorAll('#rsQuotaBody .rs-q').forEach((el) => {
+      const g = el.dataset.game, p = el.dataset.platform;
+      if (!out[g]) out[g] = {};
+      out[g][p] = Math.max(0, Math.floor(Number(el.value) || 0));
+    });
+    return out;
+  }
+  async function loadResellers() {
+    try {
+      const data = await api('/api/admin/resellers');
+      rsList = data.resellers || [];
+      $('resellersBody').innerHTML = rsList.length ? rsList.map((r) => {
+        const qm = rsQuotaMap(r);
+        const qLines = [];
+        for (const g of Object.keys(GAMES)) for (const p of RS_PLATFORMS) {
+          const q = qm[g + '_' + p];
+          if (q && (Number(q.quota) > 0 || Number(q.used) > 0)) qLines.push(gameMeta(g).short + ' ' + RS_PLAT_LABEL[p] + ' ' + Number(q.used || 0) + '/' + Number(q.quota || 0));
+        }
+        const user = customerChip({ discord_id: r.discord_id, discord_username: r.discord_username, discord_display_name: r.discord_display_name, discord_avatar: r.discord_avatar }, true);
+        const active = r.status !== 'suspended';
+        return '<tr>' +
+          '<td><strong>' + esc(r.name || '-') + '</strong>' + (r.note ? '<span class="sub">' + esc(r.note) + '</span>' : '') + '</td>' +
+          '<td>' + user + '<span class="sub mono">' + esc(r.discord_id || '') + '</span></td>' +
+          '<td><span class="badge ' + (active ? 'active' : 'revoked') + '">' + (active ? 'เปิดใช้งาน' : 'ระงับ') + '</span></td>' +
+          '<td class="sub">' + (qLines.length ? qLines.map((x) => esc(x)).join('<br>') : '-') + '</td>' +
+          '<td class="mono">' + Number(r.keys_active || 0) + ' / ' + Number(r.keys_total || 0) + '</td>' +
+          '<td><div class="row" style="gap:4px;flex-wrap:wrap">' +
+            '<button class="btn ghost xs" data-rs-edit="' + esc(r.discord_id) + '">แก้ไข</button>' +
+            '<button class="btn ghost xs" data-rs-keys="' + esc(r.discord_id) + '">ดูคีย์</button>' +
+            '<button class="btn ghost xs" data-rs-status="' + esc(r.discord_id) + '">' + (active ? 'ระงับร้าน' : 'เปิดร้าน') + '</button>' +
+            '<button class="btn ghost xs" data-rs-revoke="' + esc(r.discord_id) + '">ระงับคีย์ทั้งหมด</button>' +
+            '<button class="btn ghost xs" data-rs-unban="' + esc(r.discord_id) + '">ปลดระงับคีย์</button>' +
+            '<button class="btn ghost xs" data-rs-del="' + esc(r.discord_id) + '">ลบร้าน</button>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('') : '<tr><td colspan="6" class="empty">-- ยังไม่มีแผงลูก --</td></tr>';
+    } catch (e) {
+      showToast('โหลดแผงลูกไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    }
+  }
+  $('btnResellersReload').addEventListener('click', () => { loadResellers(); showToast('อัปเดตรายการแผงลูกแล้ว'); });
+  $('btnResellerReset').addEventListener('click', () => { resetResellerForm(); });
+  $('btnResellerSave').addEventListener('click', async () => {
+    const payload = {
+      name: $('rsName').value.trim(),
+      discord_id: $('rsDiscord').value.trim(),
+      note: $('rsNote').value.trim(),
+      status: $('rsStatus').value,
+      quotas: collectRsQuotas()
+    };
+    if (!payload.name) { showToast('กรอกชื่อร้านก่อน', true); return; }
+    if (!payload.discord_id) { showToast('กรอก Discord ID เจ้าของร้านก่อน', true); return; }
+    setLoading(true, 'กำลังบันทึกร้าน...');
+    try {
+      await api('/api/admin/resellers/save', { method: 'POST', body: JSON.stringify(payload) });
+      showToast('บันทึกร้าน ' + payload.name + ' แล้ว');
+      await loadResellers();
+      resetResellerForm();
+    } catch (e) {
+      showToast('บันทึกไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  });
+  $('resellersBody').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const did = btn.dataset.rsEdit || btn.dataset.rsKeys || btn.dataset.rsStatus || btn.dataset.rsRevoke || btn.dataset.rsUnban || btn.dataset.rsDel || '';
+    if (!did) return;
+    if (btn.dataset.rsEdit) { editReseller(did); return; }
+    if (btn.dataset.rsKeys) {
+      try {
+        const data = await api('/api/admin/resellers/keys?discord_id=' + encodeURIComponent(did));
+        const keys = data.keys || [];
+        const r = rsList.find((x) => String(x.discord_id) === String(did));
+        $('rsKeysTitle').textContent = 'คีย์ของร้าน ' + (r?.name || did) + ' (' + keys.length + ')';
+        $('rsKeysBody').innerHTML = keys.length ? keys.map((k) =>
+          '<tr><td class="mono">' + esc(k.key_code) + '</td>' +
+          '<td>' + gameBadges(k) + '</td>' +
+          '<td class="mono">' + esc(k.plan) + '</td>' +
+          '<td class="sub">' + esc(keyPlatformSummary(k)) + '</td>' +
+          '<td><span class="badge ' + (k.status === 'revoked' ? 'revoked' : (Number(k.frozen) === 1 ? 'expired' : esc(k.status))) + '">' + esc(k.status === 'revoked' ? 'ถูกแบน' : Number(k.frozen) === 1 ? 'ถูกระงับ' : k.status) + '</span></td>' +
+          '<td class="sub">' + (k.expires_at ? fmtTs(k.expires_at) : '-') + '</td>' +
+          '<td class="sub">' + esc(k.note || '-') + '</td>' +
+          '<td class="sub">' + fmtTs(k.created_at) + '</td></tr>'
+        ).join('') : '<tr><td colspan="8" class="empty">-- ยังไม่มีคีย์ --</td></tr>';
+        $('rsKeysBox').classList.remove('hidden');
+        $('rsKeysBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) { showToast('โหลดคีย์ร้านไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true); }
+      return;
+    }
+    if (btn.dataset.rsStatus) {
+      const r = rsList.find((x) => String(x.discord_id) === String(did));
+      const next = (r && r.status !== 'suspended') ? 'suspended' : 'active';
+      if (!confirm((next === 'suspended' ? 'ระงับ' : 'เปิดใช้งาน') + 'ร้าน ' + (r?.name || did) + '?')) return;
+      try {
+        await api('/api/admin/resellers/status', { method: 'POST', body: JSON.stringify({ discord_id: did, status: next }) });
+        showToast(next === 'suspended' ? 'ระงับร้านแล้ว (คีย์เดิมยังใช้ได้)' : 'เปิดร้านแล้ว');
+        await loadResellers();
+      } catch (err) { showToast('เปลี่ยนสถานะไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true); }
+      return;
+    }
+    if (btn.dataset.rsRevoke) {
+      if (!confirm('ระงับคีย์ทั้งหมดของร้านนี้? คีย์ลูกค้าที่ใช้อยู่จะใช้งานไม่ได้จนกว่าจะปลดระงับ')) return;
+      setLoading(true, 'กำลังระงับคีย์ทั้งหมด...');
+      try {
+        const r = await api('/api/admin/resellers/revoke-keys', { method: 'POST', body: JSON.stringify({ discord_id: did }) });
+        showToast('ระงับคีย์ทั้งหมดแล้ว ' + Number(r.changed || 0) + ' คีย์');
+        await Promise.all([loadResellers(), loadKeys(), loadLogs()]);
+      } catch (err) { showToast('ระงับคีย์ไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true); }
+      finally { setLoading(false); }
+      return;
+    }
+    if (btn.dataset.rsUnban) {
+      if (!confirm('ปลดระงับคีย์ที่ถูกแบนทั้งหมดของร้านนี้?')) return;
+      setLoading(true, 'กำลังปลดระงับคีย์...');
+      try {
+        const r = await api('/api/admin/resellers/unban-keys', { method: 'POST', body: JSON.stringify({ discord_id: did }) });
+        showToast('ปลดระงับคีย์แล้ว ' + Number(r.changed || 0) + ' คีย์');
+        await Promise.all([loadResellers(), loadKeys(), loadLogs()]);
+      } catch (err) { showToast('ปลดระงับคีย์ไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true); }
+      finally { setLoading(false); }
+      return;
+    }
+    if (btn.dataset.rsDel) {
+      if (!confirm('ลบร้านนี้ออกจากแผงลูก? (คีย์ที่สร้างไว้จะยังอยู่ในระบบ')) return;
+      setLoading(true, 'กำลังลบร้าน...');
+      try {
+        await api('/api/admin/resellers/delete', { method: 'POST', body: JSON.stringify({ discord_id: did }) });
+        showToast('ลบร้านแล้ว');
+        if (rsEditId === did) resetResellerForm();
+        await loadResellers();
+      } catch (err) { showToast('ลบร้านไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true); }
+      finally { setLoading(false); }
+    }
+  });
+  renderRsQuotaBody({});
 
   const HWID_STATUS_TH = { pending: '⏳ รออนุมัติ', approved: '✅ อนุมัติ', denied: '❌ ไม่อนุมัติ' };
   async function loadHwidRequests() {
@@ -4205,7 +4439,8 @@ tbody tr:hover { background: #14202c; }
       $('anaGamesBody').innerHTML = games.length ? games.map((g) => {
         const plat = [];
         if (g.active_pc) plat.push('PC ' + g.active_pc);
-        if (g.active_mobile) plat.push('Mobile ' + g.active_mobile);
+        if (g.active_mobile) plat.push('APK ' + g.active_mobile);
+        if (g.active_ios) plat.push('iOS ' + g.active_ios);
         if (g.active_all) plat.push('ALL ' + g.active_all);
         const rev = Number(g.revenue || 0);
         const pct = Math.round(rev / maxRev * 100);
@@ -4440,9 +4675,11 @@ tbody tr:hover { background: #14202c; }
   const inferLinkPlatform = (label) => {
     const s = String(label || '').trim().toLowerCase();
     if (/^(pc|windows|win)\b/i.test(s)) return 'pc';
-    if (/^(mobile|android|apk|ios|ipa)\b/i.test(s)) return 'mobile';
+    if (/^(ios|ipa)\b/i.test(s)) return 'ios';
+    if (/^(mobile|android|apk)\b/i.test(s)) return 'mobile';
     if (/\b(pc|windows)\b/i.test(s)) return 'pc';
-    if (/\b(mobile|android|apk|ios|ipa)\b/i.test(s)) return 'mobile';
+    if (/\b(ios|ipa)\b/i.test(s)) return 'ios';
+    if (/\b(mobile|android|apk)\b/i.test(s)) return 'mobile';
     return '';
   };
   const gamePlatformAvailable = (game, plat) => {
@@ -4461,7 +4698,7 @@ tbody tr:hover { background: #14202c; }
         const lbl = cb.closest('label');
         if (lbl) lbl.title = !avail
           ? 'ยังไม่มีลิงก์ ' + gamePlatShort(cb.value) + ' ของเกมนี้ในหน้าลิงก์ดาวน์โหลด'
-          : (cb.value === 'pc' ? 'PC (Windows)' : 'Mobile (Android APK)');
+          : (cb.value === 'pc' ? 'PC (Windows)' : cb.value === 'mobile' ? 'Mobile (Android APK)' : 'iOS (IPA)');
       });
     });
   };
@@ -4472,7 +4709,7 @@ tbody tr:hover { background: #14202c; }
       const g = row.dataset.game;
       const plats = [...row.querySelectorAll('.gp-plat:checked')].map((x) => x.value);
       if (!plats.length) return { error: 'เลือกแพลตฟอร์มของเกม ' + gameMeta(g).label + ' อย่างน้อย 1 ช่อง' };
-      map[g] = plats.length === 2 ? '' : plats[0];
+      map[g] = plats.length === 3 ? '' : plats[0];
     }
     return { map };
   };

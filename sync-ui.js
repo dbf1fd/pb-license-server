@@ -9,6 +9,7 @@ const workerPath = path.join(root, 'license-server', 'live-download', 'worker.js
 const uiFiles = [
   { name: 'ADMIN_HTML', html: path.join(root, 'admin.html') },
   { name: 'GET_HTML', html: path.join(root, 'get.html') },
+  { name: 'RESELLER_HTML', html: path.join(root, 'reseller.html') },
 ];
 
 let src = fs.readFileSync(workerPath, 'utf8');

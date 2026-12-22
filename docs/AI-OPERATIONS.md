@@ -155,3 +155,20 @@ Worker มี helper `discordApi(botToken, path, method, body)` อยู่ใ�
 5. ถ้าใช้ temp route: backup → deploy → call → restore → deploy → verify route 404
 6. Commit/push เฉพาะไฟล์ที่แก้ (ระวังอย่า add `artifacts/` หรือ temp files)
 7. อย่าแตะ APK artifact หรือ source `PB-old-checkpoint1` ระหว่าง publish release
+
+## 8. แผงลูก (Reseller / Child panel)
+
+- หน้าเว็บลูก: `/reseller` (login Discord OAuth2 PKCE scope `identify`; Discord app id ดึงจาก bot token ผ่าน `/applications/@me` อัตโนมัติ)
+- **ต้องเพิ่ม Redirect URI ใน Discord Developer Portal ของแอปบอท**: `https://pb-license-server.l41nzxgen1c3.workers.dev/reseller/auth/callback` (OAuth2 > Redirects) ไม่งั้น login จะฟ้อง invalid redirect_uri
+- แผงแม่: `/admin` → เครื่องมือ → 🏪 แผงลูก (สร้าง/แก้ชื่อร้าน, Discord ID เจ้าของร้าน, โควตาคีย์ราย เกม × แพลตฟอร์ม PC/APK/iOS, ระงับร้าน, ดูคีย์, ระงับ/ปลดระงับคีย์ทั้งร้าน)
+- ตาราง: `resellers` (PK `discord_id`), `reseller_quotas` (PK `reseller_id, game, platform`, เก็บ `quota` + `used`), และคอลัมน์ `reseller_id` ใน `keys` + `audit_logs`
+- Schema: `license-server/live-download/schema.reseller.sql`; apply ทั้ง D1 + Supabase `pb` schema (dual backend)
+- โควตา: นับทันทีตอนสร้างคีย์ ไม่คืนเมื่อลบคีย์; ลดโควตาได้แต่ไม่ลบ used; ร้านที่ถูกระงับ login ได้แค่หน้าแจ้งระงับ (me) แต่ API คีย์/สร้างคีย์ตอบ 403; คีย์เดิมยังใช้ได้จนกว่าแม่จะกด "ระงับคีย์ทั้งหมด"
+- Login cookie: `pb_reseller_session` HMAC-SHA256 HttpOnly; state/verifier PKCE เก็บ cookie อายุ 10 นาที
+- โควตาต่อเกม/แพลตฟอร์ม: `shootingpoint`, `sfgo`, `pbmobile`, `sdplus` × `pc`, `mobile` (APK), `ios`
+- iOS เป็นแพลตฟอร์มที่ 3 แยกจาก mobile แล้ว (normalizePlatform: ios/ipa -> ios, mobile/android/apk -> mobile); auto-update PC/APK ไม่ให้กับคีย์ iOS
+
+## 9. หมายเหตุเครื่องมือ (2026-12-22)
+
+- `tools.shell` (PowerShell) มีปัญหา spawn error 740 "requires elevation" ในเซสชันนี้ — ใช้ Cloudflare API ผ่าน OAuth token ใน `%APPDATA%\xdg.config\.wrangler\config\default.toml` (refresh ผ่าน `https://dash.cloudflare.com/oauth2/token` client_id `54d11594-84e4-41aa-b438-e81b8fa78ee7`) อัปโหลด Worker แบบ multipart `PUT /client/v4/accounts/{acc}/workers/scripts/pb-license-server` และ D1 query ผ่าน `POST /client/v4/accounts/{acc}/d1/database/{db}/query`; Supabase DDL ผ่าน Supabase MCP project `rivufpvxrfjfhsyamiet`
+

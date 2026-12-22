@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PB-LICENSE // แผงลูก</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1020; --panel:#111827; --panel2:#162033; --border:#25324a; --text:#e5edf9; --muted:#8fa3bf; --accent:#4f8cff; --ok:#22c55e; --danger:#ef4444; --warn:#f59e0b; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--text); background: radial-gradient(900px 420px at 18% -10%, rgba(79,140,255,.18), transparent 62%), radial-gradient(700px 380px at 100% 0%, rgba(167,139,250,.10), transparent 60%), #0b1020; }
+    a { color:#9cc0ff; }
+    button, input, select, textarea { font: inherit; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 50px; }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+    .brand { font-weight:800; letter-spacing:.02em; font-size:18px; }
+    .brand span { color:var(--muted); font-weight:500; font-size:12px; margin-left:6px; }
+    .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .spacer { flex:1 1 auto; }
+    .card { background:rgba(17,24,39,.92); border:1px solid var(--border); border-radius:14px; overflow:hidden; margin-bottom:14px; box-shadow:0 12px 30px rgba(0,0,0,.22); }
+    .card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-bottom:1px solid var(--border); background:rgba(255,255,255,.02); flex-wrap:wrap; }
+    .card-head h2 { margin:0; font-size:15px; }
+    .card-body { padding:14px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--border); background:var(--panel2); color:var(--text); border-radius:9px; padding:8px 12px; cursor:pointer; text-decoration:none; font-weight:600; font-size:13px; }
+    .btn:hover { border-color:#3b4c6b; background:#1b2840; }
+    .btn.primary { background:var(--accent); border-color:transparent; color:#fff; }
+    .btn.primary:hover { background:#3f7cf0; }
+    .btn.ghost { background:transparent; color:var(--muted); }
+    .btn.ghost:hover { color:var(--text); }
+    .btn.danger { color:#ffb4b4; border-color:rgba(239,68,68,.35); background:rgba(239,68,68,.10); }
+    .btn.xs { padding:5px 9px; font-size:12px; border-radius:7px; }
+    .btn:disabled { opacity:.45; cursor:not-allowed; }
+    label.field { display:grid; gap:5px; font-size:12px; color:var(--muted); }
+    input, select, textarea { background:#0e1628; border:1px solid var(--border); color:var(--text); border-radius:9px; padding:8px 10px; width:100%; }
+    input:focus, select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(79,140,255,.16); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .sub { color:var(--muted); font-size:12px; }
+    .grid2 { display:grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+    .form-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap:12px; align-items:end; }
+    .table-wrap { overflow:auto; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:9px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; }
+    th { color:var(--muted); font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.03em; background:rgba(255,255,255,.02); white-space:nowrap; }
+    tr:last-child td { border-bottom:0; }
+    .empty { text-align:center; color:var(--muted); padding:18px; }
+    .badge { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:99px; border:1px solid var(--border); font-size:11px; font-weight:600; color:var(--muted); }
+    .badge.ok { color:#86efac; border-color:rgba(34,197,94,.35); background:rgba(34,197,94,.10); }
+    .badge.danger { color:#fca5a5; border-color:rgba(239,68,68,.35); background:rgba(239,68,68,.10); }
+    .badge.warn { color:#fcd34d; border-color:rgba(245,158,11,.35); background:rgba(245,158,11,.10); }
+    .msg { border:1px solid var(--border); background:rgba(255,255,255,.025); border-radius:11px; padding:12px; font-size:13px; line-height:1.55; }
+    .msg.err { border-color:rgba(239,68,68,.4); background:rgba(239,68,68,.08); }
+    .msg.warn { border-color:rgba(245,158,11,.4); background:rgba(245,158,11,.08); }
+    .login-wrap { max-width:480px; margin:11vh auto 0; }
+    .login-wrap h1 { margin:0 0 6px; font-size:22px; }
+    .login-wrap p { color:var(--muted); line-height:1.55; }
+    .discord-btn { width:100%; margin-top:10px; padding:12px 14px; border-radius:11px; background:#5865F2; border-color:transparent; color:#fff; font-weight:700; font-size:15px; text-decoration:none; display:flex; justify-content:center; }
+    .discord-btn:hover { background:#4752e8; }
+    .avatar { width:34px; height:34px; border-radius:50%; object-fit:cover; background:#1e2a44; }
+    .hidden { display:none !important; }
+    .quota-cell { min-width:110px; }
+    .quota-cell .used { color:var(--muted); font-size:11px; }
+    .quota-cell .rem { color:#86efac; font-size:11px; }
+    .gen-out { margin-top:12px; white-space:pre-wrap; word-break:break-all; background:#0a1324; border:1px solid var(--border); border-radius:10px; padding:10px; font-size:13px; }
+    .note { color:var(--muted); font-size:12px; line-height:1.5; margin-top:8px; }
+    @media (max-width:700px) { .wrap { padding:14px 10px 40px; } th, td { padding:8px 7px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">PB-LICENSE <span>แผงลูก / ร้านตัวแทน</span></div>
+      <div id="topRight" class="row"></div>
+    </div>
+
+    <div id="loginView" class="card login-wrap hidden">
+      <div class="card-body" style="padding:22px">
+        <h1>🏪 แผงลูก</h1>
+        <p>เข้าสู่ระบบด้วย Discord เพื่อสร้างและจัดการคีย์ของร้านตามโควตาที่แผงแม่ตั้งไว้</p>
+        <div id="loginErr" class="msg err hidden" style="margin-bottom:10px"></div>
+        <a class="discord-btn" href="/reseller/auth/start">🎮 Login with Discord</a>
+        <p class="note">รองรับเฉพาะ Discord ID ที่แผงแม่ลงทะเบียนไว้ในระบบเท่านั้น</p>
+      </div>
+    </div>
+
+    <div id="suspendedView" class="card hidden">
+      <div class="card-body">
+        <div class="msg warn"><strong>⛔ ร้านนี้ถูกระงับการใช้งาน</strong><br>ติดต่อแผงแม่เพื่อเปิดใช้งานอีกครั้ง — คีย์ที่สร้างไว้แล้วยังใช้งานได้ตามปกติ</div>
+        <div style="margin-top:12px"><button class="btn ghost" id="btnLogout2">ออกจากระบบ</button></div>
+      </div>
+    </div>
+
+    <div id="dashView" class="hidden">
+      <div class="card">
+        <div class="card-body">
+          <div class="row" style="justify-content:space-between">
+            <div class="row">
+              <img id="meAvatar" class="avatar" alt="" />
+              <div>
+                <div style="font-weight:800;font-size:18px" id="shopName">-</div>
+                <div class="sub" id="meSub"></div>
+              </div>
+            </div>
+            <div class="row">
+              <span id="meStatus" class="badge ok">เปิดใช้งาน</span>
+              <button class="btn ghost xs" id="btnRefresh">รีเฟรช</button>
+              <button class="btn ghost xs" id="btnLogout">ออกจากระบบ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>📊 โควตาคีย์ของร้าน</h2><span class="sub">ใช้แล้ว / โควตาทั้งหมด</span></div>
+        <div class="card-body table-wrap">
+          <table>
+            <thead><tr><th>เกม</th><th>💻 PC (Windows)</th><th>📱 Mobile (APK)</th><th>🍎 iOS (IPA)</th></tr></thead>
+            <tbody id="quotaBody"><tr><td colspan="4" class="empty">-- กำลังโหลด --</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>🔑 สร้างคีย์ใหม่</h2><span class="sub">เลือกเกม + แพลตฟอร์ม + แพ็กเกจ จำนวนไม่เกินโควตาที่เหลือ</span></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <label class="field"><span>เกม</span><select id="genGame"></select></label>
+            <label class="field"><span>แพลตฟอร์ม</span><select id="genPlatform"></select></label>
+            <label class="field"><span>แพ็กเกจ</span><select id="genPlan"></select></label>
+            <label class="field"><span>จำนวนคีย์</span><input id="genCount" type="number" min="1" max="500" step="1" value="1" /></label>
+            <label class="field" style="grid-column:1/-1"><span>หมายเหตุ (ไม่บังคับ)</span><input id="genNote" maxlength="200" placeholder="เช่น รอบเช้า / ลูกค้า VIP" /></label>
+            <div style="grid-column:1/-1" class="row">
+              <button class="btn primary" id="btnGen">➕ สร้างคีย์</button>
+              <span class="sub" id="genHint"></span>
+            </div>
+          </div>
+          <div id="genOutWrap" class="hidden" style="margin-top:12px">
+            <div class="row" style="justify-content:space-between"><strong>คีย์ที่สร้าง</strong><button class="btn ghost xs" id="btnCopyGen">คัดลอกทั้งหมด</button></div>
+            <div id="genOut" class="gen-out mono"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>🗂 คีย์ของร้าน</h2><span class="sub" id="keysCount"></span></div>
+        <div class="card-body table-wrap">
+          <table>
+            <thead><tr><th>คีย์</th><th>เกม</th><th>แพ็กเกจ</th><th>แพลตฟอร์ม</th><th>สถานะ</th><th>หมดอายุ</th><th>หมายเหตุ</th><th>สร้างเมื่อ</th><th>จัดการ</th></tr></thead>
+            <tbody id="keysBody"><tr><td colspan="9" class="empty">-- กำลังโหลด --</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmtTs = (ts) => { const n = Number(ts || 0); if (!n) return '-'; return new Date(n * 1000).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); };
+    const STATUS_TH = { unused: 'ยังไม่ใช้', active: 'ใช้งานได้', revoked: 'ถูกแบน', expired: 'หมดอายุ' };
+    const LOGIN_ERR_TH = { not_registered: 'ไม่พบ Discord ID นี้ในรายการแผงลูก กรุณาติดต่อแผงแม่', state: 'เซสชัน login หมดอายุ กรุณาลองใหม่', token: 'ยืนยัน Discord ไม่สำเร็จ กรุณาลองใหม่', user: 'อ่านข้อมูล Discord ไม่สำเร็จ', error: 'เกิดข้อผิดพลาดระหว่าง login' };
+    let ME = null;
+    let KEYS = [];
+    const gameLabel = (g) => (ME?.games || []).find((x) => x.key === g)?.label || g || '-';
+    const platLabel = (p) => (ME?.platforms || []).find((x) => x.key === p)?.label || p || 'ทุกแพลตฟอร์ม';
+    const platShort = (p) => (ME?.platforms || []).find((x) => x.key === p)?.short || p || '-';
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, { ...opts, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+      let data = {};
+      try { data = await res.json(); } catch {}
+      if (res.status === 401) { showLogin(); throw new Error('unauthorized'); }
+      if (!res.ok || data.ok === false) { const e = new Error(data.reason || ('HTTP ' + res.status)); e.data = data; throw e; }
+      return data;
+    }
+    function showLogin() {
+      $('dashView').classList.add('hidden');
+      $('suspendedView').classList.add('hidden');
+      $('loginView').classList.remove('hidden');
+      $('topRight').innerHTML = '';
+    }
+    function showSuspended() {
+      $('dashView').classList.add('hidden');
+      $('loginView').classList.add('hidden');
+      $('suspendedView').classList.remove('hidden');
+      $('topRight').innerHTML = '<button class="btn ghost xs" id="btnLogoutTop">ออกจากระบบ</button>';
+      bindLogout();
+    }
+    async function logout() {
+      try { await fetch('/reseller/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
+      location.href = '/reseller';
+    }
+    function bindLogout() {
+      for (const id of ['btnLogout', 'btnLogout2', 'btnLogoutTop']) { const b = $(id); if (b) b.onclick = logout; }
+    }
+    const quotaOf = (game, platform) => {
+      const q = (ME?.quotas || []).find((x) => x.game === game && x.platform === platform);
+      return { quota: Number(q?.quota || 0), used: Number(q?.used || 0) };
+    };
+    function renderMe() {
+      const r = ME.reseller || {};
+      const u = ME.user || {};
+      $('shopName').textContent = r.name || 'ร้านตัวแทน';
+      $('meSub').textContent = (u.display_name || u.username ? '@' + (u.username || u.display_name) + ' · ' : '') + 'Discord ID ' + (r.discord_id || u.id || '');
+      $('meAvatar').src = u.avatar || '';
+      $('meStatus').className = 'badge ' + (r.status === 'suspended' ? 'danger' : 'ok');
+      $('meStatus').textContent = r.status === 'suspended' ? 'ถูกระงับ' : 'เปิดใช้งาน';
+      const enabledGames = new Set(ME.sale_games || []);
+      $('genGame').innerHTML = (ME.games || []).map((g) => '<option value="' + esc(g.key) + '"' + (enabledGames.has(g.key) ? '' : ' disabled') + '>' + esc(g.label) + (enabledGames.has(g.key) ? '' : ' (ปิดขาย)') + '</option>').join('');
+      const firstEnabled = (ME.games || []).find((g) => enabledGames.has(g.key));
+      if (firstEnabled) $('genGame').value = firstEnabled.key;
+      $('genPlatform').innerHTML = (ME.platforms || []).map((p) => '<option value="' + esc(p.key) + '">' + esc(p.label) + '</option>').join('');
+      $('genPlan').innerHTML = (ME.plans || []).map((p) => '<option value="' + esc(p.key) + '">' + esc(p.label) + ' (' + esc(p.key) + ')</option>').join('');
+      $('btnGen').disabled = !firstEnabled;
+      const qrows = (ME.games || []).map((g) => {
+        const cells = (ME.platforms || []).map((p) => {
+          const q = quotaOf(g.key, p.key);
+          const rem = Math.max(0, q.quota - q.used);
+          return '<td class="quota-cell"><strong class="mono">' + q.used + ' / ' + q.quota + '</strong><div class="' + (rem > 0 ? 'rem' : 'used') + '">เหลือ ' + rem + ' คีย์</div></td>';
+        }).join('');
+        return '<tr><td><strong>' + esc(g.label) + '</strong>' + (enabledGames.has(g.key) ? '' : ' <span class="badge warn">ปิดขาย</span>') + '</td>' + cells + '</tr>';
+      }).join('');
+      $('quotaBody').innerHTML = qrows || '<tr><td colspan="4" class="empty">-- ยังไม่มีโควตา --</td></tr>';
+      updateGenHint();
+    }
+    function updateGenHint() {
+      if (!ME) return;
+      const g = $('genGame').value, p = $('genPlatform').value;
+      const q = quotaOf(g, p);
+      const rem = Math.max(0, q.quota - q.used);
+      const enabledGames = new Set(ME.sale_games || []);
+      $('genHint').textContent = !enabledGames.has(g) ? 'เกมนี้ปิดการขายอยู่' : ('เหลือ ' + rem + ' คีย์ (' + q.used + '/' + q.quota + ')');
+    }
+    function renderKeys() {
+      $('keysCount').textContent = KEYS.length + ' คีย์';
+      $('keysBody').innerHTML = KEYS.length ? KEYS.map((k) => {
+        const frozen = Number(k.frozen) === 1;
+        const revoked = k.status === 'revoked';
+        const now = Math.floor(Date.now() / 1000);
+        const expired = !revoked && !frozen && k.expires_at && Number(k.expires_at) <= now;
+        const badge = revoked ? '<span class="badge danger">ถูกแบน</span>' : frozen ? '<span class="badge warn">ถูกระงับ</span>' : expired ? '<span class="badge warn">หมดอายุ</span>' : '<span class="badge ok">' + esc(STATUS_TH[k.status] || k.status) + '</span>';
+        const platform = k.platform ? platShort(k.platform) : 'ทุกแพลตฟอร์ม';
+        return '<tr>' +
+          '<td class="mono">' + esc(k.key_code) + '</td>' +
+          '<td>' + esc(gameLabel(k.game)) + '</td>' +
+          '<td class="mono">' + esc(k.plan) + '</td>' +
+          '<td>' + esc(platform) + '</td>' +
+          '<td>' + badge + '</td>' +
+          '<td class="sub">' + (k.expires_at ? fmtTs(k.expires_at) : (k.plan === 'lifetime' ? 'ถาวร' : '-')) + '</td>' +
+          '<td class="sub">' + esc(k.note || '-') + '</td>' +
+          '<td class="sub">' + fmtTs(k.created_at) + '</td>' +
+          '<td><div class="row" style="gap:4px;flex-wrap:wrap">' +
+            '<button class="btn ghost xs" data-key-copy="' + esc(k.key_code) + '">คัดลอก</button>' +
+            '<button class="btn ghost xs" data-key-note="' + esc(k.key_code) + '">แก้หมายเหตุ</button>' +
+            (revoked
+              ? '<button class="btn ghost xs" data-key-unban="' + esc(k.key_code) + '">ปลดระงับ</button>'
+              : '<button class="btn ghost xs" data-key-revoke="' + esc(k.key_code) + '">ระงับ</button>') +
+            '<button class="btn danger xs" data-key-del="' + esc(k.key_code) + '">ลบ</button>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('') : '<tr><td colspan="9" class="empty">-- ยังไม่มีคีย์ --</td></tr>';
+    }
+    async function loadMe() {
+      ME = await api('/api/reseller/me');
+      if ((ME.reseller || {}).status === 'suspended') { showSuspended(); return false; }
+      $('loginView').classList.add('hidden');
+      $('suspendedView').classList.add('hidden');
+      $('dashView').classList.remove('hidden');
+      const u = ME.user || {};
+      $('topRight').innerHTML = '<span class="sub">' + esc(ME.reseller?.name || '') + '</span>' + (u.avatar ? '<img class="avatar" src="' + esc(u.avatar) + '" alt="" />' : '');
+      renderMe();
+      return true;
+    }
+    async function loadKeys() {
+      const data = await api('/api/reseller/keys');
+      KEYS = data.keys || [];
+      renderKeys();
+    }
+    async function refreshAll() {
+      try {
+        if (await loadMe()) await loadKeys();
+      } catch (e) { if (e.message !== 'unauthorized') alert('โหลดข้อมูลไม่สำเร็จ: ' + e.message); }
+    }
+    $('btnGen').addEventListener('click', async () => {
+      const payload = {
+        game: $('genGame').value,
+        platform: $('genPlatform').value,
+        plan: $('genPlan').value,
+        count: Math.max(1, Math.floor(Number($('genCount').value) || 1)),
+        note: $('genNote').value.trim()
+      };
+      $('btnGen').disabled = true;
+      try {
+        const r = await api('/api/reseller/keys/generate', { method: 'POST', body: JSON.stringify(payload) });
+        const list = r.keys || [];
+        $('genOutWrap').classList.remove('hidden');
+        $('genOut').textContent = list.join('\n');
+        $('genNote').value = '';
+        await loadMe();
+        await loadKeys();
+      } catch (e) {
+        const d = e.data || {};
+        if (e.message === 'quota_exceeded') alert('โควตาไม่พอ: เหลือ ' + (d.remaining ?? 0) + ' คีย์ (ใช้แล้ว ' + (d.used ?? 0) + '/' + (d.quota ?? 0) + ')');
+        else if (e.message === 'game_not_on_sale') alert('เกมนี้ปิดการขายอยู่');
+        else if (e.message === 'reseller_suspended') { alert('ร้านถูกระงับการใช้งาน'); showSuspended(); }
+        else alert('สร้างคีย์ไม่สำเร็จ: ' + e.message);
+      } finally { $('btnGen').disabled = false; updateGenHint(); }
+    });
+    $('btnCopyGen').addEventListener('click', () => {
+      const t = $('genOut').textContent || '';
+      if (t) navigator.clipboard?.writeText(t).catch(() => {});
+    });
+    $('keysBody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button'); if (!btn) return;
+      const code = btn.dataset.keyCopy || btn.dataset.keyNote || btn.dataset.keyRevoke || btn.dataset.keyUnban || btn.dataset.keyDel || '';
+      if (!code) return;
+      if (btn.dataset.keyCopy) { navigator.clipboard?.writeText(code).catch(() => {}); return; }
+      if (btn.dataset.keyNote) {
+        const cur = KEYS.find((k) => k.key_code === code)?.note || '';
+        const note = prompt('หมายเหตุสำหรับคีย์ ' + code, cur);
+        if (note === null) return;
+        try { await api('/api/reseller/keys/note', { method: 'POST', body: JSON.stringify({ key: code, note }) }); await loadKeys(); } catch (err) { alert('บันทึกไม่สำเร็จ: ' + err.message); }
+        return;
+      }
+      if (btn.dataset.keyRevoke) {
+        if (!confirm('ระงับคีย์ ' + code + '? ลูกค้าจะใช้งานไม่ได้จนกว่าจะปลดระงับ')) return;
+        try { await api('/api/reseller/keys/revoke', { method: 'POST', body: JSON.stringify({ key: code }) }); await loadKeys(); } catch (err) { alert('ระงับไม่สำเร็จ: ' + err.message); }
+        return;
+      }
+      if (btn.dataset.keyUnban) {
+        if (!confirm('ปลดระงับคีย์ ' + code + '?')) return;
+        try { await api('/api/reseller/keys/unban', { method: 'POST', body: JSON.stringify({ key: code }) }); await loadKeys(); } catch (err) { alert('ปลดระงับไม่สำเร็จ: ' + err.message); }
+        return;
+      }
+      if (btn.dataset.keyDel) {
+        if (!confirm('ลบคีย์ ' + code + ' ออกจากระบบถาวร? (โควตาไม่คืน)')) return;
+        try { await api('/api/reseller/keys/delete', { method: 'POST', body: JSON.stringify({ key: code }) }); await loadKeys(); await loadMe(); } catch (err) { alert('ลบไม่สำเร็จ: ' + err.message); }
+      }
+    });
+    $('genGame').addEventListener('change', updateGenHint);
+    $('genPlatform').addEventListener('change', updateGenHint);
+    $('btnRefresh').addEventListener('click', refreshAll);
+    bindLogout();
+    const qs = new URLSearchParams(location.search);
+    const loginErr = qs.get('login_error');
+    if (loginErr) { $('loginErr').textContent = LOGIN_ERR_TH[loginErr] || ('Login ไม่สำเร็จ: ' + loginErr); $('loginErr').classList.remove('hidden'); }
+    refreshAll();
+  </script>
+</body>
+</html>
