@@ -110,6 +110,22 @@
     .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
     .content { padding: 18px 24px 40px; width: 100%; max-width: none; }
     .keys-table { min-width: 720px; }
+    .ana-grid { display: grid; grid-template-columns: minmax(300px, 360px) 1fr; gap: 16px; align-items: start; }
+    .donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .donut { width: 158px; height: 158px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; background: var(--border); }
+    .donut-center { width: 104px; height: 104px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; align-content: center; text-align: center; line-height: 1.2; padding: 8px; }
+    .donut-center b { font-size: 14px; font-weight: 800; }
+    .donut-center span { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+    .ana-legend { flex: 1 1 140px; min-width: 140px; display: grid; gap: 7px; }
+    .ana-legend-row { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+    .ana-legend-row i { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+    .ana-legend-row span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ana-legend-row b { font-variant-numeric: tabular-nums; }
+    .ana-share { display: flex; align-items: center; gap: 7px; }
+    .ana-share .bar { margin-top: 0; max-width: 72px; }
+    .ana-share span { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; width: 42px; text-align: right; }
+    table.data tr.total-row td { background: var(--surface-2); font-weight: 700; border-top: 1px solid var(--border); }
+    @media (max-width: 1100px) { .ana-grid { grid-template-columns: 1fr; } }
     .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
     .page-head h1 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
     .page-head p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
@@ -312,6 +328,7 @@
         <button class="nav-item active" data-page="overview"><span class="ico" data-icon="grid"></span> ภาพรวม</button>
         <button class="nav-item" data-page="create"><span class="ico" data-icon="plus"></span> สร้างคีย์</button>
         <button class="nav-item" data-page="keys"><span class="ico" data-icon="key"></span> คีย์ของร้าน <span class="badge-count" id="navKeysCount">0</span></button>
+        <button class="nav-item" data-page="analytics"><span class="ico" data-icon="chart"></span> วิเคราะห์</button>
       </nav>
       <div class="sidebar-footer">
         <button class="btn-logout" id="btnLogout"><span data-icon="logout"></span> ออกจากระบบ</button>
@@ -391,6 +408,39 @@
             </div>
           </div>
         </section>
+
+        <section class="page hidden" data-page="analytics">
+          <div class="page-head">
+            <div><h1>วิเคราะห์รายได้</h1><p>รายได้ขายของแต่ละเกมและยอดรวม (ประเมินจากจำนวนคีย์ที่สร้าง × ราคาแพ็กเกจ)</p></div>
+            <button class="btn xs" id="btnAnaRefresh"><span data-icon="refresh"></span> รีเฟรช</button>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="stat-label">รายได้รวม</div><div class="stat-val" id="stRev" style="color: var(--accent)">0 ฿</div><div class="stat-sub">ทุกเกม</div></div>
+            <div class="stat"><div class="stat-label">รายได้ 30 วันล่าสุด</div><div class="stat-val" id="stRev30">0 ฿</div><div class="stat-sub">ตามวันที่สร้าง/เปิดใช้คีย์</div></div>
+            <div class="stat"><div class="stat-label">คีย์ทั้งหมด</div><div class="stat-val" id="stAnaKeys">0</div><div class="stat-sub">ทุกสถานะ</div></div>
+            <div class="stat"><div class="stat-label">คีย์ใช้งานได้</div><div class="stat-val" id="stAnaActive" style="color: var(--ok)">0</div><div class="stat-sub">ไม่หมดอายุ / ไม่ถูกแบน</div></div>
+          </div>
+          <div class="ana-grid">
+            <div class="card">
+              <div class="card-head"><h2>สัดส่วนรายได้ตามเกม</h2><span class="sub">ตามรายได้</span></div>
+              <div class="card-body">
+                <div class="donut-wrap">
+                  <div class="donut" id="anaDonut"><div class="donut-center"><b id="anaDonutVal">0 ฿</b><span>รายได้รวม</span></div></div>
+                  <div class="ana-legend" id="anaLegend"></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>รายได้ขายของแต่ละเกม</h2><span class="sub" id="anaTotalLabel">รวม 0 ฿</span></div>
+              <div class="table-wrap">
+                <table class="data" style="min-width: 520px">
+                  <thead><tr><th>เกม</th><th>คีย์</th><th>ใช้งานได้</th><th>รายได้</th><th>30 วัน</th><th>สัดส่วน</th></tr></thead>
+                  <tbody id="anaBody"><tr class="empty-row"><td colspan="6">กำลังโหลด...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -436,6 +486,7 @@
       play: '<polygon points="6 4 20 12 6 20 6 4"/>',
       trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/>',
       copy: '<rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+      chart: '<line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/>',
       gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.5 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.24.6.81 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.7 0-1.27.4-1.51 1z"/>'
     };
     function svgIcon(name, cls) {
@@ -448,7 +499,7 @@
     }
 
     const LOGIN_ERR_TH = { not_registered: 'ไม่พบ Discord ID นี้ในรายการแผงลูก กรุณาติดต่อแผงแม่', state: 'เซสชัน login หมดอายุ กรุณาลองใหม่', token: 'ยืนยัน Discord ไม่สำเร็จ กรุณาลองใหม่', user: 'อ่านข้อมูล Discord ไม่สำเร็จ', error: 'เกิดข้อผิดพลาดระหว่าง login' };
-    const PAGE_TITLE = { overview: 'ภาพรวม', create: 'สร้างคีย์', keys: 'คีย์ของร้าน' };
+    const PAGE_TITLE = { overview: 'ภาพรวม', create: 'สร้างคีย์', keys: 'คีย์ของร้าน', analytics: 'วิเคราะห์' };
     let ME = null;
     let KEYS = [];
     let activePage = 'overview';
@@ -632,6 +683,7 @@
       $('pageTitle').textContent = PAGE_TITLE[page] || page;
       closeSidebar();
       if (page === 'keys') renderKeys();
+      if (page === 'analytics') loadAnalytics();
       if (page === 'overview') updateStats();
     }
     $('sidebarNav').addEventListener('click', (e) => {
@@ -639,6 +691,7 @@
       if (b) switchPage(b.dataset.page);
     });
     $('btnRefresh').addEventListener('click', () => refreshAll());
+    $('btnAnaRefresh').addEventListener('click', () => { loadAnalytics(); toast('อัปเดตวิเคราะห์แล้ว', 'ok'); });
 
     function updateStats() {
       if (!ME) return;
@@ -875,6 +928,55 @@
       if (act === 'delete-do') { (async () => { await runAction('/api/reseller/keys/delete', { key: code }, 'ลบคีย์แล้ว'); await loadMe(); })(); return; }
     });
 
+    const GAME_HEX = { shootingpoint: '#7c3aed', sfgo: '#2563eb', pbmobile: '#059669', sdplus: '#d97706' };
+    const fmtMoney = (n) => Math.round(Number(n || 0)).toLocaleString('th-TH') + ' ฿';
+    async function loadAnalytics() {
+      try {
+        const data = await api('/api/reseller/analytics');
+        const t = data.totals || {};
+        const games = data.games || [];
+        $('stRev').textContent = fmtMoney(t.revenue);
+        $('stRev30').textContent = fmtMoney(t.revenue_30d);
+        $('stAnaKeys').textContent = Number(t.keys_total || 0).toLocaleString('th-TH');
+        $('stAnaActive').textContent = Number(t.keys_active || 0).toLocaleString('th-TH');
+        $('anaDonutVal').textContent = fmtMoney(t.revenue);
+        $('anaTotalLabel').textContent = 'รวม ' + fmtMoney(t.revenue);
+        const total = Number(t.revenue || 0);
+        let acc = 0;
+        const stops = [];
+        const legend = [];
+        for (const g of games) {
+          const rev = Number(g.revenue || 0);
+          const color = GAME_HEX[g.game] || '#64748b';
+          if (total > 0 && rev > 0) {
+            const start = acc / total * 100;
+            acc += rev;
+            const end = acc / total * 100;
+            stops.push(color + ' ' + start.toFixed(2) + '% ' + end.toFixed(2) + '%');
+          }
+          legend.push('<div class="ana-legend-row"><i style="background:' + color + '"></i><span>' + esc(g.label || g.game) + '</span><b>' + fmtMoney(rev) + '</b><span class="sub">(' + Number(g.share || 0).toFixed(1) + '%)</span></div>');
+        }
+        $('anaDonut').style.background = stops.length ? 'conic-gradient(' + stops.join(', ') + ')' : 'var(--border)';
+        $('anaLegend').innerHTML = legend.join('') || '<div class="sub">-- ยังไม่มีข้อมูล --</div>';
+        $('anaBody').innerHTML = games.length ? games.map((g) => {
+          const rev = Number(g.revenue || 0);
+          const share = Number(g.share || 0);
+          const color = GAME_HEX[g.game] || '#64748b';
+          const plans = (g.plans || []).map((p) => planLabel(p.plan) + ' ×' + p.count).join(' · ');
+          return '<tr>' +
+            '<td><div class="cell-stack"><span class="pill game-' + (GAME_HEX[g.game] ? g.game : 'default') + '"><i class="pill-dot"></i>' + esc(g.label || g.game) + '</span>' + (plans ? '<span class="sub">' + esc(plans) + '</span>' : '') + '</div></td>' +
+            '<td class="mono">' + Number(g.keys_total || 0).toLocaleString('th-TH') + '</td>' +
+            '<td class="mono">' + Number(g.keys_active || 0).toLocaleString('th-TH') + '</td>' +
+            '<td class="mono" style="font-weight:700">' + fmtMoney(rev) + '</td>' +
+            '<td class="mono sub">' + fmtMoney(g.revenue_30d) + '</td>' +
+            '<td><div class="ana-share"><div class="bar"><i style="width:' + Math.min(100, share) + '%;background:' + color + '"></i></div><span>' + share.toFixed(1) + '%</span></div></td>' +
+          '</tr>';
+        }).join('') + '<tr class="total-row"><td>รวมทุกเกม</td><td class="mono">' + Number(t.keys_total || 0).toLocaleString('th-TH') + '</td><td class="mono">' + Number(t.keys_active || 0).toLocaleString('th-TH') + '</td><td class="mono">' + fmtMoney(t.revenue) + '</td><td class="mono">' + fmtMoney(t.revenue_30d) + '</td><td class="mono">100%</td></tr>'
+          : '<tr class="empty-row"><td colspan="6">-- ยังไม่มีข้อมูล --</td></tr>';
+      } catch (e) {
+        if (e.message !== 'unauthorized') toast('โหลดวิเคราะห์ไม่สำเร็จ: ' + e.message, 'err');
+      }
+    }
     async function loadMe() {
       ME = await api('/api/reseller/me');
       if ((ME.reseller || {}).status === 'suspended') { showSuspended(); return false; }
@@ -891,7 +993,10 @@
     }
     async function refreshAll() {
       try {
-        if (await loadMe()) await loadKeys();
+        if (await loadMe()) {
+          await loadKeys();
+          if (activePage === 'analytics') await loadAnalytics();
+        }
       } catch (e) { if (e.message !== 'unauthorized') toast('โหลดข้อมูลไม่สำเร็จ: ' + e.message, 'err'); }
     }
 
