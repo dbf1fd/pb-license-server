@@ -109,7 +109,7 @@
     .crumb b { color: var(--text); font-weight: 600; }
     .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
     .content { padding: 18px 24px 40px; width: 100%; max-width: none; }
-    .keys-table { min-width: 720px; }
+    .keys-table { min-width: 840px; }
     .ana-grid { display: grid; grid-template-columns: minmax(300px, 360px) 1fr; gap: 16px; align-items: start; }
     .donut-wrap { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
     .ana-donut { width: 158px; height: 158px; flex: 0 0 auto; display: grid; place-items: center; color: var(--text); align-self: center; }
@@ -403,9 +403,9 @@
             </div>
             <div class="table-wrap">
               <table class="data keys-table">
-                <colgroup><col style="width:21%" /><col style="width:18%" /><col style="width:13%" /><col style="width:10%" /><col style="width:14%" /><col style="width:14%" /><col style="width:104px" /></colgroup>
-                <thead><tr><th>คีย์</th><th>เกม / แพ็กเกจ</th><th>แพลตฟอร์ม</th><th>สถานะ</th><th>หมดอายุ</th><th>หมายเหตุ</th><th style="width:104px">จัดการ</th></tr></thead>
-                <tbody id="keysList"><tr class="empty-row"><td colspan="7">กำลังโหลด...</td></tr></tbody>
+                <colgroup><col style="width:19%" /><col style="width:16%" /><col style="width:11%" /><col style="width:9%" /><col style="width:13%" /><col style="width:12%" /><col style="width:11%" /><col style="width:104px" /></colgroup>
+                <thead><tr><th>คีย์</th><th>เกม / แพ็กเกจ</th><th>แพลตฟอร์ม</th><th>สถานะ</th><th>HWID</th><th>หมดอายุ</th><th>หมายเหตุ</th><th style="width:104px">จัดการ</th></tr></thead>
+                <tbody id="keysList"><tr class="empty-row"><td colspan="8">กำลังโหลด...</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -684,6 +684,7 @@
     const platLabel = (p) => (ME?.platforms || []).find((x) => x.key === p)?.label || p || 'ทุกแพลตฟอร์ม';
     const platShort = (p) => (ME?.platforms || []).find((x) => x.key === p)?.short || p || 'ทุกแพลตฟอร์ม';
     const planLabel = (p) => (ME?.plans || []).find((x) => x.key === p)?.label || p || '-';
+    const shortHwid = (v) => { const s = String(v || '').trim(); if (!s) return ''; return s.length > 20 ? s.slice(0, 12) + '…' + s.slice(-4) : s; };
     const gamePill = (g) => {
       const known = ['shootingpoint', 'sfgo', 'pbmobile', 'sdplus'].includes(String(g || '')) ? String(g) : 'default';
       return '<span class="pill game-' + known + '"><i class="pill-dot"></i>' + esc(gameLabel(g)) + '</span>';
@@ -806,11 +807,11 @@
           if (sf === 'active' && (Number(k.frozen) === 1 || (k.expires_at && Number(k.expires_at) <= now))) return false;
         }
         if (!q) return true;
-        return [k.key_code, k.note, k.plan, k.game, k.platform, gameLabel(k.game), platShort(k.platform)].some((v) => String(v || '').toLowerCase().includes(q));
+        return [k.key_code, k.note, k.plan, k.game, k.platform, k.hwid, gameLabel(k.game), platShort(k.platform)].some((v) => String(v || '').toLowerCase().includes(q));
       });
       $('keysCount').textContent = list.length + ' / ' + all.length + ' คีย์';
       if (!list.length) {
-        $('keysList').innerHTML = '<tr class="empty-row"><td colspan="7">' + (all.length ? '-- ไม่พบคีย์ตามตัวกรอง --' : '-- ยังไม่มีคีย์ --') + '</td></tr>';
+        $('keysList').innerHTML = '<tr class="empty-row"><td colspan="8">' + (all.length ? '-- ไม่พบคีย์ตามตัวกรอง --' : '-- ยังไม่มีคีย์ --') + '</td></tr>';
         updateStats();
         return;
       }
@@ -821,6 +822,7 @@
           '<td><div class="cell-stack">' + gamePill(k.game) + '<span class="pill plan-pill">' + esc(planLabel(k.plan)) + '</span></div></td>' +
           '<td>' + platPill(k.platform) + '</td>' +
           '<td>' + keyBadge(k) + '</td>' +
+          '<td class="mono sub" title="' + esc(k.hwid || '') + '">' + (k.hwid ? esc(shortHwid(k.hwid)) + (Number(k.hwid_lock) === 0 ? '<div style="color:var(--warn)">ไม่ล็อก HWID</div>' : '') : '<span class="muted-dash">ยังไม่ผูก</span>') + '</td>' +
           '<td class="sub">' + esc(expires) + '</td>' +
           '<td class="sub note-cell">' + (k.note ? esc(k.note) : '<span class="muted-dash">-</span>') + '</td>' +
           '<td><div class="row-actions">' +
@@ -844,6 +846,7 @@
         '<div class="mono" style="font-weight:700;font-size:13px;word-break:break-all">' + esc(k.key_code) + '</div>' +
         '<div class="sub" style="margin-top:6px">' + gamePill(k.game) + ' <span class="pill plan-pill">' + esc(planLabel(k.plan)) + '</span> ' + platPill(k.platform) + '</div>' +
         '<div class="sub" style="margin-top:3px">หมดอายุ: ' + esc(expires) + (locked ? ' · ล็อก HWID' : ' · ไม่ล็อก HWID') + '</div>' +
+        '<div class="sub" style="margin-top:3px;word-break:break-all">HWID: <span class="mono">' + (k.hwid ? esc(k.hwid) : 'ยังไม่ผูก') + '</span></div>' +
       '</div>';
       const body = info +
         '<div class="action-grid icon-actions">' +
