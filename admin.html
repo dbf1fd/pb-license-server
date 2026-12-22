@@ -2016,6 +2016,8 @@ img, svg, video, canvas { max-width: 100%; }
           <div id="bulkKeyBar" class="hidden" style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--border);background:rgba(91,150,255,.07);flex-wrap:wrap">
             <span id="bulkKeyCount" class="sub"></span>
             <button id="btnBulkExtend" class="btn primary xs">⏱ เพิ่มเวลาที่เลือก</button>
+            <select id="bulkReseller" aria-label="เลือกแผงลูกปลายทาง" style="width:auto;min-height:28px;font-size:11.5px;padding:3px 7px"><option value="">-- เลือกแผงลูก --</option></select>
+            <button id="btnBulkAssignReseller" class="btn xs">🏪 ย้ายไปแผงลูก</button>
             <button id="btnBulkClear" class="btn ghost xs">ล้างที่เลือก</button>
             <span class="sub">จะแจ้งเตือนเจ้าของแต่ละคีย์ทาง Discord DM</span>
           </div>
@@ -2623,6 +2625,7 @@ img, svg, video, canvas { max-width: 100%; }
     admin_reseller_revoke_keys: 'แผงแม่: ระงับคีย์ทั้งร้าน',
     admin_reseller_unban_keys: 'แผงแม่: ปลดระงับคีย์ทั้งร้าน',
     admin_download_blocked: 'แผงแม่: ตั้งค่างดดาวน์โหลด',
+    admin_reseller_assign: 'แผงแม่: ย้ายคีย์ไปแผงลูก',
   };
   const TAB_META = {
     dash: ['ภาพรวมระบบ', 'สถิติคีย์ กิจกรรม และโควตา Cloudflare'],
@@ -2902,10 +2905,24 @@ img, svg, video, canvas { max-width: 100%; }
     $('stRevoked').textContent = allKeys.filter((k) => k.status === 'revoked' || Number(k.frozen) === 1).length;
   }
 
+  async function loadBulkResellerOptions() {
+    try {
+      const data = await api('/api/admin/resellers');
+      const sel = $('bulkReseller');
+      if (!sel) return;
+      const prev = sel.value;
+      const list = data.resellers || [];
+      sel.innerHTML = '<option value="">-- เลือกแผงลูก --</option>' +
+        list.map((r) => '<option value="' + esc(r.discord_id) + '">' + esc(r.name || 'ร้าน') + ' (' + esc(r.discord_username ? '@' + r.discord_username : r.discord_id) + ')</option>').join('') +
+        '<option value="__mother__">— เอาออกจากแผงลูก (แผงแม่) —</option>';
+      if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+    } catch {}
+  }
   async function loadKeys() {
     const data = await api('/api/admin/keys');
     allKeys = data.keys || [];
     renderKeys();
+    loadBulkResellerOptions();
   }
   $('btnSyncGameRoles').addEventListener('click', async () => {
     if (!confirm('ซิงค์ยศเกม Discord จากฐานข้อมูลคีย์ทั้งหมด?\n(สร้างยศถ้ายังไม่มี + เพิ่ม/ลบยศตามเกมที่ลูกค้ามี)')) return;
@@ -3592,6 +3609,25 @@ img, svg, video, canvas { max-width: 100%; }
       await Promise.all([loadKeys(), loadLogs()]).catch(() => {});
       syncBulkKeyBar();
       showToast('เพิ่มเวลาไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  });
+  $('btnBulkAssignReseller').addEventListener('click', async () => {
+    const keys = [...selectedKeys];
+    if (!keys.length) return;
+    const sel = $('bulkReseller');
+    const target = sel ? sel.value : '';
+    if (!target) { showToast('เลือกแผงลูกปลายทางก่อน', true); return; }
+    const opt = sel.options[sel.selectedIndex];
+    const label = target === '__mother__' ? 'แผงแม่ (เอาออกจากแผงลูก)' : (opt ? opt.textContent : target);
+    if (!confirm('ย้ายคีย์ที่เลือก ' + keys.length + ' คีย์ ไปยัง: ' + label + ' ?')) return;
+    setLoading(true, 'กำลังย้ายคีย์ไปแผงลูก...');
+    try {
+      const r = await api('/api/admin/keys/reseller', { method: 'POST', body: JSON.stringify({ keys, reseller_id: target }) });
+      selectedKeys.clear();
+      await Promise.all([loadKeys(), loadLogs()]);
+      showToast('ย้ายคีย์ไป ' + label + ' แล้ว ' + Number(r.changed || 0) + ' คีย์');
+    } catch (err) {
+      showToast('ย้ายคีย์ไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true);
     } finally { setLoading(false); }
   });
   function renderKeys() {
