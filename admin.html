@@ -1525,6 +1525,80 @@ tbody tr:hover { background: #14202c; }
 .cust-btn.compact .cust-name { font-size: 11.5px; }
 #customerModal .cust-profile { margin-bottom: 0; }
 </style>
+<style id="ux-responsive-fix">
+/* ===== responsive hardening (mobile) ===== */
+img, svg, video, canvas { max-width: 100%; }
+.table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.card, .card-body, .card-head, .field, .form-grid, .stats, .dash { min-width: 0; }
+.card-head { flex-wrap: wrap; }
+.row, .form-actions { flex-wrap: wrap; }
+.field > input, .field > select, .field > textarea { max-width: 100%; min-width: 0; }
+.toolbar-title, .toolbar-left { min-width: 0; }
+.toolbar h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.overlay { padding: 12px; }
+.modal-card { max-height: calc(100dvh - 24px); overflow-y: auto; }
+.game-plat-row { flex-wrap: wrap; }
+.gp-plats { flex-wrap: wrap; flex-shrink: 1; }
+@media (max-width: 900px) {
+  .subtabs { display: flex; flex-wrap: nowrap; overflow-x: auto; width: 100%; max-width: 100%; -webkit-overflow-scrolling: touch; }
+  .subtab { flex: 0 0 auto; }
+  .toolbar-left { gap: 8px; }
+  .login-card { padding: 22px 18px !important; }
+  .bot-side { max-height: 260px; }
+  .panel-list { max-height: 220px; }
+  .dl-row { grid-template-columns: 1fr !important; }
+  .bb-row { grid-template-columns: 20px minmax(0, 1fr) !important; }
+  .bb-row > *:nth-child(n+3) { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  main { padding: 10px 10px 34px !important; }
+  .toolbar { height: 52px !important; padding: 0 10px !important; gap: 8px !important; flex-wrap: nowrap !important; }
+  .toolbar h1 { font-size: 15px !important; }
+  .card-head { padding: 10px 12px !important; gap: 6px; }
+  .card-body { padding: 12px !important; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .stat { padding: 9px 10px !important; }
+  .stat-val { font-size: 18px !important; }
+  .dash { gap: 8px !important; }
+  .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .dash-kpis .kpi-l { white-space: normal; line-height: 1.2; }
+  .quick-bar { padding: 7px 8px !important; gap: 6px !important; }
+  .quick-bar .qb-label { width: 100%; }
+  .range-bar { flex-wrap: wrap; gap: 6px !important; padding: 7px 8px !important; }
+  .range-bar .segmented { margin-left: 0; }
+  .heatmap { gap: 3px !important; overflow-x: auto; }
+  .hm-cal-day { min-height: 48px !important; padding: 4px 3px !important; }
+  .hm-cal-date { font-size: 10px !important; }
+  .hm-cal-total { font-size: 9px !important; }
+  .hm-cal-bars { height: 14px !important; }
+  table { font-size: 11.5px !important; }
+  th, td { padding: 8px 9px !important; }
+  #viewKeys table { min-width: 1080px; }
+  .form-grid { grid-template-columns: 1fr !important; }
+  .orders-form { grid-template-columns: 1fr !important; }
+  .modal-card { width: 100% !important; max-height: calc(100dvh - 16px) !important; padding: 14px !important; border-radius: 12px !important; }
+  .overlay { padding: 8px !important; }
+  .toast { left: 10px; right: 10px; bottom: 10px; max-width: none; }
+  .login-gate { padding: 12px !important; }
+  .login-card { padding: 22px 16px !important; border-radius: 14px !important; }
+  .login-card h1 { font-size: 19px !important; }
+  .panel-editor, .bot-console { grid-template-columns: 1fr !important; }
+  .panel-savebar { justify-content: stretch; }
+  .panel-savebar .btn { flex: 1 1 auto; }
+  .tpl-grid { grid-template-columns: 1fr 1fr !important; }
+  .subtabs { margin-bottom: 10px; }
+  .subtab { padding: 6px 10px; font-size: 11px; }
+  .game-plat-row { padding: 9px 10px !important; align-items: flex-start !important; }
+  .gp-plats { width: 100%; }
+  .gp-plats label { flex: 1 1 auto; justify-content: center; }
+  .dl-row { gap: 6px; }
+  .quick-btn { min-height: 30px; font-size: 11px; padding: 0 9px; }
+}
+@media (max-width: 380px) {
+  .stats { grid-template-columns: 1fr !important; }
+  .tpl-grid { grid-template-columns: 1fr !important; }
+}
+</style>
 </head>
 <body>
   <div id="orderDetailModal" class="overlay hidden" style="z-index:70">
