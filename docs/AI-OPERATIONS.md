@@ -158,13 +158,13 @@ Worker มี helper `discordApi(botToken, path, method, body)` อยู่ใ�
 
 ## 8. แผงลูก (Reseller / Child panel)
 
-- หน้าเว็บลูก: `/reseller` — เข้าสู่ระบบด้วยการกรอก **Discord ID** แล้ว POST `/reseller/auth/login`; ระบบตรวจว่า Discord ID ตรงกับแถวใน `resellers` ที่แผงแม่ตั้งค่าไว้หรือไม่ แล้วออก cookie signed `pb_reseller_session` (ไม่ใช้ OAuth2 แล้ว)
-- หมายเหตุความปลอดภัย: login ด้วย Discord ID อย่างเดียว ใครรู้ ID ร้านสามารถเข้าแผงลูกได้ — ถ้าต้องการความปลอดภัยขึ้นค่อยเพิ่มรหัส/OTP ภายหลัง
+- หน้าเว็บลูก: `/reseller` — Login with Discord OAuth2 PKCE (scope `identify`); app id ดึงจาก bot token ผ่าน `/applications/@me` อัตโนมัติ
+- **ต้องเพิ่ม Redirect URI ใน Discord Developer Portal ของแอป Nexus_Bot (id `1555970692812505099`) → OAuth2 → Redirects**: `https://pb-license-server.l41nzxgen1c3.workers.dev/reseller/auth/callback` — ถ้าไม่เพิ่ม Discord จะตอบ invalid redirect_uri
 - แผงแม่: `/admin` → เครื่องมือ → 🏪 แผงลูก (สร้าง/แก้ชื่อร้าน, Discord ID เจ้าของร้าน, โควตาคีย์ราย เกม × แพลตฟอร์ม PC/APK/iOS, ระงับร้าน, ดูคีย์, ระงับ/ปลดระงับคีย์ทั้งร้าน)
 - ตาราง: `resellers` (PK `discord_id`), `reseller_quotas` (PK `reseller_id, game, platform`, เก็บ `quota` + `used`), และคอลัมน์ `reseller_id` ใน `keys` + `audit_logs`
 - Schema: `license-server/live-download/schema.reseller.sql`; apply ทั้ง D1 + Supabase `pb` schema (dual backend)
 - โควตา: นับทันทีตอนสร้างคีย์ ไม่คืนเมื่อลบคีย์; ลดโควตาได้แต่ไม่ลบ used; ร้านที่ถูกระงับ login ได้แค่หน้าแจ้งระงับ (me) แต่ API คีย์/สร้างคีย์ตอบ 403; คีย์เดิมยังใช้ได้จนกว่าแม่จะกด "ระงับคีย์ทั้งหมด"
-- Login cookie: `pb_reseller_session` HMAC-SHA256 HttpOnly อายุ 7 วัน; route login อยู่ที่ `POST /reseller/auth/login` (`{discord_id}`), logout `POST /reseller/auth/logout`
+- Login cookie: `pb_reseller_session` HMAC-SHA256 HttpOnly อายุ 7 วัน; PKCE state/verifier เก็บ cookie อายุ 10 นาที; routes: `GET /reseller/auth/start`, `GET /reseller/auth/callback`, `POST /reseller/auth/logout`
 - โควตาต่อเกม/แพลตฟอร์ม: `shootingpoint`, `sfgo`, `pbmobile`, `sdplus` × `pc`, `mobile` (APK), `ios`
 - iOS เป็นแพลตฟอร์มที่ 3 แยกจาก mobile แล้ว (normalizePlatform: ios/ipa -> ios, mobile/android/apk -> mobile); auto-update PC/APK ไม่ให้กับคีย์ iOS
 

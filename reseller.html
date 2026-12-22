@@ -74,11 +74,10 @@
     <div id="loginView" class="card login-wrap hidden">
       <div class="card-body" style="padding:22px">
         <h1>🏪 แผงลูก</h1>
-        <p>กรอก Discord ID ของร้านเพื่อสร้างและจัดการคีย์ตามโควตาที่แผงแม่ตั้งไว้</p>
+        <p>เข้าสู่ระบบด้วย Discord เพื่อสร้างและจัดการคีย์ของร้านตามโควตาที่แผงแม่ตั้งไว้</p>
         <div id="loginErr" class="msg err hidden" style="margin-bottom:10px"></div>
-        <label class="field"><span>Discord ID เจ้าของร้าน</span><input id="loginDiscordId" class="mono" inputmode="numeric" autocomplete="username" placeholder="123456789012345678" /></label>
-        <button class="btn primary" id="btnLogin" style="width:100%;margin-top:10px;padding:12px 14px;border-radius:11px;font-size:15px">🏪 เข้าสู่แผงลูก</button>
-        <p class="note">กรอก Discord ID ที่แผงแม่ลงทะเบียนไว้ให้ร้านนี้ — ระบบตรวจตรงกับรายการแผงลูกเท่านั้น</p>
+        <a class="discord-btn" href="/reseller/auth/start">🎮 Login with Discord</a>
+        <p class="note">รองรับเฉพาะ Discord ID ที่แผงแม่ลงทะเบียนไว้ในระบบเท่านั้น</p>
       </div>
     </div>
 
@@ -157,7 +156,7 @@
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmtTs = (ts) => { const n = Number(ts || 0); if (!n) return '-'; return new Date(n * 1000).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); };
     const STATUS_TH = { unused: 'ยังไม่ใช้', active: 'ใช้งานได้', revoked: 'ถูกแบน', expired: 'หมดอายุ' };
-    const LOGIN_ERR_TH = { not_registered: 'ไม่พบ Discord ID นี้ในรายการแผงลูก กรุณาติดต่อแผงแม่', invalid_discord_id: 'Discord ID ต้องเป็นตัวเลข 15-25 หลัก', login_error: 'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่' };
+    const LOGIN_ERR_TH = { not_registered: 'ไม่พบ Discord ID นี้ในรายการแผงลูก กรุณาติดต่อแผงแม่', state: 'เซสชัน login หมดอายุ กรุณาลองใหม่', token: 'ยืนยัน Discord ไม่สำเร็จ กรุณาลองใหม่', user: 'อ่านข้อมูล Discord ไม่สำเร็จ', error: 'เกิดข้อผิดพลาดระหว่าง login' };
     let ME = null;
     let KEYS = [];
     const gameLabel = (g) => (ME?.games || []).find((x) => x.key === g)?.label || g || '-';
@@ -340,22 +339,6 @@
     $('genPlatform').addEventListener('change', updateGenHint);
     $('btnRefresh').addEventListener('click', refreshAll);
     bindLogout();
-    async function loginById() {
-      const did = $('loginDiscordId').value.trim();
-      if (!did) { $('loginErr').textContent = 'กรอก Discord ID ก่อน'; $('loginErr').classList.remove('hidden'); return; }
-      $('btnLogin').disabled = true;
-      try {
-        const res = await fetch('/reseller/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ discord_id: did }) });
-        const j = await res.json().catch(() => ({}));
-        if (!res.ok || !j.ok) throw new Error(j.reason || ('HTTP ' + res.status));
-        location.href = '/reseller';
-      } catch (e) {
-        $('loginErr').textContent = LOGIN_ERR_TH[e.message] || ('เข้าสู่ระบบไม่สำเร็จ: ' + e.message);
-        $('loginErr').classList.remove('hidden');
-      } finally { $('btnLogin').disabled = false; }
-    }
-    $('btnLogin').addEventListener('click', loginById);
-    $('loginDiscordId').addEventListener('keydown', (e) => { if (e.key === 'Enter') loginById(); });
     const qs = new URLSearchParams(location.search);
     const loginErr = qs.get('login_error');
     if (loginErr) { $('loginErr').textContent = LOGIN_ERR_TH[loginErr] || ('Login ไม่สำเร็จ: ' + loginErr); $('loginErr').classList.remove('hidden'); }
