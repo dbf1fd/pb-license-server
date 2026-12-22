@@ -1668,6 +1668,12 @@ img, svg, video, canvas { max-width: 100%; }
   #hmDayModal .day-hour-chart { height: 170px; }
 }
 </style>
+<style id="ux-dl-block">
+.chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border-2); border-radius: 99px; padding: 4px 10px; font-size: 11.5px; cursor: pointer; background: rgba(255,255,255,.025); color: var(--text); }
+.chip:hover { border-color: var(--accent); background: rgba(47,129,247,.10); }
+.chip input { margin: 0; min-height: 0; }
+.dl-block-badge { margin-left: 6px; }
+</style>
 </head>
 <body>
   <div id="orderDetailModal" class="overlay hidden" style="z-index:70">
@@ -2028,12 +2034,30 @@ img, svg, video, canvas { max-width: 100%; }
       <section id="viewReleases" class="hidden">
         <div class="card">
           <div class="card-head">
+            <h2>งดให้ดาวน์โหลดชั่วคราว</h2>
+            <span class="hint">ติ๊กเกมที่ต้องการงดดาวน์โหลด — มีผลกับหน้า /get, ปุ่มดาวน์โหลดใน Discord และลิงก์ดาวน์โหลดทั้งหมด</span>
+          </div>
+          <div class="card-body">
+            <div class="row" id="dlBlockedWrap" style="gap:14px;flex-wrap:wrap">
+              <label class="chip"><input type="checkbox" id="dlBlockGame_shootingpoint" value="shootingpoint" /> ShootingPoint</label>
+              <label class="chip"><input type="checkbox" id="dlBlockGame_sfgo" value="sfgo" /> Special Force GO</label>
+              <label class="chip"><input type="checkbox" id="dlBlockGame_pbmobile" value="pbmobile" /> PBMobile.ch (INDO)</label>
+              <label class="chip"><input type="checkbox" id="dlBlockGame_sdplus" value="sdplus" /> SDPLUS (SF Plus)</label>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button id="btnSaveDlBlocked" class="btn primary xs" type="button">💾 บันทึกการงดดาวน์โหลด</button>
+              <span id="dlBlockedMsg" class="sub"></span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
             <h2>ลิงก์ดาวน์โหลดลูกค้า (/get)</h2>
             <span class="hint">PC / Mobile ล่าสุดดึงจาก GitHub Releases อัตโนมัติแล้ว · ลิงก์ด้านล่างเป็นลิงก์เสริม/กำหนดเอง เลือกแพลตฟอร์มของแต่ละลิงก์ได้</span>
           </div>
           <div class="card-body" style="display:grid;gap:18px">
             <div class="dl-group">
-              <div class="dl-head"><span class="badge" style="color:#fff;border-color:transparent;background:#8b5cf6">PB</span> ShootingPoint</div>
+              <div class="dl-head"><span class="badge" style="color:#fff;border-color:transparent;background:#8b5cf6">PB</span> ShootingPoint <span class="badge revoked dl-block-badge hidden" data-dl-block-badge="shootingpoint">⏸ งดดาวน์โหลด</span></div>
               <div id="dlRows_shootingpoint" class="dl-rows"></div>
               <div class="row">
                 <button class="btn ghost xs" data-add-dl="shootingpoint">+ เพิ่มลิงก์</button>
@@ -2041,7 +2065,7 @@ img, svg, video, canvas { max-width: 100%; }
               </div>
             </div>
             <div class="dl-group">
-              <div class="dl-head"><span class="badge" style="color:#fff;border-color:transparent;background:#1f5fc0">SFGO</span> Special Force GO</div>
+              <div class="dl-head"><span class="badge" style="color:#fff;border-color:transparent;background:#1f5fc0">SFGO</span> Special Force GO <span class="badge revoked dl-block-badge hidden" data-dl-block-badge="sfgo">⏸ งดดาวน์โหลด</span></div>
               <div id="dlRows_sfgo" class="dl-rows"></div>
               <div class="row">
                 <button class="btn ghost xs" data-add-dl="sfgo">+ เพิ่มลิงก์</button>
@@ -2049,7 +2073,7 @@ img, svg, video, canvas { max-width: 100%; }
               </div>
             </div>
             <div class="dl-group">
-              <div class="dl-head"><span class="badge" style="color:#fff;border-color:transparent;background:#22c55e">PBM</span> PBMobile.ch (INDO)</div>
+              <div class="dl-head"><span class="badge" style="color:#fff;border-color:transparent;background:#22c55e">PBM</span> PBMobile.ch (INDO) <span class="badge revoked dl-block-badge hidden" data-dl-block-badge="pbmobile">⏸ งดดาวน์โหลด</span></div>
               <div id="dlRows_pbmobile" class="dl-rows"></div>
               <div class="row">
                 <button class="btn ghost xs" data-add-dl="pbmobile">+ เพิ่มลิงก์</button>
@@ -2057,7 +2081,7 @@ img, svg, video, canvas { max-width: 100%; }
               </div>
             </div>
             <div class="dl-group">
-              <div class="dl-head"><span class="badge" style="color:#fff;border-color:transparent;background:#e8a33a">SDPLUS</span> SDPLUS (SF Plus)</div>
+              <div class="dl-head"><span class="badge" style="color:#fff;border-color:transparent;background:#e8a33a">SDPLUS</span> SDPLUS (SF Plus) <span class="badge revoked dl-block-badge hidden" data-dl-block-badge="sdplus">⏸ งดดาวน์โหลด</span></div>
               <div id="dlRows_sdplus" class="dl-rows"></div>
               <div class="row">
                 <button class="btn ghost xs" data-add-dl="sdplus">+ เพิ่มลิงก์</button>
@@ -2910,8 +2934,18 @@ img, svg, video, canvas { max-width: 100%; }
       </div>`).join('');
   }
 
+  function renderDlBlocked(list) {
+    const blocked = new Set(Array.isArray(list) ? list : []);
+    for (const g of DL_GAMES) {
+      const cb = $('dlBlockGame_' + g);
+      if (cb) cb.checked = blocked.has(g);
+      const badge = document.querySelector('[data-dl-block-badge="' + g + '"]');
+      if (badge) badge.classList.toggle('hidden', !blocked.has(g));
+    }
+  }
   async function loadDownloadLinks() {
     const data = await api('/api/admin/download-links');
+    renderDlBlocked(data.blocked_games || []);
     const byGame = { shootingpoint: [], sfgo: [], pbmobile: [], sdplus: [] };
     const avail = {};
     for (const l of data.links || []) {
@@ -5087,6 +5121,21 @@ img, svg, video, canvas { max-width: 100%; }
       showToast('บันทึกลิงก์ของ ' + gameMeta(game).label + ' แล้ว');
     } catch (err) {
       $('gameDlMsg').textContent = '[ERR] ' + (REASON_TH[err.message] || err.message);
+      showToast('บันทึกไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true);
+    } finally { setLoading(false); }
+  });
+
+  $('btnSaveDlBlocked').addEventListener('click', async () => {
+    const list = DL_GAMES.filter((g) => $('dlBlockGame_' + g)?.checked);
+    setLoading(true, 'กำลังบันทึกการงดดาวน์โหลด...');
+    try {
+      const r = await api('/api/admin/download-links/blocked', { method: 'POST', body: JSON.stringify({ blocked_games: list }) });
+      renderDlBlocked(r.blocked_games || list);
+      const label = (r.blocked_games || list).map((g) => gameMeta(g).label).join(', ') || 'ไม่มี (เปิดดาวน์โหลดทุกเกม)';
+      $('dlBlockedMsg').textContent = '[OK] งดดาวน์โหลด: ' + label;
+      showToast('บันทึกการงดดาวน์โหลดแล้ว');
+    } catch (err) {
+      $('dlBlockedMsg').textContent = '[ERR] ' + (REASON_TH[err.message] || err.message);
       showToast('บันทึกไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true);
     } finally { setLoading(false); }
   });
