@@ -2,258 +2,333 @@
 <html lang="th">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>PB-LICENSE // แผงลูก</title>
   <style>
-    :root { color-scheme: dark; --bg:#080d19; --panel:#101827; --panel2:#152036; --panel3:#1b2a46; --border:#24324b; --border2:#314563; --text:#e8f0fb; --muted:#8da2bd; --accent:#4f8cff; --accent2:#7c5cff; --ok:#34d399; --warn:#fbbf24; --danger:#f87171; --radius:16px; }
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e5e9f0;
+      --border-2: #d5dce6;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 14px rgba(15, 23, 42, .035);
+      --radius: 12px;
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { min-height: 100%; }
-    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--text); background:
-      radial-gradient(900px 460px at 12% -12%, rgba(79,140,255,.22), transparent 62%),
-      radial-gradient(760px 420px at 100% 0%, rgba(124,92,255,.16), transparent 60%),
-      radial-gradient(700px 500px at 50% 118%, rgba(52,211,153,.08), transparent 62%), var(--bg); }
-    a { color:#9cc0ff; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
     button, input, select, textarea { font: inherit; }
-    button { -webkit-appearance:none; }
-    .hidden { display:none !important; }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 14px 48px; }
-    .app-header { position: sticky; top:0; z-index:30; backdrop-filter: blur(16px); background: rgba(8,13,25,.82); border-bottom: 1px solid rgba(36,50,75,.72); }
-    .app-header-inner { max-width:1120px; margin:0 auto; padding: 11px 14px; display:flex; align-items:center; gap:10px; }
-    .brand { display:flex; align-items:center; gap:9px; font-weight:800; letter-spacing:.01em; }
-    .brand-mark { width:30px; height:30px; border-radius:10px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display:grid; place-items:center; font-size:15px; box-shadow: 0 6px 18px rgba(79,140,255,.35); }
-    .brand small { display:block; color:var(--muted); font-size:10px; font-weight:500; margin-top:1px; }
-    .header-right { margin-left:auto; display:flex; align-items:center; gap:7px; }
-    .avatar { width:34px; height:34px; border-radius:50%; object-fit:cover; background:#1e2a44; border:1px solid var(--border2); flex:0 0 auto; }
-    .avatar.fallback { display:inline-flex; align-items:center; justify-content:center; font-weight:800; color:#fff; background: linear-gradient(135deg,#334f7d,#24385a); }
-    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--border); background:var(--panel2); color:var(--text); border-radius:10px; padding:9px 12px; cursor:pointer; font-weight:650; font-size:13px; transition: transform .08s, border-color .15s, background .15s; white-space:nowrap; }
-    .btn:hover { border-color:var(--border2); background:var(--panel3); }
-    .btn:active { transform: scale(.97); }
-    .btn.primary { background: linear-gradient(135deg, var(--accent), #3d74e8); border-color:transparent; color:#fff; box-shadow: 0 8px 22px rgba(79,140,255,.28); }
-    .btn.ghost { background:transparent; color:var(--muted); border-color:transparent; }
-    .btn.ghost:hover { background:rgba(255,255,255,.05); color:var(--text); }
-    .btn.danger { color:#ffc2c2; border-color:rgba(248,113,113,.34); background:rgba(248,113,113,.10); }
-    .btn.warn { color:#ffe2a0; border-color:rgba(251,191,36,.32); background:rgba(251,191,36,.09); }
-    .btn.ok { color:#b9f6df; border-color:rgba(52,211,153,.32); background:rgba(52,211,153,.09); }
-    .btn.xs { padding:6px 9px; font-size:12px; border-radius:9px; }
-    .btn.icon { width:36px; height:36px; padding:0; border-radius:11px; }
-    .btn:disabled { opacity:.45; cursor:not-allowed; transform:none; }
-    label.field { display:grid; gap:6px; font-size:12px; color:var(--muted); }
-    input, select, textarea { background:#0b1425; border:1px solid var(--border); color:var(--text); border-radius:10px; padding:10px 11px; width:100%; outline:none; }
-    input:focus, select:focus, textarea:focus { border-color:var(--accent); box-shadow: 0 0 0 3px rgba(79,140,255,.16); }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .sub { color:var(--muted); font-size:12px; }
-    .card { background: linear-gradient(180deg, rgba(21,32,54,.92), rgba(16,24,39,.94)); border:1px solid var(--border); border-radius: var(--radius); overflow:hidden; box-shadow: 0 14px 34px rgba(0,0,0,.22); }
-    .card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 15px; border-bottom:1px solid rgba(36,50,75,.75); flex-wrap:wrap; }
-    .card-head h2 { margin:0; font-size:15px; }
-    .card-body { padding:15px; }
-    .badge { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:99px; border:1px solid var(--border); font-size:11px; font-weight:650; color:var(--muted); background:rgba(255,255,255,.025); white-space:nowrap; }
-    .badge.ok { color:#a7f3d0; border-color:rgba(52,211,153,.32); background:rgba(52,211,153,.09); }
-    .badge.warn { color:#fde68a; border-color:rgba(251,191,36,.32); background:rgba(251,191,36,.09); }
-    .badge.danger { color:#fecaca; border-color:rgba(248,113,113,.32); background:rgba(248,113,113,.09); }
-    .badge.info { color:#bfdbfe; border-color:rgba(79,140,255,.32); background:rgba(79,140,255,.09); }
-    .badge.purple { color:#ddd6fe; border-color:rgba(124,92,255,.35); background:rgba(124,92,255,.10); }
-    .msg { border:1px solid var(--border); background:rgba(255,255,255,.025); border-radius:12px; padding:12px 13px; font-size:13px; line-height:1.55; }
-    .msg.err { border-color:rgba(248,113,113,.4); background:rgba(248,113,113,.08); color:#fecaca; }
-    .msg.warn { border-color:rgba(251,191,36,.4); background:rgba(251,191,36,.08); color:#fde68a; }
-    .login-area { min-height: calc(100vh - 54px); display:grid; place-items:center; padding: 22px 14px; }
-    .login-card { width:min(440px,100%); padding:26px; }
-    .login-card h1 { margin:0 0 6px; font-size:22px; }
-    .login-card p { color:var(--muted); line-height:1.6; margin:0 0 15px; font-size:13px; }
-    .discord-btn { width:100%; padding:13px 15px; border-radius:12px; background:#5865F2; color:#fff; font-weight:750; font-size:15px; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow: 0 10px 24px rgba(88,101,242,.28); }
-    .discord-btn:hover { background:#4b57e8; }
-    .login-note { color:var(--muted); font-size:11.5px; line-height:1.5; margin-top:12px; text-align:center; }
-    .suspended-card { max-width:560px; margin: 9vh auto 0; padding:22px; }
-    .shop-hero { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin: 16px 0 12px; }
-    .shop-hero .avatar { width:46px; height:46px; }
-    .shop-name { font-size:19px; font-weight:800; line-height:1.2; }
-    .shop-sub { color:var(--muted); font-size:12px; margin-top:3px; }
-    .tabs { display:flex; gap:6px; padding:6px; background: rgba(16,24,39,.86); border:1px solid var(--border); border-radius: 15px; margin: 12px 0 14px; overflow-x:auto; position: sticky; top: 57px; z-index:22; backdrop-filter: blur(14px); box-shadow: 0 8px 22px rgba(0,0,0,.18); }
-    .tab-btn { flex: 1 1 0; min-width: 104px; border:1px solid transparent; background:transparent; color:var(--muted); border-radius: 11px; padding: 10px 11px; cursor:pointer; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; gap:6px; transition:.15s; }
-    .tab-btn:hover { color:var(--text); background:rgba(255,255,255,.035); }
-    .tab-btn.active { background: linear-gradient(180deg, #263a5f, #1a2a46); color:#fff; border-color: rgba(130,170,255,.18); box-shadow: inset 0 0 0 1px rgba(255,255,255,.03), 0 4px 14px rgba(0,0,0,.22); }
-    .tab-btn .count { font-size:10px; padding:1px 6px; border-radius:99px; background:rgba(255,255,255,.1); color:var(--text); }
-    .pane { animation: fadeIn .18s ease; }
-    @keyframes fadeIn { from { opacity:.4; transform: translateY(3px); } to { opacity:1; transform:none; } }
-    .quota-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
-    .quota-card { background: rgba(16,24,39,.85); border:1px solid var(--border); border-radius: 14px; padding:13px; }
-    .quota-title { display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:750; margin-bottom:11px; }
-    .quota-plats { display:grid; grid-template-columns: repeat(3,1fr); gap:8px; }
-    .quota-plat { background: rgba(11,20,37,.82); border:1px solid var(--border); border-radius: 11px; padding:9px; min-width:0; }
-    .quota-plat .pl { font-size:10.5px; color:var(--muted); font-weight:700; }
-    .quota-plat .qv { font-family: ui-monospace, monospace; font-weight:800; font-size:15px; margin:3px 0 5px; }
-    .quota-plat .rem { font-size:10.5px; color:var(--muted); }
-    .quota-plat .rem.on { color:#a7f3d0; }
-    .bar { height:5px; border-radius:99px; background: rgba(255,255,255,.08); overflow:hidden; margin:5px 0 6px; }
-    .bar > i { display:block; height:100%; border-radius:99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
-    .bar.full > i { background: linear-gradient(90deg, #f59e0b, #ef4444); }
-    .gen-grid { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:12px; align-items:end; }
-    .gen-grid .span-all { grid-column: 1 / -1; }
-    @media (max-width:760px) { .gen-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-    @media (max-width:460px) { .gen-grid { grid-template-columns: 1fr; } }
-    .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
-    .toolbar input { flex:1 1 190px; }
-    .toolbar select { flex:0 0 150px; width:auto; }
-    .keys-list { display:grid; gap:10px; }
-    .key-card { background: rgba(16,24,39,.88); border:1px solid var(--border); border-radius: 14px; padding:12px 13px; }
-    .key-card.is-revoked { border-color: rgba(248,113,113,.26); }
-    .key-card.is-frozen { border-color: rgba(251,191,36,.28); }
-    .key-card-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
-    .key-code { font-weight:800; font-size:14px; letter-spacing:.01em; word-break:break-all; }
-    .key-meta { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-bottom:7px; }
-    .key-note { font-size:12px; color:#b9c8dc; background: rgba(11,20,37,.65); border:1px solid rgba(36,50,75,.65); border-radius:9px; padding:6px 8px; margin-bottom:9px; word-break:break-word; }
-    .key-actions { display:flex; gap:6px; flex-wrap:wrap; }
-    .empty-state { text-align:center; color:var(--muted); padding:32px 14px; border:1px dashed var(--border); border-radius:14px; font-size:13px; }
-    .modal-overlay { position:fixed; inset:0; z-index:80; background: rgba(2,6,14,.68); backdrop-filter: blur(6px); display:flex; align-items:center; justify-content:center; padding:18px; }
-    .modal-card { width:min(520px,100%); max-height: min(82vh, 720px); display:flex; flex-direction:column; background: linear-gradient(180deg, #17243b, #101827); border:1px solid var(--border2); border-radius: 18px; box-shadow: 0 26px 70px rgba(0,0,0,.55); overflow:hidden; }
-    .modal-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 16px; border-bottom:1px solid var(--border); }
-    .modal-head h3 { margin:0; font-size:15px; }
-    .modal-close { width:32px; height:32px; border:0; border-radius:9px; background:rgba(255,255,255,.05); color:var(--muted); cursor:pointer; font-size:16px; }
-    .modal-close:hover { color:#fff; background:rgba(255,255,255,.1); }
-    .modal-body { padding:15px 16px; overflow:auto; }
-    .modal-foot { padding:12px 16px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
-    .action-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:8px; margin-top:10px; }
-    .action-grid .btn { justify-content:flex-start; padding:11px 12px; }
-    .modal-keybox { border:1px solid var(--border); background: rgba(11,20,37,.72); border-radius:12px; padding:11px; margin-bottom:10px; }
-    .quick-row { display:flex; gap:7px; flex-wrap:wrap; margin:8px 0 12px; }
-    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .keys-pre { white-space:pre-wrap; word-break:break-all; background:#091222; border:1px solid var(--border); border-radius:11px; padding:11px; font-size:12.5px; line-height:1.65; max-height:260px; overflow:auto; }
-    .toast { position:fixed; left:50%; bottom:22px; transform: translate(-50%, 16px); opacity:0; pointer-events:none; z-index:120; padding:10px 14px; border-radius:12px; background:#18243a; border:1px solid var(--border2); color:var(--text); font-size:13px; font-weight:600; box-shadow:0 12px 32px rgba(0,0,0,.45); transition:.22s; max-width:calc(100vw - 28px); text-align:center; }
-    .toast.show { opacity:1; transform: translate(-50%, 0); }
-    .toast.err { border-color: rgba(248,113,113,.45); color:#fecaca; background:#2a151a; }
-    .toast.ok { border-color: rgba(52,211,153,.4); color:#bbf7d0; background:#10241e; }
-    @media (max-width:620px) {
-      .wrap { padding: 0 10px 78px; }
-      .app-header-inner { padding: 10px 12px; }
-      .brand small { display:none; }
-      .tabs { position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); top: auto; margin:0; z-index:40; border-radius: 17px; padding: 6px; background: rgba(13,21,36,.94); box-shadow: 0 14px 36px rgba(0,0,0,.5); }
-      .tab-btn { flex-direction:column; gap:2px; font-size:11px; padding:8px 6px; min-width:0; border-radius:12px; }
-      .tab-btn .ti { font-size:16px; line-height:1; }
-      .tab-btn .count { display:none; }
-      .shop-hero { margin-top:12px; }
-      .shop-name { font-size:17px; }
-      .card-body { padding:13px; }
-      .quota-plats { gap:6px; }
-      .quota-plat { padding:7px; }
-      .quota-plat .qv { font-size:13.5px; }
-      .modal-overlay { padding:0; align-items:flex-end; }
-      .modal-card { width:100%; max-height: 88vh; border-radius: 20px 20px 0 0; border-bottom:0; padding-bottom: env(safe-area-inset-bottom); animation: sheetUp .2s ease; }
-      @keyframes sheetUp { from { transform: translateY(18px); opacity:.6; } to { transform:none; opacity:1; } }
+    .sub { color: var(--muted); font-size: 12px; }
+
+    /* sidebar */
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; width: 260px; z-index: 60;
+      background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 21px 20px 18px; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+    .brand-name { font-weight: 800; font-size: 15px; letter-spacing: -.01em; line-height: 1.2; }
+    .brand-tag { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .shop-box { margin: 0 14px 14px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #e2e8f0; border: 1px solid var(--border); flex: 0 0 auto; }
+    .avatar.fallback { display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent); background: var(--accent-soft); }
+    .shop-name { font-weight: 700; font-size: 13px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+    .shop-sub { color: var(--muted); font-size: 11px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+    .nav-label { padding: 6px 22px 6px; color: #94a3b8; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+    .nav { padding: 0 12px; display: flex; flex-direction: column; gap: 3px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; color: #475569; font-weight: 600; font-size: 13px; border: 0; background: transparent; width: 100%; text-align: left; }
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); }
+    .nav-item .ico { width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 15px; }
+    .nav-item .badge-count { margin-left: auto; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: #e2e8f0; color: #475569; }
+    .nav-item.active .badge-count { background: #dbeafe; color: var(--accent); }
+    .sidebar-footer { margin-top: auto; padding: 14px; border-top: 1px solid var(--border); }
+    .btn-logout { width: 100%; display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: #475569; font-weight: 600; font-size: 13px; }
+    .btn-logout:hover { background: var(--danger-soft); border-color: #fecaca; color: var(--danger); }
+
+    /* main */
+    .main { margin-left: 260px; min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar { position: sticky; top: 0; z-index: 30; height: 64px; background: rgba(255,255,255,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 0 24px; }
+    .menu-btn { display: none; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); align-items: center; justify-content: center; font-size: 17px; color: #475569; }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb b { color: var(--text); font-weight: 600; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .content { padding: 24px; width: 100%; max-width: 1440px; }
+    .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .page-head h1 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+    .page-head p { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; }
+
+    /* buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; border-radius: 8px; border: 1px solid var(--border-2); background: var(--surface); color: #334155; font-weight: 600; font-size: 13px; transition: .14s; white-space: nowrap; }
+    .btn:hover { background: var(--surface-2); border-color: #cbd5e1; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 5px rgba(37,99,235,.2); }
+    .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+    .btn.ghost:hover { background: var(--surface-2); color: var(--text); }
+    .btn.danger { border-color: #fecaca; background: var(--danger-soft); color: var(--danger); }
+    .btn.danger:hover { background: #fee2e2; }
+    .btn.warn { border-color: #fde68a; background: var(--warn-soft); color: var(--warn); }
+    .btn.ok { border-color: #a7f3d0; background: var(--ok-soft); color: var(--ok); }
+    .btn.xs { padding: 5px 8px; font-size: 12px; border-radius: 7px; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    /* cards */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden; }
+    .card-head { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .card-head h2 { margin: 0; font-size: 14px; font-weight: 700; }
+    .card-body { padding: 20px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+    .stat-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .stat-val { font-size: 23px; font-weight: 800; letter-spacing: -.02em; margin-top: 5px; }
+    .stat-sub { color: var(--muted); font-size: 11.5px; margin-top: 4px; }
+
+    /* tables */
+    .table-wrap { overflow-x: auto; }
+    table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data th { text-align: left; padding: 10px 20px; background: var(--surface-2); color: var(--muted); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    table.data td { padding: 14px 20px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    table.data tr:last-child td { border-bottom: 0; }
+    table.data tbody tr:hover { background: #fbfcfe; }
+    .empty-row td { text-align: center; color: var(--muted); padding: 32px 20px !important; }
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; border: 1px solid var(--border); background: var(--surface-2); color: #475569; white-space: nowrap; }
+    .badge.ok { color: var(--ok); background: var(--ok-soft); border-color: #a7f3d0; }
+    .badge.warn { color: var(--warn); background: var(--warn-soft); border-color: #fde68a; }
+    .badge.danger { color: var(--danger); background: var(--danger-soft); border-color: #fecaca; }
+    .badge.info { color: var(--accent); background: var(--accent-soft); border-color: #bfdbfe; }
+    .game-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12.5px; }
+    .q-cell { min-width: 125px; }
+    .q-num { font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .q-rem { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+    .bar { height: 5px; width: 100%; max-width: 120px; background: #eef2f7; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+    .bar.full > i { background: var(--warn); }
+    .key-code { font-weight: 700; font-size: 12.5px; color: var(--text); word-break: break-all; }
+    .row-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .note-cell { max-width: 220px; color: var(--muted); font-size: 12px; word-break: break-word; }
+
+    /* forms */
+    label.field { display: grid; gap: 6px; font-size: 12px; font-weight: 600; color: #475569; }
+    input, select, textarea { width: 100%; background: var(--surface); border: 1px solid var(--border-2); color: var(--text); border-radius: 8px; padding: 9px 11px; font-size: 13px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+    input::placeholder { color: #94a3b8; }
+    .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; align-items: end; }
+    .form-grid .span-all { grid-column: 1 / -1; }
+    .form-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .toolbar input { flex: 1 1 220px; }
+    .toolbar select { flex: 0 0 160px; width: auto; }
+
+    /* login / suspended */
+    .center-page { min-height: 100vh; display: grid; place-items: center; padding: 24px 14px; }
+    .auth-card { width: min(420px,100%); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 8px 30px rgba(15,23,42,.07); padding: 30px; }
+    .auth-logo { width: 48px; height: 48px; border-radius: 13px; background: var(--accent); color:#fff; display:grid; place-items:center; font-size:21px; margin-bottom:16px; }
+    .auth-card h1 { margin: 0 0 6px; font-size: 21px; letter-spacing: -.02em; }
+    .auth-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .discord-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 14px; border-radius: 9px; background: #5865F2; color: #fff; font-weight: 700; font-size: 14px; box-shadow: 0 3px 10px rgba(88,101,242,.25); }
+    .discord-btn:hover { background: #4752e7; }
+    .auth-note { margin-top: 13px; color: var(--muted); font-size: 11.5px; text-align: center; }
+
+    /* modal */
+    .modal-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(15,23,42,.46); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .modal-card { width: min(520px,100%); max-height: min(86vh, 760px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 24px 70px rgba(15,23,42,.22); overflow: hidden; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+    .modal-head h3 { margin: 0; font-size: 15px; }
+    .modal-close { width: 30px; height: 30px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 16px; }
+    .modal-close:hover { background: var(--surface-2); color: var(--text); }
+    .modal-body { padding: 18px 20px; overflow: auto; }
+    .modal-foot { padding: 13px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-2); flex-wrap: wrap; }
+    .action-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 12px; }
+    .action-grid .btn { justify-content: flex-start; padding: 10px 12px; }
+    .modal-keybox { border: 1px solid var(--border); background: var(--surface-2); border-radius: 9px; padding: 12px; margin-bottom: 12px; }
+    .quick-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 14px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .keys-pre { white-space: pre-wrap; word-break: break-all; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 12px; font-size: 12.5px; line-height: 1.7; max-height: 260px; overflow: auto; }
+    .msg { border: 1px solid var(--border); background: var(--surface-2); border-radius: 9px; padding: 12px 14px; font-size: 13px; line-height: 1.55; }
+    .msg.err { border-color: #fecaca; background: var(--danger-soft); color: var(--danger); }
+    .msg.warn { border-color: #fde68a; background: var(--warn-soft); color: var(--warn); }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 130; padding: 10px 14px; border-radius: 9px; background: #0f172a; color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 12px 32px rgba(15,23,42,.22); opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s; max-width: calc(100vw - 28px); }
+    .toast.show { opacity: 1; transform: none; }
+    .toast.err { background: var(--danger); }
+    .toast.ok { background: #047857; }
+
+    .sidebar-overlay { display: none; }
+    @media (max-width: 1024px) {
+      .sidebar { transform: translateX(-100%); transition: transform .2s ease; box-shadow: none; }
+      .sidebar.open { transform: none; box-shadow: 0 18px 50px rgba(15,23,42,.25); }
+      .main { margin-left: 0; }
+      .menu-btn { display: inline-flex; }
+      .sidebar-overlay { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(15,23,42,.36); }
+      .sidebar-overlay.hidden { display: none; }
+      .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .form-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .content { padding: 18px; }
+      .topbar { padding: 0 16px; }
+    }
+    @media (max-width: 620px) {
+      .stats { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: 1fr; }
       .action-grid { grid-template-columns: 1fr; }
-      .toolbar select { flex:1 1 130px; }
-      .key-card { padding:11px; }
+      .content { padding: 14px; }
+      .topbar { padding: 0 12px; }
+      .card-body { padding: 15px; }
+      table.data th, table.data td { padding: 11px 14px; }
+      .crumb { display: none; }
     }
   </style>
 </head>
 <body>
-  <header class="app-header">
-    <div class="app-header-inner">
-      <div class="brand">
-        <div class="brand-mark">🏪</div>
-        <div>PB-LICENSE<small>แผงลูก / ร้านตัวแทน</small></div>
-      </div>
-      <div class="header-right" id="topRight"></div>
-    </div>
-  </header>
-
-  <div id="loginView" class="login-area hidden">
-    <div class="card login-card">
-      <div style="font-size:34px;margin-bottom:8px">🏪</div>
+  <div id="loginView" class="center-page hidden">
+    <div class="auth-card">
+      <div class="auth-logo">🏪</div>
       <h1>แผงลูก</h1>
       <p>เข้าสู่ระบบด้วย Discord เพื่อสร้างและจัดการคีย์ของร้านตามโควตาที่แผงแม่ตั้งไว้</p>
-      <div id="loginErr" class="msg err hidden" style="margin-bottom:12px"></div>
+      <div id="loginErr" class="msg err hidden" style="margin-bottom: 12px"></div>
       <a class="discord-btn" href="/reseller/auth/start">🎮 Login with Discord</a>
-      <div class="login-note">รองรับเฉพาะ Discord ID ที่แผงแม่ลงทะเบียนไว้ในระบบเท่านั้น</div>
+      <div class="auth-note">รองรับเฉพาะ Discord ID ที่แผงแม่ลงทะเบียนไว้ในระบบเท่านั้น</div>
     </div>
   </div>
 
-  <div id="suspendedView" class="hidden">
-    <div class="card suspended-card">
-      <div class="msg warn"><strong>⛔ ร้านนี้ถูกระงับการใช้งาน</strong><br>ติดต่อแผงแม่เพื่อเปิดใช้งานอีกครั้ง — คีย์ที่สร้างไว้แล้วยังใช้งานได้ตามปกติ</div>
-      <div style="margin-top:14px;display:flex;justify-content:flex-end"><button class="btn ghost" id="btnLogout2">ออกจากระบบ</button></div>
+  <div id="suspendedView" class="center-page hidden">
+    <div class="auth-card">
+      <div class="auth-logo" style="background: var(--warn-soft); color: var(--warn);">⛔</div>
+      <h1>ร้านถูกระงับ</h1>
+      <p>ร้านนี้ถูกระงับการใช้งานอยู่ กรุณาติดต่อแผงแม่เพื่อเปิดใช้งานอีกครั้ง — คีย์ที่สร้างไว้แล้วยังใช้งานได้ตามปกติ</p>
+      <button class="btn" id="btnLogout2" style="width:100%">ออกจากระบบ</button>
     </div>
   </div>
 
-  <div id="dashView" class="wrap hidden">
-    <div class="shop-hero">
-      <div id="meAvatarWrap"></div>
-      <div style="min-width:0;flex:1 1 200px">
-        <div class="shop-name" id="shopName">-</div>
-        <div class="shop-sub" id="meSub"></div>
-      </div>
-      <div class="row" style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
-        <span id="meStatus" class="badge ok">เปิดใช้งาน</span>
-      </div>
-    </div>
-
-    <nav class="tabs" id="mainTabs" aria-label="เมนูแผงลูก">
-      <button class="tab-btn active" data-tab="overview"><span class="ti">📊</span> ภาพรวม</button>
-      <button class="tab-btn" data-tab="create"><span class="ti">➕</span> สร้างคีย์</button>
-      <button class="tab-btn" data-tab="keys"><span class="ti">🔑</span> คีย์ของร้าน <span class="count" id="tabKeysCount">0</span></button>
-    </nav>
-
-    <section class="pane" data-pane="overview">
-      <div class="card">
-        <div class="card-head">
-          <h2>📊 โควตาคีย์ของร้าน</h2>
-          <span class="sub">ใช้แล้ว / โควตาทั้งหมด</span>
-        </div>
-        <div class="card-body">
-          <div id="quotaGrid" class="quota-grid"></div>
+  <div id="dashView" class="hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">🏪</div>
+        <div>
+          <div class="brand-name">PB-LICENSE</div>
+          <div class="brand-tag">แผงลูก / ร้านตัวแทน</div>
         </div>
       </div>
-    </section>
-
-    <section class="pane hidden" data-pane="create">
-      <div class="card">
-        <div class="card-head">
-          <h2>➕ สร้างคีย์ใหม่</h2>
-          <span class="sub">เลือกเกม + แพลตฟอร์ม + แพ็กเกจ</span>
+      <div class="shop-box">
+        <div id="sbAvatarWrap"></div>
+        <div style="min-width:0">
+          <div class="shop-name" id="sbShopName">-</div>
+          <div class="shop-sub" id="sbShopSub">-</div>
         </div>
-        <div class="card-body">
-          <div class="gen-grid">
-            <label class="field"><span>เกม</span><select id="genGame"></select></label>
-            <label class="field"><span>แพลตฟอร์ม</span><select id="genPlatform"></select></label>
-            <label class="field"><span>แพ็กเกจ</span><select id="genPlan"></select></label>
-            <label class="field"><span>จำนวนคีย์</span><input id="genCount" type="number" min="1" max="500" step="1" inputmode="numeric" value="1" /></label>
-            <label class="field span-all"><span>หมายเหตุ (ไม่บังคับ)</span><input id="genNote" maxlength="200" placeholder="เช่น รอบเช้า / ลูกค้า VIP" /></label>
-            <div class="span-all" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-              <button class="btn primary" id="btnGen">➕ สร้างคีย์</button>
-              <span class="sub" id="genHint"></span>
+      </div>
+      <div class="nav-label">เมนู</div>
+      <nav class="nav" id="sidebarNav">
+        <button class="nav-item active" data-page="overview"><span class="ico">▦</span> ภาพรวม</button>
+        <button class="nav-item" data-page="create"><span class="ico">＋</span> สร้างคีย์</button>
+        <button class="nav-item" data-page="keys"><span class="ico">🔑</span> คีย์ของร้าน <span class="badge-count" id="navKeysCount">0</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn-logout" id="btnLogout"><span>↪</span> ออกจากระบบ</button>
+      </div>
+    </aside>
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="btnMenu" aria-label="เปิดเมนู">☰</button>
+        <div class="crumb">แผงลูก <span>/</span> <b id="pageTitle">ภาพรวม</b></div>
+        <div class="topbar-right">
+          <span id="meStatus" class="badge ok">เปิดใช้งาน</span>
+          <button class="btn xs" id="btnRefresh">↻ รีเฟรช</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="page" data-page="overview">
+          <div class="page-head">
+            <div><h1>ภาพรวม</h1><p>สรุปโควตาและสถานะคีย์ของร้าน</p></div>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="stat-label">คีย์ทั้งหมด</div><div class="stat-val" id="stTotal">0</div><div class="stat-sub">ทุกสถานะ</div></div>
+            <div class="stat"><div class="stat-label">ใช้งานได้</div><div class="stat-val" id="stActive" style="color: var(--ok)">0</div><div class="stat-sub">ไม่หมดอายุ / ไม่ถูกแบน</div></div>
+            <div class="stat"><div class="stat-label">โควตาคงเหลือรวม</div><div class="stat-val" id="stRemain" style="color: var(--accent)">0</div><div class="stat-sub">ทุกเกม × แพลตฟอร์ม</div></div>
+            <div class="stat"><div class="stat-label">เกมที่เปิดขาย</div><div class="stat-val" id="stSale">0</div><div class="stat-sub">ตามที่แผงแม่ตั้งค่า</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>โควตาคีย์ของร้าน</h2><span class="sub">ใช้แล้ว / โควตาทั้งหมด</span></div>
+            <div class="table-wrap">
+              <table class="data">
+                <thead><tr><th>เกม</th><th>PC (Windows)</th><th>Mobile (APK)</th><th>iOS (IPA)</th></tr></thead>
+                <tbody id="quotaBody"><tr class="empty-row"><td colspan="4">กำลังโหลด...</td></tr></tbody>
+              </table>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <section class="pane hidden" data-pane="keys">
-      <div class="card">
-        <div class="card-head">
-          <h2>🗂 คีย์ของร้าน</h2>
-          <span class="sub" id="keysCount">0 คีย์</span>
-        </div>
-        <div class="card-body">
-          <div class="toolbar">
-            <input id="keySearch" placeholder="ค้นหา key / หมายเหตุ / แพ็กเกจ..." />
-            <select id="keyStatusFilter">
-              <option value="all">ทุกสถานะ</option>
-              <option value="active">ใช้งานได้</option>
-              <option value="unused">ยังไม่ใช้</option>
-              <option value="frozen">ถูกพัก</option>
-              <option value="revoked">ถูกแบน</option>
-            </select>
+        <section class="page hidden" data-page="create">
+          <div class="page-head"><div><h1>สร้างคีย์</h1><p>เลือกเกม แพลตฟอร์ม และแพ็กเกจ จำนวนไม่เกินโควตาที่เหลือ</p></div></div>
+          <div class="card">
+            <div class="card-head"><h2>รายละเอียดคีย์ใหม่</h2><span class="sub" id="genHint"></span></div>
+            <div class="card-body">
+              <div class="form-grid">
+                <label class="field"><span>เกม</span><select id="genGame"></select></label>
+                <label class="field"><span>แพลตฟอร์ม</span><select id="genPlatform"></select></label>
+                <label class="field"><span>แพ็กเกจ</span><select id="genPlan"></select></label>
+                <label class="field"><span>จำนวนคีย์</span><input id="genCount" type="number" min="1" max="500" step="1" inputmode="numeric" value="1" /></label>
+                <label class="field span-all"><span>หมายเหตุ (ไม่บังคับ)</span><input id="genNote" maxlength="200" placeholder="เช่น รอบเช้า / ลูกค้า VIP" /></label>
+              </div>
+              <div class="form-actions"><button class="btn primary" id="btnGen">＋ สร้างคีย์</button><span class="sub">คีย์ที่สร้างจะถูกบันทึกในรายการ "คีย์ของร้าน"</span></div>
+            </div>
           </div>
-          <div id="keysList" class="keys-list"></div>
-        </div>
-      </div>
-    </section>
+        </section>
+
+        <section class="page hidden" data-page="keys">
+          <div class="page-head"><div><h1>คีย์ของร้าน</h1><p id="keysCount">0 คีย์</p></div></div>
+          <div class="card">
+            <div class="toolbar">
+              <input id="keySearch" placeholder="ค้นหา key / หมายเหตุ / แพ็กเกจ..." />
+              <select id="keyStatusFilter">
+                <option value="all">ทุกสถานะ</option>
+                <option value="active">ใช้งานได้</option>
+                <option value="unused">ยังไม่ใช้</option>
+                <option value="frozen">ถูกพัก</option>
+                <option value="revoked">ถูกแบน</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table class="data">
+                <thead><tr><th>คีย์</th><th>เกม / แพ็กเกจ</th><th>แพลตฟอร์ม</th><th>สถานะ</th><th>หมดอายุ</th><th>จัดการ</th></tr></thead>
+                <tbody id="keysList"><tr class="empty-row"><td colspan="6">กำลังโหลด...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
 
   <div id="modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="modalTitle"></h3>
-        <button class="modal-close" id="modalClose" aria-label="ปิด">✕</button>
-      </div>
+      <div class="modal-head"><h3 id="modalTitle"></h3><button class="modal-close" id="modalClose" aria-label="ปิด">✕</button></div>
       <div class="modal-body" id="modalBody"></div>
       <div class="modal-foot" id="modalFoot"></div>
     </div>
@@ -268,9 +343,10 @@
     const fmtBonus = (s) => { const n = Number(s || 0); if (!n) return ''; if (n % 86400 === 0) return (n / 86400) + ' วัน'; if (n % 3600 === 0) return (n / 3600) + ' ชม.'; return Math.round(n / 60) + ' นาที'; };
     const STATUS_TH = { unused: 'ยังไม่ใช้', active: 'ใช้งานได้', revoked: 'ถูกแบน', expired: 'หมดอายุ' };
     const LOGIN_ERR_TH = { not_registered: 'ไม่พบ Discord ID นี้ในรายการแผงลูก กรุณาติดต่อแผงแม่', state: 'เซสชัน login หมดอายุ กรุณาลองใหม่', token: 'ยืนยัน Discord ไม่สำเร็จ กรุณาลองใหม่', user: 'อ่านข้อมูล Discord ไม่สำเร็จ', error: 'เกิดข้อผิดพลาดระหว่าง login' };
+    const PAGE_TITLE = { overview: 'ภาพรวม', create: 'สร้างคีย์', keys: 'คีย์ของร้าน' };
     let ME = null;
     let KEYS = [];
-    let activeTab = 'overview';
+    let activePage = 'overview';
     let toastTimer = null;
 
     function toast(text, type) {
@@ -303,54 +379,75 @@
       if (!res.ok || data.ok === false) { const e = new Error(data.reason || ('HTTP ' + res.status)); e.data = data; throw e; }
       return data;
     }
+    function closeSidebar() {
+      $('sidebar').classList.remove('open');
+      $('sidebarOverlay').classList.add('hidden');
+    }
+    function openSidebar() {
+      $('sidebar').classList.add('open');
+      $('sidebarOverlay').classList.remove('hidden');
+    }
     function showLogin() {
-      closeModal();
+      closeModal(); closeSidebar();
       $('dashView').classList.add('hidden');
       $('suspendedView').classList.add('hidden');
       $('loginView').classList.remove('hidden');
-      $('topRight').innerHTML = '';
     }
     function showSuspended() {
-      closeModal();
+      closeModal(); closeSidebar();
       $('dashView').classList.add('hidden');
       $('loginView').classList.add('hidden');
       $('suspendedView').classList.remove('hidden');
-      $('topRight').innerHTML = '<button class="btn ghost xs" id="btnLogoutTop">ออกจากระบบ</button>';
-      bindLogout();
     }
     async function logout() {
       try { await fetch('/reseller/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
       location.href = '/reseller';
     }
-    function bindLogout() {
-      for (const id of ['btnLogout', 'btnLogout2', 'btnLogoutTop']) { const b = $(id); if (b) b.onclick = logout; }
-    }
+    $('btnLogout').addEventListener('click', logout);
+    $('btnLogout2').addEventListener('click', logout);
+    $('btnMenu').addEventListener('click', openSidebar);
+    $('sidebarOverlay').addEventListener('click', closeSidebar);
+
     const quotaOf = (game, platform) => {
       const q = (ME?.quotas || []).find((x) => x.game === game && x.platform === platform);
       return { quota: Number(q?.quota || 0), used: Number(q?.used || 0) };
     };
     const gameLabel = (g) => (ME?.games || []).find((x) => x.key === g)?.label || g || '-';
-    const platLabel = (p) => (ME?.platforms || []).find((x) => x.key === p)?.label || p || 'ทุกแพลตฟอร์ม';
-    const platShort = (p) => (ME?.platforms || []).find((x) => x.key === p)?.short || p || '-';
+    const platShort = (p) => (ME?.platforms || []).find((x) => x.key === p)?.short || p || 'ทุกแพลตฟอร์ม';
     const findKey = (code) => KEYS.find((k) => k.key_code === code) || null;
 
-    function switchTab(tab) {
-      activeTab = tab;
-      document.querySelectorAll('#mainTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
-      document.querySelectorAll('#dashView .pane').forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== tab));
-      if (tab === 'keys') renderKeys();
+    function switchPage(page) {
+      activePage = page;
+      document.querySelectorAll('#sidebarNav .nav-item').forEach((b) => b.classList.toggle('active', b.dataset.page === page));
+      document.querySelectorAll('.content .page').forEach((p) => p.classList.toggle('hidden', p.dataset.page !== page));
+      $('pageTitle').textContent = PAGE_TITLE[page] || page;
+      closeSidebar();
+      if (page === 'keys') renderKeys();
+      if (page === 'overview') updateStats();
     }
-    $('mainTabs').addEventListener('click', (e) => {
-      const b = e.target.closest('.tab-btn');
-      if (b) switchTab(b.dataset.tab);
+    $('sidebarNav').addEventListener('click', (e) => {
+      const b = e.target.closest('.nav-item');
+      if (b) switchPage(b.dataset.page);
     });
+    $('btnRefresh').addEventListener('click', () => refreshAll());
 
+    function updateStats() {
+      if (!ME) return;
+      const now = Math.floor(Date.now() / 1000);
+      let remain = 0;
+      for (const q of (ME.quotas || [])) remain += Math.max(0, Number(q.quota || 0) - Number(q.used || 0));
+      const active = KEYS.filter((k) => k.status === 'active' && Number(k.frozen) !== 1 && (!k.expires_at || Number(k.expires_at) > now)).length;
+      $('stTotal').textContent = KEYS.length;
+      $('stActive').textContent = active;
+      $('stRemain').textContent = remain;
+      $('stSale').textContent = (ME.sale_games || []).length;
+    }
     function renderMe() {
       const r = ME.reseller || {};
       const u = ME.user || {};
-      $('shopName').textContent = r.name || 'ร้านตัวแทน';
-      $('meSub').textContent = (u.display_name || u.username ? '@' + (u.username || u.display_name) + ' · ' : '') + 'Discord ID ' + (r.discord_id || u.id || '');
-      const av = $('meAvatarWrap');
+      $('sbShopName').textContent = r.name || 'ร้านตัวแทน';
+      $('sbShopSub').textContent = (u.username ? '@' + u.username : '') || ('Discord ID ' + (r.discord_id || ''));
+      const av = $('sbAvatarWrap');
       if (u.avatar) av.innerHTML = '<img class="avatar" src="' + esc(u.avatar) + '" alt="" />';
       else av.innerHTML = '<span class="avatar fallback">' + esc(String(r.name || 'R').slice(0, 1).toUpperCase()) + '</span>';
       $('meStatus').className = 'badge ' + (r.status === 'suspended' ? 'danger' : 'ok');
@@ -368,24 +465,17 @@
       planSel.innerHTML = (ME.plans || []).map((p) => '<option value="' + esc(p.key) + '">' + esc(p.label) + ' (' + esc(p.key) + ')</option>').join('');
       if (prevPlan && (ME.plans || []).some((p) => p.key === prevPlan)) planSel.value = prevPlan;
       $('btnGen').disabled = !firstEnabled;
-      $('quotaGrid').innerHTML = (ME.games || []).map((g) => {
+      $('quotaBody').innerHTML = (ME.games || []).map((g) => {
         const cells = (ME.platforms || []).map((p) => {
           const q = quotaOf(g.key, p.key);
           const rem = Math.max(0, q.quota - q.used);
           const pct = q.quota > 0 ? Math.min(100, Math.round(q.used / q.quota * 100)) : 0;
-          return '<div class="quota-plat">' +
-            '<div class="pl">' + esc(p.short || p.key) + '</div>' +
-            '<div class="qv">' + q.used + ' / ' + q.quota + '</div>' +
-            '<div class="bar' + (q.quota > 0 && rem <= 0 ? ' full' : '') + '"><i style="width:' + (q.quota > 0 ? pct : 0) + '%"></i></div>' +
-            '<div class="rem' + (rem > 0 ? ' on' : '') + '">เหลือ ' + rem + '</div>' +
-          '</div>';
+          return '<td class="q-cell"><div class="q-num">' + q.used + ' / ' + q.quota + '</div><div class="bar' + (q.quota > 0 && rem <= 0 ? ' full' : '') + '"><i style="width:' + (q.quota > 0 ? pct : 0) + '%"></i></div><div class="q-rem">เหลือ ' + rem + '</div></td>';
         }).join('');
-        return '<div class="quota-card">' +
-          '<div class="quota-title"><span>' + esc(g.label) + '</span>' + (enabledGames.has(g.key) ? '<span class="badge ok">เปิดขาย</span>' : '<span class="badge warn">ปิดขาย</span>') + '</div>' +
-          '<div class="quota-plats">' + cells + '</div>' +
-        '</div>';
-      }).join('') || '<div class="empty-state">-- ยังไม่มีโควตา --</div>';
+        return '<tr><td><span class="game-badge">' + esc(g.label) + '</span> ' + (enabledGames.has(g.key) ? '<span class="badge ok">เปิดขาย</span>' : '<span class="badge warn">ปิดขาย</span>') + '</td>' + cells + '</tr>';
+      }).join('') || '<tr class="empty-row"><td colspan="4">-- ยังไม่มีโควตา --</td></tr>';
       updateGenHint();
+      updateStats();
     }
     function updateGenHint() {
       if (!ME) return;
@@ -409,7 +499,7 @@
     }
     function renderKeys() {
       const all = KEYS || [];
-      $('tabKeysCount').textContent = all.length;
+      $('navKeysCount').textContent = all.length;
       const q = ($('keySearch').value || '').trim().toLowerCase();
       const sf = $('keyStatusFilter').value || 'all';
       const now = Math.floor(Date.now() / 1000);
@@ -425,25 +515,27 @@
       });
       $('keysCount').textContent = list.length + ' / ' + all.length + ' คีย์';
       if (!list.length) {
-        $('keysList').innerHTML = '<div class="empty-state">' + (all.length ? '-- ไม่พบคีย์ตามตัวกรอง --' : '-- ยังไม่มีคีย์ --') + '</div>';
+        $('keysList').innerHTML = '<tr class="empty-row"><td colspan="6">' + (all.length ? '-- ไม่พบคีย์ตามตัวกรอง --' : '-- ยังไม่มีคีย์ --') + '</td></tr>';
+        updateStats();
         return;
       }
       $('keysList').innerHTML = list.map((k) => {
-        const frozen = Number(k.frozen) === 1;
-        const revoked = k.status === 'revoked';
         const expires = k.expires_at ? fmtTs(k.expires_at) : (k.plan === 'lifetime' ? 'ถาวร' : (Number(k.bonus_seconds || 0) > 0 ? 'ยังไม่เริ่ม (+' + fmtBonus(k.bonus_seconds) + ')' : '-'));
         const platform = k.platform ? platShort(k.platform) : 'ทุกแพลตฟอร์ม';
-        return '<article class="key-card' + (revoked ? ' is-revoked' : (frozen ? ' is-frozen' : '')) + '">' +
-          '<div class="key-card-head"><span class="key-code mono">' + esc(k.key_code) + '</span>' + keyBadge(k) + '</div>' +
-          '<div class="key-meta"><span>🎮 ' + esc(gameLabel(k.game)) + '</span><span>📦 ' + esc(k.plan) + '</span><span>🖥️ ' + esc(platform) + '</span><span>⏳ ' + esc(expires) + '</span></div>' +
-          (k.note ? '<div class="key-note">' + esc(k.note) + '</div>' : '') +
-          '<div class="key-actions">' +
-            '<button class="btn xs" data-key-copy="' + esc(k.key_code) + '">📋 คัดลอก</button>' +
-            '<button class="btn xs" data-key-extend="' + esc(k.key_code) + '">⏱ +เวลา</button>' +
-            '<button class="btn primary xs" data-key-manage="' + esc(k.key_code) + '">⚙️ จัดการ</button>' +
-          '</div>' +
-        '</article>';
+        return '<tr>' +
+          '<td><div class="key-code mono">' + esc(k.key_code) + '</div><div class="sub">สร้าง ' + fmtTs(k.created_at) + '</div>' + (k.note ? '<div class="note-cell">' + esc(k.note) + '</div>' : '') + '</td>' +
+          '<td><div style="font-weight:600">' + esc(gameLabel(k.game)) + '</div><div class="sub mono">' + esc(k.plan) + '</div></td>' +
+          '<td class="sub">' + esc(platform) + '</td>' +
+          '<td>' + keyBadge(k) + '</td>' +
+          '<td class="sub">' + esc(expires) + '</td>' +
+          '<td><div class="row-actions">' +
+            '<button class="btn xs" data-key-copy="' + esc(k.key_code) + '">คัดลอก</button>' +
+            '<button class="btn xs" data-key-extend="' + esc(k.key_code) + '">+เวลา</button>' +
+            '<button class="btn xs primary" data-key-manage="' + esc(k.key_code) + '">จัดการ</button>' +
+          '</div></td>' +
+        '</tr>';
       }).join('');
+      updateStats();
     }
 
     function openKeyMenu(code) {
@@ -454,60 +546,55 @@
       const locked = Number(k.hwid_lock) !== 0;
       const expires = k.expires_at ? fmtTs(k.expires_at) : (k.plan === 'lifetime' ? 'ถาวร' : (Number(k.bonus_seconds || 0) > 0 ? 'ยังไม่เริ่ม (+' + fmtBonus(k.bonus_seconds) + ')' : '-'));
       const info = '<div class="modal-keybox">' +
-        '<div class="mono" style="font-weight:800;font-size:14px;word-break:break-all">' + esc(k.key_code) + '</div>' +
-        '<div class="key-meta" style="margin:7px 0 0"><span>🎮 ' + esc(gameLabel(k.game)) + '</span><span>📦 ' + esc(k.plan) + '</span><span>🖥️ ' + esc(k.platform ? platShort(k.platform) : 'ทุกแพลตฟอร์ม') + '</span></div>' +
-        '<div class="sub" style="margin-top:6px">⏳ หมดอายุ: ' + esc(expires) + (k.hwid_lock === 0 ? ' · HWID ไม่ล็อก' : '') + '</div>' +
+        '<div class="mono" style="font-weight:700;font-size:13px;word-break:break-all">' + esc(k.key_code) + '</div>' +
+        '<div class="sub" style="margin-top:6px">' + esc(gameLabel(k.game)) + ' · ' + esc(k.plan) + ' · ' + esc(k.platform ? platShort(k.platform) : 'ทุกแพลตฟอร์ม') + '</div>' +
+        '<div class="sub" style="margin-top:3px">หมดอายุ: ' + esc(expires) + (locked ? ' · ล็อก HWID' : ' · ไม่ล็อก HWID') + '</div>' +
       '</div>';
       const body = info +
-        '<div class="sr-only" style="display:none" data-key="' + esc(k.key_code) + '"></div>' +
         '<div class="action-grid">' +
-          '<button class="btn" data-mact="note" data-key="' + esc(k.key_code) + '">✏️ แก้หมายเหตุ</button>' +
-          '<button class="btn" data-mact="extend" data-key="' + esc(k.key_code) + '">⏱ เพิ่มเวลา</button>' +
-          '<button class="btn" data-mact="resethwid" data-key="' + esc(k.key_code) + '">🔄 รีเซ็ต HWID</button>' +
-          '<button class="btn" data-mact="hwidlock" data-key="' + esc(k.key_code) + '" data-lock="' + (locked ? '0' : '1') + '">' + (locked ? '🔓 ปลดล็อก HWID' : '🔒 ล็อก HWID') + '</button>' +
+          '<button class="btn" data-mact="note" data-key="' + esc(k.key_code) + '">แก้หมายเหตุ</button>' +
+          '<button class="btn" data-mact="extend" data-key="' + esc(k.key_code) + '">เพิ่มเวลา</button>' +
+          '<button class="btn" data-mact="resethwid" data-key="' + esc(k.key_code) + '">รีเซ็ต HWID</button>' +
+          '<button class="btn" data-mact="hwidlock" data-key="' + esc(k.key_code) + '" data-lock="' + (locked ? '0' : '1') + '">' + (locked ? 'ปลดล็อก HWID' : 'ล็อก HWID') + '</button>' +
           (revoked
-            ? '<button class="btn ok" data-mact="unban" data-key="' + esc(k.key_code) + '">✅ ปลดแบน</button>'
-            : '<button class="btn warn" data-mact="revoke" data-key="' + esc(k.key_code) + '">🚫 แบนคีย์</button>') +
+            ? '<button class="btn ok" data-mact="unban" data-key="' + esc(k.key_code) + '">ปลดแบน</button>'
+            : '<button class="btn warn" data-mact="revoke" data-key="' + esc(k.key_code) + '">แบนคีย์</button>') +
           (frozen
-            ? '<button class="btn ok" data-mact="unfreeze" data-key="' + esc(k.key_code) + '">▶️ ปลดพักคีย์</button>'
-            : '<button class="btn warn" data-mact="freeze" data-key="' + esc(k.key_code) + '">⏸ พักคีย์</button>') +
-          '<button class="btn danger" data-mact="delete" data-key="' + esc(k.key_code) + '">🗑 ลบคีย์</button>' +
+            ? '<button class="btn ok" data-mact="unfreeze" data-key="' + esc(k.key_code) + '">ปลดพักคีย์</button>'
+            : '<button class="btn warn" data-mact="freeze" data-key="' + esc(k.key_code) + '">พักคีย์</button>') +
+          '<button class="btn danger" data-mact="delete" data-key="' + esc(k.key_code) + '">ลบคีย์</button>' +
         '</div>';
-      openModal('จัดการคีย์', body, '<button class="btn ghost" data-mclose="1">ปิด</button>');
+      openModal('จัดการคีย์', body, '<button class="btn" data-mclose="1">ปิด</button>');
     }
     function openExtendModal(code) {
       const k = findKey(code);
       if (!k) return;
-      const quick = '<div class="quick-row">' +
-        [1, 3, 7, 14, 30].map((d) => '<button class="btn xs" data-quick-days="' + d + '">+' + d + ' วัน</button>').join('') +
-      '</div>';
-      const body = '<div class="modal-keybox"><div class="mono" style="font-weight:800;word-break:break-all">' + esc(k.key_code) + '</div>' +
-        '<div class="sub" style="margin-top:5px">' + esc(gameLabel(k.game)) + ' · ' + esc(k.plan) + '</div></div>' +
+      const quick = '<div class="quick-row">' + [1, 3, 7, 14, 30].map((d) => '<button class="btn xs" data-quick-days="' + d + '">+' + d + ' วัน</button>').join('') + '</div>';
+      const body = '<div class="modal-keybox"><div class="mono" style="font-weight:700;word-break:break-all">' + esc(k.key_code) + '</div><div class="sub" style="margin-top:4px">' + esc(gameLabel(k.game)) + ' · ' + esc(k.plan) + '</div></div>' +
         quick +
         '<div class="two-col">' +
           '<label class="field"><span>เพิ่มวัน</span><input id="mExtDays" type="number" min="0" max="3650" step="1" inputmode="numeric" value="1" /></label>' +
           '<label class="field"><span>เพิ่มชั่วโมง</span><input id="mExtHours" type="number" min="0" max="87600" step="1" inputmode="numeric" value="0" /></label>' +
         '</div>' +
-        '<div class="sub" style="margin-top:9px">ถ้าคีย์ยังไม่เคย activate เวลาจะถูกเพิ่มเป็นโบนัสรอเริ่มนับ · ถ้า activate แล้วจะต่อวันหมดอายุทันที</div>';
-      openModal('⏱ เพิ่มเวลา', body, '<button class="btn ghost" data-mclose="1">ยกเลิก</button><button class="btn primary" data-mact="extend-submit" data-key="' + esc(k.key_code) + '">ยืนยันเพิ่มเวลา</button>');
+        '<div class="sub" style="margin-top:10px">ถ้าคีย์ยังไม่เคย activate เวลาจะถูกเพิ่มเป็นโบนัสรอเริ่มนับ · ถ้า activate แล้วจะต่อวันหมดอายุทันที</div>';
+      openModal('เพิ่มเวลา', body, '<button class="btn" data-mclose="1">ยกเลิก</button><button class="btn primary" data-mact="extend-submit" data-key="' + esc(k.key_code) + '">ยืนยันเพิ่มเวลา</button>');
     }
     function openNoteModal(code) {
       const k = findKey(code);
       if (!k) return;
-      const body = '<div class="modal-keybox"><div class="mono" style="font-weight:800;word-break:break-all">' + esc(k.key_code) + '</div></div>' +
+      const body = '<div class="modal-keybox"><div class="mono" style="font-weight:700;word-break:break-all">' + esc(k.key_code) + '</div></div>' +
         '<label class="field"><span>หมายเหตุ</span><input id="mNote" maxlength="200" value="' + esc(k.note || '') + '" placeholder="เช่น ลูกค้า VIP / รอบเช้า" /></label>';
-      openModal('✏️ แก้หมายเหตุ', body, '<button class="btn ghost" data-mclose="1">ยกเลิก</button><button class="btn primary" data-mact="note-submit" data-key="' + esc(k.key_code) + '">บันทึก</button>');
+      openModal('แก้หมายเหตุ', body, '<button class="btn" data-mclose="1">ยกเลิก</button><button class="btn primary" data-mact="note-submit" data-key="' + esc(k.key_code) + '">บันทึก</button>');
     }
     function openConfirmModal(title, text, mact, code, okClass) {
       openModal(title, '<div class="msg">' + esc(text) + '</div><div class="mono sub" style="margin-top:10px;word-break:break-all">' + esc(code) + '</div>',
-        '<button class="btn ghost" data-mclose="1">ยกเลิก</button><button class="btn ' + (okClass || 'primary') + '" data-mact="' + esc(mact) + '" data-key="' + esc(code) + '">ยืนยัน</button>');
+        '<button class="btn" data-mclose="1">ยกเลิก</button><button class="btn ' + (okClass || 'primary') + '" data-mact="' + esc(mact) + '" data-key="' + esc(code) + '">ยืนยัน</button>');
     }
     function openGeneratedModal(keys) {
       const body = '<div class="msg" style="margin-bottom:10px">สร้างคีย์สำเร็จ ' + keys.length + ' คีย์ — กดคัดลอกทั้งหมดได้เลย</div>' +
         '<div class="keys-pre mono" id="genResultText">' + esc((keys || []).join('\n')) + '</div>';
-      openModal('✅ สร้างคีย์สำเร็จ', body, '<button class="btn ghost" data-mclose="1">ปิด</button><button class="btn primary" data-mact="copy-generated">📋 คัดลอกทั้งหมด</button>');
+      openModal('สร้างคีย์สำเร็จ', body, '<button class="btn" data-mclose="1">ปิด</button><button class="btn primary" data-mact="copy-generated">คัดลอกทั้งหมด</button>');
     }
-
     async function runAction(path, body, okMsg) {
       try {
         const r = await api(path, { method: 'POST', body: JSON.stringify(body) });
@@ -521,7 +608,6 @@
         return null;
       }
     }
-
     $('modalBody').addEventListener('click', (e) => {
       const q = e.target.closest('[data-quick-days]');
       if (q) {
@@ -533,50 +619,21 @@
       if (!b) return;
       const act = b.dataset.mact;
       const code = b.dataset.key || '';
-      if (b.dataset.mclose) { closeModal(); return; }
       if (act === 'extend') { openExtendModal(code); return; }
       if (act === 'note') { openNoteModal(code); return; }
-      if (act === 'extend-submit') {
-        const days = Number($('mExtDays')?.value || 0) || 0;
-        const hours = Number($('mExtHours')?.value || 0) || 0;
-        if (days * 86400 + hours * 3600 <= 0) { toast('ระยะเวลาต้องมากกว่า 0', 'err'); return; }
-        b.disabled = true;
-        (async () => {
-          const r = await runAction('/api/reseller/keys/extend', { key: code, days, hours }, 'เพิ่มเวลาแล้ว');
-          if (r) await loadMe();
-          b.disabled = false;
-        })();
-        return;
-      }
-      if (act === 'note-submit') {
-        const note = ($('mNote')?.value || '').trim();
-        (async () => { await runAction('/api/reseller/keys/note', { key: code, note }, 'บันทึกหมายเหตุแล้ว'); })();
-        return;
-      }
-      if (act === 'resethwid') { openConfirmModal('🔄 รีเซ็ต HWID', 'รีเซ็ตรหัสเครื่อง (HWID) ของคีย์นี้? ลูกค้าจะต้องผูกเครื่องใหม่', 'reset-hwid-do', code, 'warn'); return; }
-      if (act === 'reset-hwid-do') { (async () => { await runAction('/api/reseller/keys/reset-hwid', { key: code }, 'รีเซ็ต HWID แล้ว'); })(); return; }
+      if (act === 'resethwid') { openConfirmModal('รีเซ็ต HWID', 'รีเซ็ตรหัสเครื่อง (HWID) ของคีย์นี้? ลูกค้าจะต้องผูกเครื่องใหม่', 'reset-hwid-do', code, 'warn'); return; }
       if (act === 'hwidlock') {
         const lock = Number(b.dataset.lock) === 1 ? 1 : 0;
-        openConfirmModal(lock ? '🔒 ล็อก HWID' : '🔓 ปลดล็อก HWID', lock ? 'ล็อกคีย์นี้กับเครื่องแรกที่ activate?' : 'ปลดล็อก HWID ให้คีย์นี้?', 'hwidlock-do', code, 'primary');
-        const confirmBtn = $('modalFoot').querySelector('[data-mact="hwidlock-do"]');
-        if (confirmBtn) confirmBtn.dataset.lock = String(lock);
+        openConfirmModal(lock ? 'ล็อก HWID' : 'ปลดล็อก HWID', lock ? 'ล็อกคีย์นี้กับเครื่องแรกที่ activate?' : 'ปลดล็อก HWID ให้คีย์นี้?', 'hwidlock-do', code, 'primary');
+        const cb = $('modalFoot').querySelector('[data-mact="hwidlock-do"]');
+        if (cb) cb.dataset.lock = String(lock);
         return;
       }
-      if (act === 'hwidlock-do') {
-        const lock = Number(b.dataset.lock) === 1 ? 1 : 0;
-        (async () => { await runAction('/api/reseller/keys/hwid-lock', { key: code, lock }, lock ? 'ล็อก HWID แล้ว' : 'ปลดล็อก HWID แล้ว'); })();
-        return;
-      }
-      if (act === 'freeze') { openConfirmModal('⏸ พักคีย์', 'พักคีย์นี้ชั่วคราว? ลูกค้าจะใช้งานไม่ได้จนกว่าจะปลดพัก', 'freeze-do', code, 'warn'); return; }
-      if (act === 'freeze-do') { (async () => { await runAction('/api/reseller/keys/freeze', { key: code }, 'พักคีย์แล้ว'); })(); return; }
-      if (act === 'unfreeze') { openConfirmModal('▶️ ปลดพักคีย์', 'ปลดพักคีย์นี้?', 'unfreeze-do', code, 'ok'); return; }
-      if (act === 'unfreeze-do') { (async () => { await runAction('/api/reseller/keys/unfreeze', { key: code }, 'ปลดพักคีย์แล้ว'); })(); return; }
-      if (act === 'revoke') { openConfirmModal('🚫 แบนคีย์', 'แบนคีย์นี้? ลูกค้าจะใช้งานไม่ได้จนกว่าจะปลดแบน', 'revoke-do', code, 'danger'); return; }
-      if (act === 'revoke-do') { (async () => { await runAction('/api/reseller/keys/revoke', { key: code, reason: 'revoked_by_reseller' }, 'แบนคีย์แล้ว'); })(); return; }
-      if (act === 'unban') { openConfirmModal('✅ ปลดแบน', 'ปลดแบคีย์นี้?', 'unban-do', code, 'ok'); return; }
-      if (act === 'unban-do') { (async () => { await runAction('/api/reseller/keys/unban', { key: code }, 'ปลดแบคีย์แล้ว'); })(); return; }
-      if (act === 'delete') { openConfirmModal('🗑 ลบคีย์', 'ลบคีย์นี้ออกจากระบบถาวร? (โควตาไม่คืน)', 'delete-do', code, 'danger'); return; }
-      if (act === 'delete-do') { (async () => { await runAction('/api/reseller/keys/delete', { key: code }, 'ลบคีย์แล้ว'); await loadMe(); })(); return; }
+      if (act === 'freeze') { openConfirmModal('พักคีย์', 'พักคีย์นี้ชั่วคราว? ลูกค้าจะใช้งานไม่ได้จนกว่าจะปลดพัก', 'freeze-do', code, 'warn'); return; }
+      if (act === 'unfreeze') { openConfirmModal('ปลดพักคีย์', 'ปลดพักคีย์นี้?', 'unfreeze-do', code, 'ok'); return; }
+      if (act === 'revoke') { openConfirmModal('แบนคีย์', 'แบนคีย์นี้? ลูกค้าจะใช้งานไม่ได้จนกว่าจะปลดแบน', 'revoke-do', code, 'danger'); return; }
+      if (act === 'unban') { openConfirmModal('ปลดแบน', 'ปลดแบคีย์นี้?', 'unban-do', code, 'ok'); return; }
+      if (act === 'delete') { openConfirmModal('ลบคีย์', 'ลบคีย์นี้ออกจากระบบถาวร? (โควตาไม่คืน)', 'delete-do', code, 'danger'); return; }
       if (act === 'copy-generated') {
         const t = $('genResultText')?.textContent || '';
         if (t) navigator.clipboard?.writeText(t).then(() => toast('คัดลอกคีย์ทั้งหมดแล้ว', 'ok')).catch(() => toast('คัดลอกไม่สำเร็จ', 'err'));
@@ -589,7 +646,6 @@
       if (!b) return;
       const act = b.dataset.mact;
       const code = b.dataset.key || '';
-      if (act === 'extend') { openExtendModal(code); return; }
       if (act === 'extend-submit') {
         const days = Number($('mExtDays')?.value || 0) || 0;
         const hours = Number($('mExtHours')?.value || 0) || 0;
@@ -614,13 +670,6 @@
       $('loginView').classList.add('hidden');
       $('suspendedView').classList.add('hidden');
       $('dashView').classList.remove('hidden');
-      const u = ME.user || {};
-      $('topRight').innerHTML =
-        '<span class="sub" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(ME.reseller?.name || '') + '</span>' +
-        '<button class="btn ghost icon" id="btnRefresh" title="รีเฟรช">↻</button>' +
-        '<button class="btn ghost xs" id="btnLogout">ออก</button>';
-      bindLogout();
-      $('btnRefresh').addEventListener('click', refreshAll);
       renderMe();
       return true;
     }
@@ -632,7 +681,6 @@
     async function refreshAll() {
       try {
         if (await loadMe()) await loadKeys();
-        if (activeTab === 'keys') renderKeys();
       } catch (e) { if (e.message !== 'unauthorized') toast('โหลดข้อมูลไม่สำเร็จ: ' + e.message, 'err'); }
     }
 
@@ -671,7 +719,6 @@
     $('keyStatusFilter').addEventListener('change', renderKeys);
     $('genGame').addEventListener('change', updateGenHint);
     $('genPlatform').addEventListener('change', updateGenHint);
-    bindLogout();
 
     const qs = new URLSearchParams(location.search);
     const loginErr = qs.get('login_error');
