@@ -341,6 +341,8 @@
         <button class="menu-btn" id="btnMenu" aria-label="เปิดเมนู"><span data-icon="menu"></span></button>
         <div class="crumb">แผงลูก <span>/</span> <b id="pageTitle">ภาพรวม</b></div>
         <div class="topbar-right">
+          <span id="impBadge" class="badge warn hidden" title="เปิดจากแผงแม่">ดูในนามร้าน</span>
+          <a id="impBack" class="btn xs hidden" href="/admin">กลับ Admin</a>
           <span id="meStatus" class="badge ok">เปิดใช้งาน</span>
           <button class="btn xs" id="btnTheme"><span data-icon="palette"></span> ธีมสี</button>
           <button class="btn xs" id="btnRefresh"><span data-icon="refresh"></span> รีเฟรช</button>
@@ -742,6 +744,9 @@
       else av.innerHTML = '<span class="avatar fallback">' + esc(String(r.name || 'R').slice(0, 1).toUpperCase()) + '</span>';
       $('meStatus').className = 'badge ' + (r.status === 'suspended' ? 'danger' : 'ok');
       $('meStatus').textContent = r.status === 'suspended' ? 'ถูกระงับ' : 'เปิดใช้งาน';
+      const isImp = !!ME.impersonated;
+      $('impBadge').classList.toggle('hidden', !isImp);
+      $('impBack').classList.toggle('hidden', !isImp);
       const enabledGames = new Set(ME.sale_games || []);
       $('genGame').innerHTML = (ME.games || []).map((g) => '<option value="' + esc(g.key) + '"' + (enabledGames.has(g.key) ? '' : ' disabled') + '>' + esc(g.label) + (enabledGames.has(g.key) ? '' : ' (ปิดขาย)') + '</option>').join('');
       const firstEnabled = (ME.games || []).find((g) => enabledGames.has(g.key));

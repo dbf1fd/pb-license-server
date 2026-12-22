@@ -4120,6 +4120,7 @@ img, svg, video, canvas { max-width: 100%; }
           '<td class="mono">' + Number(r.keys_active || 0) + ' / ' + Number(r.keys_total || 0) + '</td>' +
           '<td><div class="row" style="gap:4px;flex-wrap:wrap">' +
             '<button class="btn ghost xs" data-rs-edit="' + esc(r.discord_id) + '">แก้ไข</button>' +
+            '<button class="btn ghost xs" data-rs-view="' + esc(r.discord_id) + '" title="เปิดแผงลูกในนามร้านนี้">ดูแผงลูก</button>' +
             '<button class="btn ghost xs" data-rs-keys="' + esc(r.discord_id) + '">ดูคีย์</button>' +
             '<button class="btn ghost xs" data-rs-status="' + esc(r.discord_id) + '">' + (active ? 'ระงับร้าน' : 'เปิดร้าน') + '</button>' +
             '<button class="btn ghost xs" data-rs-revoke="' + esc(r.discord_id) + '">ระงับคีย์ทั้งหมด</button>' +
@@ -4157,9 +4158,21 @@ img, svg, video, canvas { max-width: 100%; }
   $('resellersBody').addEventListener('click', async (e) => {
     const btn = e.target.closest('button');
     if (!btn) return;
-    const did = btn.dataset.rsEdit || btn.dataset.rsKeys || btn.dataset.rsStatus || btn.dataset.rsRevoke || btn.dataset.rsUnban || btn.dataset.rsDel || '';
+    const did = btn.dataset.rsEdit || btn.dataset.rsView || btn.dataset.rsKeys || btn.dataset.rsStatus || btn.dataset.rsRevoke || btn.dataset.rsUnban || btn.dataset.rsDel || '';
     if (!did) return;
     if (btn.dataset.rsEdit) { editReseller(did); return; }
+    if (btn.dataset.rsView) {
+      const win = window.open('', '_blank');
+      try {
+        await api('/api/admin/resellers/impersonate', { method: 'POST', body: JSON.stringify({ discord_id: did }) });
+        if (win) win.location.href = '/reseller'; else location.href = '/reseller';
+        showToast('เปิดแผงลูกในนามร้านแล้ว');
+      } catch (err) {
+        if (win) win.close();
+        showToast('เปิดแผงลูกไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true);
+      }
+      return;
+    }
     if (btn.dataset.rsKeys) {
       try {
         const data = await api('/api/admin/resellers/keys?discord_id=' + encodeURIComponent(did));
