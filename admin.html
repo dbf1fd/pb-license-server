@@ -2487,7 +2487,8 @@ img, svg, video, canvas { max-width: 100%; }
           <div class="card-body">
             <div class="form-grid">
               <label class="field"><span>ชื่อร้าน</span><input id="rsName" maxlength="100" placeholder="เช่น ร้านพี่หนึ่ง" /></label>
-              <label class="field"><span>Discord ID เจ้าของร้าน (ใช้ login)</span><input id="rsDiscord" class="mono" placeholder="123456789012345678" /></label>
+              <label class="field"><span>Discord ID เจ้าของร้าน (ใช้ login หลัก)</span><input id="rsDiscord" class="mono" placeholder="123456789012345678" /></label>
+              <label class="field" style="grid-column:1/-1"><span>Discord ID ตัวแทนเพิ่มเติม (login เข้าแผงลูกได้เหมือนกัน — บรรทัดละ 1 ID หรือคั่นด้วย ,)</span><textarea id="rsExtraDiscord" rows="2" class="mono" placeholder="123456789012345678, 987654321098765432"></textarea></label>
               <label class="field"><span>หมายเหตุ</span><input id="rsNote" maxlength="300" placeholder="โน้ตภายใน" /></label>
               <label class="field"><span>สถานะ</span><select id="rsStatus"><option value="active">เปิดใช้งาน</option><option value="suspended">ระงับ</option></select></label>
               <div class="field" style="grid-column:1/-1">
@@ -4315,6 +4316,7 @@ img, svg, video, canvas { max-width: 100%; }
     rsEditId = '';
     $('rsName').value = '';
     $('rsDiscord').value = '';
+    $('rsExtraDiscord').value = '';
     $('rsNote').value = '';
     $('rsStatus').value = 'active';
     $('rsEditHint').textContent = '';
@@ -4326,6 +4328,7 @@ img, svg, video, canvas { max-width: 100%; }
     rsEditId = String(r.discord_id);
     $('rsName').value = r.name || '';
     $('rsDiscord').value = r.discord_id || '';
+    $('rsExtraDiscord').value = (r.members || []).map((m) => m.discord_id).join('\n');
     $('rsNote').value = r.note || '';
     $('rsStatus').value = r.status === 'suspended' ? 'suspended' : 'active';
     $('rsEditHint').textContent = 'กำลังแก้ไขร้าน Discord ID ' + r.discord_id;
@@ -4356,7 +4359,7 @@ img, svg, video, canvas { max-width: 100%; }
         const active = r.status !== 'suspended';
         return '<tr>' +
           '<td><strong>' + esc(r.name || '-') + '</strong>' + (r.note ? '<span class="sub">' + esc(r.note) + '</span>' : '') + '</td>' +
-          '<td>' + user + '<span class="sub mono">' + esc(r.discord_id || '') + '</span></td>' +
+          '<td>' + user + '<span class="sub mono">' + esc(r.discord_id || '') + '</span>' + ((r.members || []).length ? '<span class="sub">ตัวแทน: ' + (r.members || []).map((m) => esc(m.username ? '@' + m.username : m.discord_id)).join(', ') + '</span>' : '') + '</td>' +
           '<td><span class="badge ' + (active ? 'active' : 'revoked') + '">' + (active ? 'เปิดใช้งาน' : 'ระงับ') + '</span></td>' +
           '<td class="sub">' + (qLines.length ? qLines.map((x) => esc(x)).join('<br>') : '-') + '</td>' +
           '<td class="mono">' + Number(r.keys_active || 0) + ' / ' + Number(r.keys_total || 0) + '</td>' +
@@ -4381,6 +4384,8 @@ img, svg, video, canvas { max-width: 100%; }
     const payload = {
       name: $('rsName').value.trim(),
       discord_id: $('rsDiscord').value.trim(),
+      original_discord_id: rsEditId || '',
+      extra_discord_ids: $('rsExtraDiscord').value.split(/[\s,]+/).map((x) => x.trim()).filter(Boolean),
       note: $('rsNote').value.trim(),
       status: $('rsStatus').value,
       quotas: collectRsQuotas()
