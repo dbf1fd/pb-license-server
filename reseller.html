@@ -64,6 +64,15 @@
     .hidden { display: none !important; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     .sub { color: var(--muted); font-size: 12px; }
+    .ico-svg { width: 15px; height: 15px; flex: 0 0 auto; display: inline-block; vertical-align: middle; }
+    .ico-svg.lg { width: 22px; height: 22px; }
+    .nav-item .ico { display: inline-flex; align-items: center; justify-content: center; }
+    .nav-item .ico .ico-svg { width: 17px; height: 17px; }
+    .brand-mark .ico-svg { width: 18px; height: 18px; }
+    .btn-logout .ico-svg { width: 16px; height: 16px; }
+    .modal-close { display: inline-flex; align-items: center; justify-content: center; }
+    .btn.xs .ico-svg { width: 13px; height: 13px; }
+    .action-grid .btn .ico-svg { width: 16px; height: 16px; }
 
     /* sidebar */
     .sidebar {
@@ -240,18 +249,18 @@
 <body>
   <div id="loginView" class="center-page hidden">
     <div class="auth-card">
-      <div class="auth-logo">🏪</div>
+      <div class="auth-logo"><span data-icon="store" data-icon-class="ico-svg lg"></span></div>
       <h1>แผงลูก</h1>
       <p>เข้าสู่ระบบด้วย Discord เพื่อสร้างและจัดการคีย์ของร้านตามโควตาที่แผงแม่ตั้งไว้</p>
       <div id="loginErr" class="msg err hidden" style="margin-bottom: 12px"></div>
-      <a class="discord-btn" href="/reseller/auth/start">🎮 Login with Discord</a>
+      <a class="discord-btn" href="/reseller/auth/start"><span data-icon="discord" data-icon-class="ico-svg"></span> Login with Discord</a>
       <div class="auth-note">รองรับเฉพาะ Discord ID ที่แผงแม่ลงทะเบียนไว้ในระบบเท่านั้น</div>
     </div>
   </div>
 
   <div id="suspendedView" class="center-page hidden">
     <div class="auth-card">
-      <div class="auth-logo" style="background: var(--warn-soft); color: var(--warn);">⛔</div>
+      <div class="auth-logo" style="background: var(--warn-soft); color: var(--warn);"><span data-icon="alert" data-icon-class="ico-svg lg"></span></div>
       <h1>ร้านถูกระงับ</h1>
       <p>ร้านนี้ถูกระงับการใช้งานอยู่ กรุณาติดต่อแผงแม่เพื่อเปิดใช้งานอีกครั้ง — คีย์ที่สร้างไว้แล้วยังใช้งานได้ตามปกติ</p>
       <button class="btn" id="btnLogout2" style="width:100%">ออกจากระบบ</button>
@@ -261,7 +270,7 @@
   <div id="dashView" class="hidden">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <div class="brand-mark">🏪</div>
+        <div class="brand-mark"><span data-icon="store"></span></div>
         <div>
           <div class="brand-name">PB-LICENSE</div>
           <div class="brand-tag">แผงลูก / ร้านตัวแทน</div>
@@ -276,24 +285,24 @@
       </div>
       <div class="nav-label">เมนู</div>
       <nav class="nav" id="sidebarNav">
-        <button class="nav-item active" data-page="overview"><span class="ico">▦</span> ภาพรวม</button>
-        <button class="nav-item" data-page="create"><span class="ico">＋</span> สร้างคีย์</button>
-        <button class="nav-item" data-page="keys"><span class="ico">🔑</span> คีย์ของร้าน <span class="badge-count" id="navKeysCount">0</span></button>
+        <button class="nav-item active" data-page="overview"><span class="ico" data-icon="grid"></span> ภาพรวม</button>
+        <button class="nav-item" data-page="create"><span class="ico" data-icon="plus"></span> สร้างคีย์</button>
+        <button class="nav-item" data-page="keys"><span class="ico" data-icon="key"></span> คีย์ของร้าน <span class="badge-count" id="navKeysCount">0</span></button>
       </nav>
       <div class="sidebar-footer">
-        <button class="btn-logout" id="btnLogout"><span>↪</span> ออกจากระบบ</button>
+        <button class="btn-logout" id="btnLogout"><span data-icon="logout"></span> ออกจากระบบ</button>
       </div>
     </aside>
     <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
 
     <div class="main">
       <header class="topbar">
-        <button class="menu-btn" id="btnMenu" aria-label="เปิดเมนู">☰</button>
+        <button class="menu-btn" id="btnMenu" aria-label="เปิดเมนู"><span data-icon="menu"></span></button>
         <div class="crumb">แผงลูก <span>/</span> <b id="pageTitle">ภาพรวม</b></div>
         <div class="topbar-right">
           <span id="meStatus" class="badge ok">เปิดใช้งาน</span>
-          <button class="btn xs" id="btnTheme">🎨 ธีมสี</button>
-          <button class="btn xs" id="btnRefresh">↻ รีเฟรช</button>
+          <button class="btn xs" id="btnTheme"><span data-icon="palette"></span> ธีมสี</button>
+          <button class="btn xs" id="btnRefresh"><span data-icon="refresh"></span> รีเฟรช</button>
         </div>
       </header>
 
@@ -331,7 +340,7 @@
                 <label class="field"><span>จำนวนคีย์</span><input id="genCount" type="number" min="1" max="500" step="1" inputmode="numeric" value="1" /></label>
                 <label class="field span-all"><span>หมายเหตุ (ไม่บังคับ)</span><input id="genNote" maxlength="200" placeholder="เช่น รอบเช้า / ลูกค้า VIP" /></label>
               </div>
-              <div class="form-actions"><button class="btn primary" id="btnGen">＋ สร้างคีย์</button><span class="sub">คีย์ที่สร้างจะถูกบันทึกในรายการ "คีย์ของร้าน"</span></div>
+              <div class="form-actions"><button class="btn primary" id="btnGen"><span data-icon="plus"></span> สร้างคีย์</button><span class="sub">คีย์ที่สร้างจะถูกบันทึกในรายการ "คีย์ของร้าน"</span></div>
             </div>
           </div>
         </section>
@@ -363,7 +372,7 @@
 
   <div id="modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <div class="modal-head"><h3 id="modalTitle"></h3><button class="modal-close" id="modalClose" aria-label="ปิด">✕</button></div>
+      <div class="modal-head"><h3 id="modalTitle"></h3><button class="modal-close" id="modalClose" aria-label="ปิด"><span data-icon="close"></span></button></div>
       <div class="modal-body" id="modalBody"></div>
       <div class="modal-foot" id="modalFoot"></div>
     </div>
@@ -377,6 +386,42 @@
     const fmtTs = (ts) => { const n = Number(ts || 0); if (!n) return '-'; return new Date(n * 1000).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); };
     const fmtBonus = (s) => { const n = Number(s || 0); if (!n) return ''; if (n % 86400 === 0) return (n / 86400) + ' วัน'; if (n % 3600 === 0) return (n / 3600) + ' ชม.'; return Math.round(n / 60) + ' นาที'; };
     const STATUS_TH = { unused: 'ยังไม่ใช้', active: 'ใช้งานได้', revoked: 'ถูกแบน', expired: 'หมดอายุ' };
+    const ICON_PATHS = {
+      store: '<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>',
+      discord: '<path fill="currentColor" stroke="none" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.6 12.6 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.04.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029zM8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>',
+      alert: '<path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.4 0Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12" y1="17" y2="17"/>',
+      grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+      plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+      key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
+      logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+      menu: '<line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>',
+      palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2a10 10 0 1 0 0 20c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a5 5 0 0 0 5-5C22 5.7 17.5 2 12 2z"/>',
+      refresh: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
+      close: '<line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+      moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+      note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+      clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M19 16v6M16 19h6"/>',
+      rotate: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+      lock: '<rect width="16" height="11" x="4" y="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+      unlock: '<rect width="16" height="11" x="4" y="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
+      ban: '<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>',
+      check: '<path d="M20 6 9 17l-5-5"/>',
+      pause: '<rect width="4" height="14" x="7" y="5" rx="1"/><rect width="4" height="14" x="13" y="5" rx="1"/>',
+      play: '<polygon points="6 4 20 12 6 20 6 4"/>',
+      trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/>',
+      copy: '<rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+      gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.5 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.24.6.81 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.7 0-1.27.4-1.51 1z"/>'
+    };
+    function svgIcon(name, cls) {
+      return '<svg class="' + (cls || 'ico-svg') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[name] || '') + '</svg>';
+    }
+    function hydrateIcons(root) {
+      (root || document).querySelectorAll('[data-icon]').forEach((el) => {
+        el.innerHTML = svgIcon(el.dataset.icon, el.dataset.iconClass || 'ico-svg');
+      });
+    }
+
     const LOGIN_ERR_TH = { not_registered: 'ไม่พบ Discord ID นี้ในรายการแผงลูก กรุณาติดต่อแผงแม่', state: 'เซสชัน login หมดอายุ กรุณาลองใหม่', token: 'ยืนยัน Discord ไม่สำเร็จ กรุณาลองใหม่', user: 'อ่านข้อมูล Discord ไม่สำเร็จ', error: 'เกิดข้อผิดพลาดระหว่าง login' };
     const PAGE_TITLE = { overview: 'ภาพรวม', create: 'สร้างคีย์', keys: 'คีย์ของร้าน' };
     let ME = null;
@@ -440,8 +485,8 @@
         '<button class="swatch' + (p.color.toLowerCase() === currentTheme.accent ? ' active' : '') + '" data-theme-color="' + p.color + '"><i style="background:' + p.color + '"></i>' + p.name + '</button>'
       ).join('');
       const modeBtns = '<div class="seg">' +
-        '<button class="' + (currentTheme.mode === 'light' ? 'active' : '') + '" data-theme-mode="light">☀️ สว่าง</button>' +
-        '<button class="' + (currentTheme.mode === 'dark' ? 'active' : '') + '" data-theme-mode="dark">🌙 มืด</button>' +
+        '<button class="' + (currentTheme.mode === 'light' ? 'active' : '') + '" data-theme-mode="light">' + svgIcon('sun') + ' สว่าง</button>' +
+        '<button class="' + (currentTheme.mode === 'dark' ? 'active' : '') + '" data-theme-mode="dark">' + svgIcon('moon') + ' มืด</button>' +
       '</div>';
       const body =
         '<div class="theme-section"><span class="lbl">โหมดการแสดงผล</span>' + modeBtns + '</div>' +
@@ -449,7 +494,7 @@
           '<div class="theme-custom"><input type="color" id="themeCustom" value="' + esc(currentTheme.accent) + '" aria-label="เลือกสีเอง" /><code id="themeCustomVal">' + esc(currentTheme.accent) + '</code><span class="sub">เลือกสีเองได้</span></div>' +
         '</div>' +
         '<div class="sub">ธีมจะถูกบันทึกไว้ในเบราว์เซอร์นี้และใช้กับทุกหน้าแผงลูก</div>';
-      openModal('🎨 ปรับธีมสี', body, '<button class="btn" data-theme-reset="1">รีเซ็ตค่าเริ่มต้น</button><button class="btn primary" data-mclose="1">เสร็จสิ้น</button>');
+      openModal('ปรับธีมสี', body, '<button class="btn" data-theme-reset="1">' + svgIcon('refresh') + ' รีเซ็ตค่าเริ่มต้น</button><button class="btn primary" data-mclose="1">' + svgIcon('check') + ' เสร็จสิ้น</button>');
       const custom = $('themeCustom');
       if (custom) custom.addEventListener('input', () => {
         applyTheme({ accent: custom.value, mode: currentTheme.mode }, true);
@@ -658,9 +703,9 @@
           '<td>' + keyBadge(k) + '</td>' +
           '<td class="sub">' + esc(expires) + '</td>' +
           '<td><div class="row-actions">' +
-            '<button class="btn xs" data-key-copy="' + esc(k.key_code) + '">คัดลอก</button>' +
-            '<button class="btn xs" data-key-extend="' + esc(k.key_code) + '">+เวลา</button>' +
-            '<button class="btn xs primary" data-key-manage="' + esc(k.key_code) + '">จัดการ</button>' +
+            '<button class="btn xs" data-key-copy="' + esc(k.key_code) + '">' + svgIcon('copy') + ' คัดลอก</button>' +
+            '<button class="btn xs" data-key-extend="' + esc(k.key_code) + '">' + svgIcon('clock') + ' เพิ่มเวลา</button>' +
+            '<button class="btn xs primary" data-key-manage="' + esc(k.key_code) + '">' + svgIcon('gear') + ' จัดการ</button>' +
           '</div></td>' +
         '</tr>';
       }).join('');
@@ -681,17 +726,17 @@
       '</div>';
       const body = info +
         '<div class="action-grid">' +
-          '<button class="btn" data-mact="note" data-key="' + esc(k.key_code) + '">แก้หมายเหตุ</button>' +
-          '<button class="btn" data-mact="extend" data-key="' + esc(k.key_code) + '">เพิ่มเวลา</button>' +
-          '<button class="btn" data-mact="resethwid" data-key="' + esc(k.key_code) + '">รีเซ็ต HWID</button>' +
-          '<button class="btn" data-mact="hwidlock" data-key="' + esc(k.key_code) + '" data-lock="' + (locked ? '0' : '1') + '">' + (locked ? 'ปลดล็อก HWID' : 'ล็อก HWID') + '</button>' +
+          '<button class="btn" data-mact="note" data-key="' + esc(k.key_code) + '">' + svgIcon('note') + ' แก้หมายเหตุ</button>' +
+          '<button class="btn" data-mact="extend" data-key="' + esc(k.key_code) + '">' + svgIcon('clock') + ' เพิ่มเวลา</button>' +
+          '<button class="btn" data-mact="resethwid" data-key="' + esc(k.key_code) + '">' + svgIcon('rotate') + ' รีเซ็ต HWID</button>' +
+          '<button class="btn" data-mact="hwidlock" data-key="' + esc(k.key_code) + '" data-lock="' + (locked ? '0' : '1') + '">' + svgIcon(locked ? 'unlock' : 'lock') + ' ' + (locked ? 'ปลดล็อก HWID' : 'ล็อก HWID') + '</button>' +
           (revoked
-            ? '<button class="btn ok" data-mact="unban" data-key="' + esc(k.key_code) + '">ปลดแบน</button>'
-            : '<button class="btn warn" data-mact="revoke" data-key="' + esc(k.key_code) + '">แบนคีย์</button>') +
+            ? '<button class="btn ok" data-mact="unban" data-key="' + esc(k.key_code) + '">' + svgIcon('check') + ' ปลดแบน</button>'
+            : '<button class="btn warn" data-mact="revoke" data-key="' + esc(k.key_code) + '">' + svgIcon('ban') + ' แบนคีย์</button>') +
           (frozen
-            ? '<button class="btn ok" data-mact="unfreeze" data-key="' + esc(k.key_code) + '">ปลดพักคีย์</button>'
-            : '<button class="btn warn" data-mact="freeze" data-key="' + esc(k.key_code) + '">พักคีย์</button>') +
-          '<button class="btn danger" data-mact="delete" data-key="' + esc(k.key_code) + '">ลบคีย์</button>' +
+            ? '<button class="btn ok" data-mact="unfreeze" data-key="' + esc(k.key_code) + '">' + svgIcon('play') + ' ปลดพักคีย์</button>'
+            : '<button class="btn warn" data-mact="freeze" data-key="' + esc(k.key_code) + '">' + svgIcon('pause') + ' พักคีย์</button>') +
+          '<button class="btn danger" data-mact="delete" data-key="' + esc(k.key_code) + '">' + svgIcon('trash') + ' ลบคีย์</button>' +
         '</div>';
       openModal('จัดการคีย์', body, '<button class="btn" data-mclose="1">ปิด</button>');
     }
@@ -706,23 +751,23 @@
           '<label class="field"><span>เพิ่มชั่วโมง</span><input id="mExtHours" type="number" min="0" max="87600" step="1" inputmode="numeric" value="0" /></label>' +
         '</div>' +
         '<div class="sub" style="margin-top:10px">ถ้าคีย์ยังไม่เคย activate เวลาจะถูกเพิ่มเป็นโบนัสรอเริ่มนับ · ถ้า activate แล้วจะต่อวันหมดอายุทันที</div>';
-      openModal('เพิ่มเวลา', body, '<button class="btn" data-mclose="1">ยกเลิก</button><button class="btn primary" data-mact="extend-submit" data-key="' + esc(k.key_code) + '">ยืนยันเพิ่มเวลา</button>');
+      openModal('เพิ่มเวลา', body, '<button class="btn" data-mclose="1">ยกเลิก</button><button class="btn primary" data-mact="extend-submit" data-key="' + esc(k.key_code) + '">' + svgIcon('clock') + ' ยืนยันเพิ่มเวลา</button>');
     }
     function openNoteModal(code) {
       const k = findKey(code);
       if (!k) return;
       const body = '<div class="modal-keybox"><div class="mono" style="font-weight:700;word-break:break-all">' + esc(k.key_code) + '</div></div>' +
         '<label class="field"><span>หมายเหตุ</span><input id="mNote" maxlength="200" value="' + esc(k.note || '') + '" placeholder="เช่น ลูกค้า VIP / รอบเช้า" /></label>';
-      openModal('แก้หมายเหตุ', body, '<button class="btn" data-mclose="1">ยกเลิก</button><button class="btn primary" data-mact="note-submit" data-key="' + esc(k.key_code) + '">บันทึก</button>');
+      openModal('แก้หมายเหตุ', body, '<button class="btn" data-mclose="1">ยกเลิก</button><button class="btn primary" data-mact="note-submit" data-key="' + esc(k.key_code) + '">' + svgIcon('check') + ' บันทึก</button>');
     }
     function openConfirmModal(title, text, mact, code, okClass) {
       openModal(title, '<div class="msg">' + esc(text) + '</div><div class="mono sub" style="margin-top:10px;word-break:break-all">' + esc(code) + '</div>',
-        '<button class="btn" data-mclose="1">ยกเลิก</button><button class="btn ' + (okClass || 'primary') + '" data-mact="' + esc(mact) + '" data-key="' + esc(code) + '">ยืนยัน</button>');
+        '<button class="btn" data-mclose="1">ยกเลิก</button><button class="btn ' + (okClass || 'primary') + '" data-mact="' + esc(mact) + '" data-key="' + esc(code) + '">' + svgIcon('check') + ' ยืนยัน</button>');
     }
     function openGeneratedModal(keys) {
       const body = '<div class="msg" style="margin-bottom:10px">สร้างคีย์สำเร็จ ' + keys.length + ' คีย์ — กดคัดลอกทั้งหมดได้เลย</div>' +
         '<div class="keys-pre mono" id="genResultText">' + esc((keys || []).join('\n')) + '</div>';
-      openModal('สร้างคีย์สำเร็จ', body, '<button class="btn" data-mclose="1">ปิด</button><button class="btn primary" data-mact="copy-generated">คัดลอกทั้งหมด</button>');
+      openModal('สร้างคีย์สำเร็จ', body, '<button class="btn" data-mclose="1">ปิด</button><button class="btn primary" data-mact="copy-generated">' + svgIcon('copy') + ' คัดลอกทั้งหมด</button>');
     }
     async function runAction(path, body, okMsg) {
       try {
@@ -855,6 +900,7 @@
     const loginErr = qs.get('login_error');
     if (loginErr) { $('loginErr').textContent = LOGIN_ERR_TH[loginErr] || ('Login ไม่สำเร็จ: ' + loginErr); $('loginErr').classList.remove('hidden'); }
     initTheme();
+    hydrateIcons();
     refreshAll();
   </script>
 </body>
