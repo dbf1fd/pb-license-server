@@ -125,6 +125,12 @@
     .btn.warn { border-color: #fde68a; background: var(--warn-soft); color: var(--warn); }
     .btn.ok { border-color: #a7f3d0; background: var(--ok-soft); color: var(--ok); }
     .btn.xs { padding: 5px 8px; font-size: 12px; border-radius: 7px; }
+    .btn.icon-only { width: 30px; height: 30px; padding: 0; flex: 0 0 auto; }
+    .btn.icon-only .ico-svg { width: 15px; height: 15px; }
+    .row-actions { gap: 4px; }
+    .action-grid.icon-actions { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+    .action-grid.icon-actions .btn { justify-content: center; height: 42px; padding: 0; }
+    .action-grid.icon-actions .btn .ico-svg { width: 18px; height: 18px; }
     .btn:disabled { opacity: .55; cursor: not-allowed; }
 
     /* cards */
@@ -238,6 +244,7 @@
       .form-grid { grid-template-columns: 1fr; }
       .two-col { grid-template-columns: 1fr; }
       .action-grid { grid-template-columns: 1fr; }
+      .action-grid.icon-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .content { padding: 14px; }
       .topbar { padding: 0 12px; }
       .card-body { padding: 15px; }
@@ -360,7 +367,7 @@
             </div>
             <div class="table-wrap">
               <table class="data">
-                <thead><tr><th>คีย์</th><th>เกม / แพ็กเกจ</th><th>แพลตฟอร์ม</th><th>สถานะ</th><th>หมดอายุ</th><th>จัดการ</th></tr></thead>
+                <thead><tr><th>คีย์</th><th>เกม / แพ็กเกจ</th><th>แพลตฟอร์ม</th><th>สถานะ</th><th>หมดอายุ</th><th style="width:132px">จัดการ</th></tr></thead>
                 <tbody id="keysList"><tr class="empty-row"><td colspan="6">กำลังโหลด...</td></tr></tbody>
               </table>
             </div>
@@ -703,9 +710,9 @@
           '<td>' + keyBadge(k) + '</td>' +
           '<td class="sub">' + esc(expires) + '</td>' +
           '<td><div class="row-actions">' +
-            '<button class="btn xs" data-key-copy="' + esc(k.key_code) + '">' + svgIcon('copy') + ' คัดลอก</button>' +
-            '<button class="btn xs" data-key-extend="' + esc(k.key_code) + '">' + svgIcon('clock') + ' เพิ่มเวลา</button>' +
-            '<button class="btn xs primary" data-key-manage="' + esc(k.key_code) + '">' + svgIcon('gear') + ' จัดการ</button>' +
+            '<button class="btn xs icon-only" data-key-copy="' + esc(k.key_code) + '" title="คัดลอกคีย์" aria-label="คัดลอกคีย์">' + svgIcon('copy') + '</button>' +
+            '<button class="btn xs icon-only" data-key-extend="' + esc(k.key_code) + '" title="เพิ่มเวลา" aria-label="เพิ่มเวลา">' + svgIcon('clock') + '</button>' +
+            '<button class="btn xs primary icon-only" data-key-manage="' + esc(k.key_code) + '" title="จัดการคีย์" aria-label="จัดการคีย์">' + svgIcon('gear') + '</button>' +
           '</div></td>' +
         '</tr>';
       }).join('');
@@ -725,18 +732,18 @@
         '<div class="sub" style="margin-top:3px">หมดอายุ: ' + esc(expires) + (locked ? ' · ล็อก HWID' : ' · ไม่ล็อก HWID') + '</div>' +
       '</div>';
       const body = info +
-        '<div class="action-grid">' +
-          '<button class="btn" data-mact="note" data-key="' + esc(k.key_code) + '">' + svgIcon('note') + ' แก้หมายเหตุ</button>' +
-          '<button class="btn" data-mact="extend" data-key="' + esc(k.key_code) + '">' + svgIcon('clock') + ' เพิ่มเวลา</button>' +
-          '<button class="btn" data-mact="resethwid" data-key="' + esc(k.key_code) + '">' + svgIcon('rotate') + ' รีเซ็ต HWID</button>' +
-          '<button class="btn" data-mact="hwidlock" data-key="' + esc(k.key_code) + '" data-lock="' + (locked ? '0' : '1') + '">' + svgIcon(locked ? 'unlock' : 'lock') + ' ' + (locked ? 'ปลดล็อก HWID' : 'ล็อก HWID') + '</button>' +
+        '<div class="action-grid icon-actions">' +
+          '<button class="btn" data-mact="note" data-key="' + esc(k.key_code) + '" title="แก้หมายเหตุ" aria-label="แก้หมายเหตุ">' + svgIcon('note') + '</button>' +
+          '<button class="btn" data-mact="extend" data-key="' + esc(k.key_code) + '" title="เพิ่มเวลา" aria-label="เพิ่มเวลา">' + svgIcon('clock') + '</button>' +
+          '<button class="btn" data-mact="resethwid" data-key="' + esc(k.key_code) + '" title="รีเซ็ต HWID" aria-label="รีเซ็ต HWID">' + svgIcon('rotate') + '</button>' +
+          '<button class="btn" data-mact="hwidlock" data-key="' + esc(k.key_code) + '" data-lock="' + (locked ? '0' : '1') + '" title="' + (locked ? 'ปลดล็อก HWID' : 'ล็อก HWID') + '" aria-label="' + (locked ? 'ปลดล็อก HWID' : 'ล็อก HWID') + '">' + svgIcon(locked ? 'unlock' : 'lock') + '</button>' +
           (revoked
-            ? '<button class="btn ok" data-mact="unban" data-key="' + esc(k.key_code) + '">' + svgIcon('check') + ' ปลดแบน</button>'
-            : '<button class="btn warn" data-mact="revoke" data-key="' + esc(k.key_code) + '">' + svgIcon('ban') + ' แบนคีย์</button>') +
+            ? '<button class="btn ok" data-mact="unban" data-key="' + esc(k.key_code) + '" title="ปลดแบน" aria-label="ปลดแบน">' + svgIcon('check') + '</button>'
+            : '<button class="btn warn" data-mact="revoke" data-key="' + esc(k.key_code) + '" title="แบนคีย์" aria-label="แบนคีย์">' + svgIcon('ban') + '</button>') +
           (frozen
-            ? '<button class="btn ok" data-mact="unfreeze" data-key="' + esc(k.key_code) + '">' + svgIcon('play') + ' ปลดพักคีย์</button>'
-            : '<button class="btn warn" data-mact="freeze" data-key="' + esc(k.key_code) + '">' + svgIcon('pause') + ' พักคีย์</button>') +
-          '<button class="btn danger" data-mact="delete" data-key="' + esc(k.key_code) + '">' + svgIcon('trash') + ' ลบคีย์</button>' +
+            ? '<button class="btn ok" data-mact="unfreeze" data-key="' + esc(k.key_code) + '" title="ปลดพักคีย์" aria-label="ปลดพักคีย์">' + svgIcon('play') + '</button>'
+            : '<button class="btn warn" data-mact="freeze" data-key="' + esc(k.key_code) + '" title="พักคีย์" aria-label="พักคีย์">' + svgIcon('pause') + '</button>') +
+          '<button class="btn danger" data-mact="delete" data-key="' + esc(k.key_code) + '" title="ลบคีย์" aria-label="ลบคีย์">' + svgIcon('trash') + '</button>' +
         '</div>';
       openModal('จัดการคีย์', body, '<button class="btn" data-mclose="1">ปิด</button>');
     }
