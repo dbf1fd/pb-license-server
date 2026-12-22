@@ -2,154 +2,264 @@
 <html lang="th">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>PB-LICENSE // แผงลูก</title>
   <style>
-    :root { color-scheme: dark; --bg:#0b1020; --panel:#111827; --panel2:#162033; --border:#25324a; --text:#e5edf9; --muted:#8fa3bf; --accent:#4f8cff; --ok:#22c55e; --danger:#ef4444; --warn:#f59e0b; }
-    * { box-sizing: border-box; }
-    body { margin:0; min-height:100vh; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--text); background: radial-gradient(900px 420px at 18% -10%, rgba(79,140,255,.18), transparent 62%), radial-gradient(700px 380px at 100% 0%, rgba(167,139,250,.10), transparent 60%), #0b1020; }
+    :root { color-scheme: dark; --bg:#080d19; --panel:#101827; --panel2:#152036; --panel3:#1b2a46; --border:#24324b; --border2:#314563; --text:#e8f0fb; --muted:#8da2bd; --accent:#4f8cff; --accent2:#7c5cff; --ok:#34d399; --warn:#fbbf24; --danger:#f87171; --radius:16px; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { min-height: 100%; }
+    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--text); background:
+      radial-gradient(900px 460px at 12% -12%, rgba(79,140,255,.22), transparent 62%),
+      radial-gradient(760px 420px at 100% 0%, rgba(124,92,255,.16), transparent 60%),
+      radial-gradient(700px 500px at 50% 118%, rgba(52,211,153,.08), transparent 62%), var(--bg); }
     a { color:#9cc0ff; }
     button, input, select, textarea { font: inherit; }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 50px; }
-    .top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
-    .brand { font-weight:800; letter-spacing:.02em; font-size:18px; }
-    .brand span { color:var(--muted); font-weight:500; font-size:12px; margin-left:6px; }
-    .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .spacer { flex:1 1 auto; }
-    .card { background:rgba(17,24,39,.92); border:1px solid var(--border); border-radius:14px; overflow:hidden; margin-bottom:14px; box-shadow:0 12px 30px rgba(0,0,0,.22); }
-    .card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-bottom:1px solid var(--border); background:rgba(255,255,255,.02); flex-wrap:wrap; }
-    .card-head h2 { margin:0; font-size:15px; }
-    .card-body { padding:14px; }
-    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--border); background:var(--panel2); color:var(--text); border-radius:9px; padding:8px 12px; cursor:pointer; text-decoration:none; font-weight:600; font-size:13px; }
-    .btn:hover { border-color:#3b4c6b; background:#1b2840; }
-    .btn.primary { background:var(--accent); border-color:transparent; color:#fff; }
-    .btn.primary:hover { background:#3f7cf0; }
-    .btn.ghost { background:transparent; color:var(--muted); }
-    .btn.ghost:hover { color:var(--text); }
-    .btn.danger { color:#ffb4b4; border-color:rgba(239,68,68,.35); background:rgba(239,68,68,.10); }
-    .btn.xs { padding:5px 9px; font-size:12px; border-radius:7px; }
-    .btn:disabled { opacity:.45; cursor:not-allowed; }
-    label.field { display:grid; gap:5px; font-size:12px; color:var(--muted); }
-    input, select, textarea { background:#0e1628; border:1px solid var(--border); color:var(--text); border-radius:9px; padding:8px 10px; width:100%; }
-    input:focus, select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(79,140,255,.16); }
+    button { -webkit-appearance:none; }
+    .hidden { display:none !important; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 14px 48px; }
+    .app-header { position: sticky; top:0; z-index:30; backdrop-filter: blur(16px); background: rgba(8,13,25,.82); border-bottom: 1px solid rgba(36,50,75,.72); }
+    .app-header-inner { max-width:1120px; margin:0 auto; padding: 11px 14px; display:flex; align-items:center; gap:10px; }
+    .brand { display:flex; align-items:center; gap:9px; font-weight:800; letter-spacing:.01em; }
+    .brand-mark { width:30px; height:30px; border-radius:10px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display:grid; place-items:center; font-size:15px; box-shadow: 0 6px 18px rgba(79,140,255,.35); }
+    .brand small { display:block; color:var(--muted); font-size:10px; font-weight:500; margin-top:1px; }
+    .header-right { margin-left:auto; display:flex; align-items:center; gap:7px; }
+    .avatar { width:34px; height:34px; border-radius:50%; object-fit:cover; background:#1e2a44; border:1px solid var(--border2); flex:0 0 auto; }
+    .avatar.fallback { display:inline-flex; align-items:center; justify-content:center; font-weight:800; color:#fff; background: linear-gradient(135deg,#334f7d,#24385a); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--border); background:var(--panel2); color:var(--text); border-radius:10px; padding:9px 12px; cursor:pointer; font-weight:650; font-size:13px; transition: transform .08s, border-color .15s, background .15s; white-space:nowrap; }
+    .btn:hover { border-color:var(--border2); background:var(--panel3); }
+    .btn:active { transform: scale(.97); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), #3d74e8); border-color:transparent; color:#fff; box-shadow: 0 8px 22px rgba(79,140,255,.28); }
+    .btn.ghost { background:transparent; color:var(--muted); border-color:transparent; }
+    .btn.ghost:hover { background:rgba(255,255,255,.05); color:var(--text); }
+    .btn.danger { color:#ffc2c2; border-color:rgba(248,113,113,.34); background:rgba(248,113,113,.10); }
+    .btn.warn { color:#ffe2a0; border-color:rgba(251,191,36,.32); background:rgba(251,191,36,.09); }
+    .btn.ok { color:#b9f6df; border-color:rgba(52,211,153,.32); background:rgba(52,211,153,.09); }
+    .btn.xs { padding:6px 9px; font-size:12px; border-radius:9px; }
+    .btn.icon { width:36px; height:36px; padding:0; border-radius:11px; }
+    .btn:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+    label.field { display:grid; gap:6px; font-size:12px; color:var(--muted); }
+    input, select, textarea { background:#0b1425; border:1px solid var(--border); color:var(--text); border-radius:10px; padding:10px 11px; width:100%; outline:none; }
+    input:focus, select:focus, textarea:focus { border-color:var(--accent); box-shadow: 0 0 0 3px rgba(79,140,255,.16); }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     .sub { color:var(--muted); font-size:12px; }
-    .grid2 { display:grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
-    .form-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap:12px; align-items:end; }
-    .table-wrap { overflow:auto; }
-    table { width:100%; border-collapse:collapse; font-size:13px; }
-    th, td { padding:9px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; }
-    th { color:var(--muted); font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.03em; background:rgba(255,255,255,.02); white-space:nowrap; }
-    tr:last-child td { border-bottom:0; }
-    .empty { text-align:center; color:var(--muted); padding:18px; }
-    .badge { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:99px; border:1px solid var(--border); font-size:11px; font-weight:600; color:var(--muted); }
-    .badge.ok { color:#86efac; border-color:rgba(34,197,94,.35); background:rgba(34,197,94,.10); }
-    .badge.danger { color:#fca5a5; border-color:rgba(239,68,68,.35); background:rgba(239,68,68,.10); }
-    .badge.warn { color:#fcd34d; border-color:rgba(245,158,11,.35); background:rgba(245,158,11,.10); }
-    .msg { border:1px solid var(--border); background:rgba(255,255,255,.025); border-radius:11px; padding:12px; font-size:13px; line-height:1.55; }
-    .msg.err { border-color:rgba(239,68,68,.4); background:rgba(239,68,68,.08); }
-    .msg.warn { border-color:rgba(245,158,11,.4); background:rgba(245,158,11,.08); }
-    .login-wrap { max-width:480px; margin:11vh auto 0; }
-    .login-wrap h1 { margin:0 0 6px; font-size:22px; }
-    .login-wrap p { color:var(--muted); line-height:1.55; }
-    .discord-btn { width:100%; margin-top:10px; padding:12px 14px; border-radius:11px; background:#5865F2; border-color:transparent; color:#fff; font-weight:700; font-size:15px; text-decoration:none; display:flex; justify-content:center; }
-    .discord-btn:hover { background:#4752e8; }
-    .avatar { width:34px; height:34px; border-radius:50%; object-fit:cover; background:#1e2a44; }
-    .hidden { display:none !important; }
-    .quota-cell { min-width:110px; }
-    .quota-cell .used { color:var(--muted); font-size:11px; }
-    .quota-cell .rem { color:#86efac; font-size:11px; }
-    .gen-out { margin-top:12px; white-space:pre-wrap; word-break:break-all; background:#0a1324; border:1px solid var(--border); border-radius:10px; padding:10px; font-size:13px; }
-    .note { color:var(--muted); font-size:12px; line-height:1.5; margin-top:8px; }
-    @media (max-width:700px) { .wrap { padding:14px 10px 40px; } th, td { padding:8px 7px; } }
+    .card { background: linear-gradient(180deg, rgba(21,32,54,.92), rgba(16,24,39,.94)); border:1px solid var(--border); border-radius: var(--radius); overflow:hidden; box-shadow: 0 14px 34px rgba(0,0,0,.22); }
+    .card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 15px; border-bottom:1px solid rgba(36,50,75,.75); flex-wrap:wrap; }
+    .card-head h2 { margin:0; font-size:15px; }
+    .card-body { padding:15px; }
+    .badge { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:99px; border:1px solid var(--border); font-size:11px; font-weight:650; color:var(--muted); background:rgba(255,255,255,.025); white-space:nowrap; }
+    .badge.ok { color:#a7f3d0; border-color:rgba(52,211,153,.32); background:rgba(52,211,153,.09); }
+    .badge.warn { color:#fde68a; border-color:rgba(251,191,36,.32); background:rgba(251,191,36,.09); }
+    .badge.danger { color:#fecaca; border-color:rgba(248,113,113,.32); background:rgba(248,113,113,.09); }
+    .badge.info { color:#bfdbfe; border-color:rgba(79,140,255,.32); background:rgba(79,140,255,.09); }
+    .badge.purple { color:#ddd6fe; border-color:rgba(124,92,255,.35); background:rgba(124,92,255,.10); }
+    .msg { border:1px solid var(--border); background:rgba(255,255,255,.025); border-radius:12px; padding:12px 13px; font-size:13px; line-height:1.55; }
+    .msg.err { border-color:rgba(248,113,113,.4); background:rgba(248,113,113,.08); color:#fecaca; }
+    .msg.warn { border-color:rgba(251,191,36,.4); background:rgba(251,191,36,.08); color:#fde68a; }
+    .login-area { min-height: calc(100vh - 54px); display:grid; place-items:center; padding: 22px 14px; }
+    .login-card { width:min(440px,100%); padding:26px; }
+    .login-card h1 { margin:0 0 6px; font-size:22px; }
+    .login-card p { color:var(--muted); line-height:1.6; margin:0 0 15px; font-size:13px; }
+    .discord-btn { width:100%; padding:13px 15px; border-radius:12px; background:#5865F2; color:#fff; font-weight:750; font-size:15px; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow: 0 10px 24px rgba(88,101,242,.28); }
+    .discord-btn:hover { background:#4b57e8; }
+    .login-note { color:var(--muted); font-size:11.5px; line-height:1.5; margin-top:12px; text-align:center; }
+    .suspended-card { max-width:560px; margin: 9vh auto 0; padding:22px; }
+    .shop-hero { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin: 16px 0 12px; }
+    .shop-hero .avatar { width:46px; height:46px; }
+    .shop-name { font-size:19px; font-weight:800; line-height:1.2; }
+    .shop-sub { color:var(--muted); font-size:12px; margin-top:3px; }
+    .tabs { display:flex; gap:6px; padding:6px; background: rgba(16,24,39,.86); border:1px solid var(--border); border-radius: 15px; margin: 12px 0 14px; overflow-x:auto; position: sticky; top: 57px; z-index:22; backdrop-filter: blur(14px); box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+    .tab-btn { flex: 1 1 0; min-width: 104px; border:1px solid transparent; background:transparent; color:var(--muted); border-radius: 11px; padding: 10px 11px; cursor:pointer; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; gap:6px; transition:.15s; }
+    .tab-btn:hover { color:var(--text); background:rgba(255,255,255,.035); }
+    .tab-btn.active { background: linear-gradient(180deg, #263a5f, #1a2a46); color:#fff; border-color: rgba(130,170,255,.18); box-shadow: inset 0 0 0 1px rgba(255,255,255,.03), 0 4px 14px rgba(0,0,0,.22); }
+    .tab-btn .count { font-size:10px; padding:1px 6px; border-radius:99px; background:rgba(255,255,255,.1); color:var(--text); }
+    .pane { animation: fadeIn .18s ease; }
+    @keyframes fadeIn { from { opacity:.4; transform: translateY(3px); } to { opacity:1; transform:none; } }
+    .quota-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
+    .quota-card { background: rgba(16,24,39,.85); border:1px solid var(--border); border-radius: 14px; padding:13px; }
+    .quota-title { display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:750; margin-bottom:11px; }
+    .quota-plats { display:grid; grid-template-columns: repeat(3,1fr); gap:8px; }
+    .quota-plat { background: rgba(11,20,37,.82); border:1px solid var(--border); border-radius: 11px; padding:9px; min-width:0; }
+    .quota-plat .pl { font-size:10.5px; color:var(--muted); font-weight:700; }
+    .quota-plat .qv { font-family: ui-monospace, monospace; font-weight:800; font-size:15px; margin:3px 0 5px; }
+    .quota-plat .rem { font-size:10.5px; color:var(--muted); }
+    .quota-plat .rem.on { color:#a7f3d0; }
+    .bar { height:5px; border-radius:99px; background: rgba(255,255,255,.08); overflow:hidden; margin:5px 0 6px; }
+    .bar > i { display:block; height:100%; border-radius:99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+    .bar.full > i { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    .gen-grid { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:12px; align-items:end; }
+    .gen-grid .span-all { grid-column: 1 / -1; }
+    @media (max-width:760px) { .gen-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    @media (max-width:460px) { .gen-grid { grid-template-columns: 1fr; } }
+    .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+    .toolbar input { flex:1 1 190px; }
+    .toolbar select { flex:0 0 150px; width:auto; }
+    .keys-list { display:grid; gap:10px; }
+    .key-card { background: rgba(16,24,39,.88); border:1px solid var(--border); border-radius: 14px; padding:12px 13px; }
+    .key-card.is-revoked { border-color: rgba(248,113,113,.26); }
+    .key-card.is-frozen { border-color: rgba(251,191,36,.28); }
+    .key-card-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+    .key-code { font-weight:800; font-size:14px; letter-spacing:.01em; word-break:break-all; }
+    .key-meta { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-bottom:7px; }
+    .key-note { font-size:12px; color:#b9c8dc; background: rgba(11,20,37,.65); border:1px solid rgba(36,50,75,.65); border-radius:9px; padding:6px 8px; margin-bottom:9px; word-break:break-word; }
+    .key-actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .empty-state { text-align:center; color:var(--muted); padding:32px 14px; border:1px dashed var(--border); border-radius:14px; font-size:13px; }
+    .modal-overlay { position:fixed; inset:0; z-index:80; background: rgba(2,6,14,.68); backdrop-filter: blur(6px); display:flex; align-items:center; justify-content:center; padding:18px; }
+    .modal-card { width:min(520px,100%); max-height: min(82vh, 720px); display:flex; flex-direction:column; background: linear-gradient(180deg, #17243b, #101827); border:1px solid var(--border2); border-radius: 18px; box-shadow: 0 26px 70px rgba(0,0,0,.55); overflow:hidden; }
+    .modal-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 16px; border-bottom:1px solid var(--border); }
+    .modal-head h3 { margin:0; font-size:15px; }
+    .modal-close { width:32px; height:32px; border:0; border-radius:9px; background:rgba(255,255,255,.05); color:var(--muted); cursor:pointer; font-size:16px; }
+    .modal-close:hover { color:#fff; background:rgba(255,255,255,.1); }
+    .modal-body { padding:15px 16px; overflow:auto; }
+    .modal-foot { padding:12px 16px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+    .action-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:8px; margin-top:10px; }
+    .action-grid .btn { justify-content:flex-start; padding:11px 12px; }
+    .modal-keybox { border:1px solid var(--border); background: rgba(11,20,37,.72); border-radius:12px; padding:11px; margin-bottom:10px; }
+    .quick-row { display:flex; gap:7px; flex-wrap:wrap; margin:8px 0 12px; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .keys-pre { white-space:pre-wrap; word-break:break-all; background:#091222; border:1px solid var(--border); border-radius:11px; padding:11px; font-size:12.5px; line-height:1.65; max-height:260px; overflow:auto; }
+    .toast { position:fixed; left:50%; bottom:22px; transform: translate(-50%, 16px); opacity:0; pointer-events:none; z-index:120; padding:10px 14px; border-radius:12px; background:#18243a; border:1px solid var(--border2); color:var(--text); font-size:13px; font-weight:600; box-shadow:0 12px 32px rgba(0,0,0,.45); transition:.22s; max-width:calc(100vw - 28px); text-align:center; }
+    .toast.show { opacity:1; transform: translate(-50%, 0); }
+    .toast.err { border-color: rgba(248,113,113,.45); color:#fecaca; background:#2a151a; }
+    .toast.ok { border-color: rgba(52,211,153,.4); color:#bbf7d0; background:#10241e; }
+    @media (max-width:620px) {
+      .wrap { padding: 0 10px 78px; }
+      .app-header-inner { padding: 10px 12px; }
+      .brand small { display:none; }
+      .tabs { position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); top: auto; margin:0; z-index:40; border-radius: 17px; padding: 6px; background: rgba(13,21,36,.94); box-shadow: 0 14px 36px rgba(0,0,0,.5); }
+      .tab-btn { flex-direction:column; gap:2px; font-size:11px; padding:8px 6px; min-width:0; border-radius:12px; }
+      .tab-btn .ti { font-size:16px; line-height:1; }
+      .tab-btn .count { display:none; }
+      .shop-hero { margin-top:12px; }
+      .shop-name { font-size:17px; }
+      .card-body { padding:13px; }
+      .quota-plats { gap:6px; }
+      .quota-plat { padding:7px; }
+      .quota-plat .qv { font-size:13.5px; }
+      .modal-overlay { padding:0; align-items:flex-end; }
+      .modal-card { width:100%; max-height: 88vh; border-radius: 20px 20px 0 0; border-bottom:0; padding-bottom: env(safe-area-inset-bottom); animation: sheetUp .2s ease; }
+      @keyframes sheetUp { from { transform: translateY(18px); opacity:.6; } to { transform:none; opacity:1; } }
+      .action-grid { grid-template-columns: 1fr; }
+      .toolbar select { flex:1 1 130px; }
+      .key-card { padding:11px; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <div class="brand">PB-LICENSE <span>แผงลูก / ร้านตัวแทน</span></div>
-      <div id="topRight" class="row"></div>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="brand">
+        <div class="brand-mark">🏪</div>
+        <div>PB-LICENSE<small>แผงลูก / ร้านตัวแทน</small></div>
+      </div>
+      <div class="header-right" id="topRight"></div>
     </div>
+  </header>
 
-    <div id="loginView" class="card login-wrap hidden">
-      <div class="card-body" style="padding:22px">
-        <h1>🏪 แผงลูก</h1>
-        <p>เข้าสู่ระบบด้วย Discord เพื่อสร้างและจัดการคีย์ของร้านตามโควตาที่แผงแม่ตั้งไว้</p>
-        <div id="loginErr" class="msg err hidden" style="margin-bottom:10px"></div>
-        <a class="discord-btn" href="/reseller/auth/start">🎮 Login with Discord</a>
-        <p class="note">รองรับเฉพาะ Discord ID ที่แผงแม่ลงทะเบียนไว้ในระบบเท่านั้น</p>
+  <div id="loginView" class="login-area hidden">
+    <div class="card login-card">
+      <div style="font-size:34px;margin-bottom:8px">🏪</div>
+      <h1>แผงลูก</h1>
+      <p>เข้าสู่ระบบด้วย Discord เพื่อสร้างและจัดการคีย์ของร้านตามโควตาที่แผงแม่ตั้งไว้</p>
+      <div id="loginErr" class="msg err hidden" style="margin-bottom:12px"></div>
+      <a class="discord-btn" href="/reseller/auth/start">🎮 Login with Discord</a>
+      <div class="login-note">รองรับเฉพาะ Discord ID ที่แผงแม่ลงทะเบียนไว้ในระบบเท่านั้น</div>
+    </div>
+  </div>
+
+  <div id="suspendedView" class="hidden">
+    <div class="card suspended-card">
+      <div class="msg warn"><strong>⛔ ร้านนี้ถูกระงับการใช้งาน</strong><br>ติดต่อแผงแม่เพื่อเปิดใช้งานอีกครั้ง — คีย์ที่สร้างไว้แล้วยังใช้งานได้ตามปกติ</div>
+      <div style="margin-top:14px;display:flex;justify-content:flex-end"><button class="btn ghost" id="btnLogout2">ออกจากระบบ</button></div>
+    </div>
+  </div>
+
+  <div id="dashView" class="wrap hidden">
+    <div class="shop-hero">
+      <div id="meAvatarWrap"></div>
+      <div style="min-width:0;flex:1 1 200px">
+        <div class="shop-name" id="shopName">-</div>
+        <div class="shop-sub" id="meSub"></div>
+      </div>
+      <div class="row" style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+        <span id="meStatus" class="badge ok">เปิดใช้งาน</span>
       </div>
     </div>
 
-    <div id="suspendedView" class="card hidden">
-      <div class="card-body">
-        <div class="msg warn"><strong>⛔ ร้านนี้ถูกระงับการใช้งาน</strong><br>ติดต่อแผงแม่เพื่อเปิดใช้งานอีกครั้ง — คีย์ที่สร้างไว้แล้วยังใช้งานได้ตามปกติ</div>
-        <div style="margin-top:12px"><button class="btn ghost" id="btnLogout2">ออกจากระบบ</button></div>
-      </div>
-    </div>
+    <nav class="tabs" id="mainTabs" aria-label="เมนูแผงลูก">
+      <button class="tab-btn active" data-tab="overview"><span class="ti">📊</span> ภาพรวม</button>
+      <button class="tab-btn" data-tab="create"><span class="ti">➕</span> สร้างคีย์</button>
+      <button class="tab-btn" data-tab="keys"><span class="ti">🔑</span> คีย์ของร้าน <span class="count" id="tabKeysCount">0</span></button>
+    </nav>
 
-    <div id="dashView" class="hidden">
+    <section class="pane" data-pane="overview">
       <div class="card">
+        <div class="card-head">
+          <h2>📊 โควตาคีย์ของร้าน</h2>
+          <span class="sub">ใช้แล้ว / โควตาทั้งหมด</span>
+        </div>
         <div class="card-body">
-          <div class="row" style="justify-content:space-between">
-            <div class="row">
-              <img id="meAvatar" class="avatar" alt="" />
-              <div>
-                <div style="font-weight:800;font-size:18px" id="shopName">-</div>
-                <div class="sub" id="meSub"></div>
-              </div>
-            </div>
-            <div class="row">
-              <span id="meStatus" class="badge ok">เปิดใช้งาน</span>
-              <button class="btn ghost xs" id="btnRefresh">รีเฟรช</button>
-              <button class="btn ghost xs" id="btnLogout">ออกจากระบบ</button>
-            </div>
-          </div>
+          <div id="quotaGrid" class="quota-grid"></div>
         </div>
       </div>
+    </section>
 
+    <section class="pane hidden" data-pane="create">
       <div class="card">
-        <div class="card-head"><h2>📊 โควตาคีย์ของร้าน</h2><span class="sub">ใช้แล้ว / โควตาทั้งหมด</span></div>
-        <div class="card-body table-wrap">
-          <table>
-            <thead><tr><th>เกม</th><th>💻 PC (Windows)</th><th>📱 Mobile (APK)</th><th>🍎 iOS (IPA)</th></tr></thead>
-            <tbody id="quotaBody"><tr><td colspan="4" class="empty">-- กำลังโหลด --</td></tr></tbody>
-          </table>
+        <div class="card-head">
+          <h2>➕ สร้างคีย์ใหม่</h2>
+          <span class="sub">เลือกเกม + แพลตฟอร์ม + แพ็กเกจ</span>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h2>🔑 สร้างคีย์ใหม่</h2><span class="sub">เลือกเกม + แพลตฟอร์ม + แพ็กเกจ จำนวนไม่เกินโควตาที่เหลือ</span></div>
         <div class="card-body">
-          <div class="form-grid">
+          <div class="gen-grid">
             <label class="field"><span>เกม</span><select id="genGame"></select></label>
             <label class="field"><span>แพลตฟอร์ม</span><select id="genPlatform"></select></label>
             <label class="field"><span>แพ็กเกจ</span><select id="genPlan"></select></label>
-            <label class="field"><span>จำนวนคีย์</span><input id="genCount" type="number" min="1" max="500" step="1" value="1" /></label>
-            <label class="field" style="grid-column:1/-1"><span>หมายเหตุ (ไม่บังคับ)</span><input id="genNote" maxlength="200" placeholder="เช่น รอบเช้า / ลูกค้า VIP" /></label>
-            <div style="grid-column:1/-1" class="row">
+            <label class="field"><span>จำนวนคีย์</span><input id="genCount" type="number" min="1" max="500" step="1" inputmode="numeric" value="1" /></label>
+            <label class="field span-all"><span>หมายเหตุ (ไม่บังคับ)</span><input id="genNote" maxlength="200" placeholder="เช่น รอบเช้า / ลูกค้า VIP" /></label>
+            <div class="span-all" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
               <button class="btn primary" id="btnGen">➕ สร้างคีย์</button>
               <span class="sub" id="genHint"></span>
             </div>
           </div>
-          <div id="genOutWrap" class="hidden" style="margin-top:12px">
-            <div class="row" style="justify-content:space-between"><strong>คีย์ที่สร้าง</strong><button class="btn ghost xs" id="btnCopyGen">คัดลอกทั้งหมด</button></div>
-            <div id="genOut" class="gen-out mono"></div>
-          </div>
         </div>
       </div>
+    </section>
 
+    <section class="pane hidden" data-pane="keys">
       <div class="card">
-        <div class="card-head"><h2>🗂 คีย์ของร้าน</h2><span class="sub" id="keysCount"></span></div>
-        <div class="card-body table-wrap">
-          <table>
-            <thead><tr><th>คีย์</th><th>เกม</th><th>แพ็กเกจ</th><th>แพลตฟอร์ม</th><th>สถานะ</th><th>หมดอายุ</th><th>หมายเหตุ</th><th>สร้างเมื่อ</th><th>จัดการ</th></tr></thead>
-            <tbody id="keysBody"><tr><td colspan="9" class="empty">-- กำลังโหลด --</td></tr></tbody>
-          </table>
+        <div class="card-head">
+          <h2>🗂 คีย์ของร้าน</h2>
+          <span class="sub" id="keysCount">0 คีย์</span>
+        </div>
+        <div class="card-body">
+          <div class="toolbar">
+            <input id="keySearch" placeholder="ค้นหา key / หมายเหตุ / แพ็กเกจ..." />
+            <select id="keyStatusFilter">
+              <option value="all">ทุกสถานะ</option>
+              <option value="active">ใช้งานได้</option>
+              <option value="unused">ยังไม่ใช้</option>
+              <option value="frozen">ถูกพัก</option>
+              <option value="revoked">ถูกแบน</option>
+            </select>
+          </div>
+          <div id="keysList" class="keys-list"></div>
         </div>
       </div>
+    </section>
+  </div>
+
+  <div id="modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle"></h3>
+        <button class="modal-close" id="modalClose" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
     </div>
   </div>
+
+  <div id="toast" class="toast" role="status"></div>
 
   <script>
     const $ = (id) => document.getElementById(id);
@@ -160,9 +270,30 @@
     const LOGIN_ERR_TH = { not_registered: 'ไม่พบ Discord ID นี้ในรายการแผงลูก กรุณาติดต่อแผงแม่', state: 'เซสชัน login หมดอายุ กรุณาลองใหม่', token: 'ยืนยัน Discord ไม่สำเร็จ กรุณาลองใหม่', user: 'อ่านข้อมูล Discord ไม่สำเร็จ', error: 'เกิดข้อผิดพลาดระหว่าง login' };
     let ME = null;
     let KEYS = [];
-    const gameLabel = (g) => (ME?.games || []).find((x) => x.key === g)?.label || g || '-';
-    const platLabel = (p) => (ME?.platforms || []).find((x) => x.key === p)?.label || p || 'ทุกแพลตฟอร์ม';
-    const platShort = (p) => (ME?.platforms || []).find((x) => x.key === p)?.short || p || '-';
+    let activeTab = 'overview';
+    let toastTimer = null;
+
+    function toast(text, type) {
+      const el = $('toast');
+      el.textContent = text || '';
+      el.className = 'toast show' + (type ? ' ' + type : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = 'toast' + (type ? ' ' + type : ''); }, 2600);
+    }
+    function openModal(title, bodyHtml, footHtml) {
+      $('modalTitle').textContent = title || '';
+      $('modalBody').innerHTML = bodyHtml || '';
+      $('modalFoot').innerHTML = footHtml || '';
+      $('modal').classList.remove('hidden');
+    }
+    function closeModal() {
+      $('modal').classList.add('hidden');
+      $('modalBody').innerHTML = '';
+      $('modalFoot').innerHTML = '';
+    }
+    $('modalClose').addEventListener('click', closeModal);
+    $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').classList.contains('hidden')) closeModal(); });
 
     async function api(path, opts = {}) {
       const res = await fetch(path, { ...opts, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } });
@@ -173,12 +304,14 @@
       return data;
     }
     function showLogin() {
+      closeModal();
       $('dashView').classList.add('hidden');
       $('suspendedView').classList.add('hidden');
       $('loginView').classList.remove('hidden');
       $('topRight').innerHTML = '';
     }
     function showSuspended() {
+      closeModal();
       $('dashView').classList.add('hidden');
       $('loginView').classList.add('hidden');
       $('suspendedView').classList.remove('hidden');
@@ -196,30 +329,62 @@
       const q = (ME?.quotas || []).find((x) => x.game === game && x.platform === platform);
       return { quota: Number(q?.quota || 0), used: Number(q?.used || 0) };
     };
+    const gameLabel = (g) => (ME?.games || []).find((x) => x.key === g)?.label || g || '-';
+    const platLabel = (p) => (ME?.platforms || []).find((x) => x.key === p)?.label || p || 'ทุกแพลตฟอร์ม';
+    const platShort = (p) => (ME?.platforms || []).find((x) => x.key === p)?.short || p || '-';
+    const findKey = (code) => KEYS.find((k) => k.key_code === code) || null;
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('#mainTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('#dashView .pane').forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== tab));
+      if (tab === 'keys') renderKeys();
+    }
+    $('mainTabs').addEventListener('click', (e) => {
+      const b = e.target.closest('.tab-btn');
+      if (b) switchTab(b.dataset.tab);
+    });
+
     function renderMe() {
       const r = ME.reseller || {};
       const u = ME.user || {};
       $('shopName').textContent = r.name || 'ร้านตัวแทน';
       $('meSub').textContent = (u.display_name || u.username ? '@' + (u.username || u.display_name) + ' · ' : '') + 'Discord ID ' + (r.discord_id || u.id || '');
-      $('meAvatar').src = u.avatar || '';
+      const av = $('meAvatarWrap');
+      if (u.avatar) av.innerHTML = '<img class="avatar" src="' + esc(u.avatar) + '" alt="" />';
+      else av.innerHTML = '<span class="avatar fallback">' + esc(String(r.name || 'R').slice(0, 1).toUpperCase()) + '</span>';
       $('meStatus').className = 'badge ' + (r.status === 'suspended' ? 'danger' : 'ok');
       $('meStatus').textContent = r.status === 'suspended' ? 'ถูกระงับ' : 'เปิดใช้งาน';
       const enabledGames = new Set(ME.sale_games || []);
       $('genGame').innerHTML = (ME.games || []).map((g) => '<option value="' + esc(g.key) + '"' + (enabledGames.has(g.key) ? '' : ' disabled') + '>' + esc(g.label) + (enabledGames.has(g.key) ? '' : ' (ปิดขาย)') + '</option>').join('');
       const firstEnabled = (ME.games || []).find((g) => enabledGames.has(g.key));
       if (firstEnabled) $('genGame').value = firstEnabled.key;
-      $('genPlatform').innerHTML = (ME.platforms || []).map((p) => '<option value="' + esc(p.key) + '">' + esc(p.label) + '</option>').join('');
-      $('genPlan').innerHTML = (ME.plans || []).map((p) => '<option value="' + esc(p.key) + '">' + esc(p.label) + ' (' + esc(p.key) + ')</option>').join('');
+      const platSel = $('genPlatform');
+      const prevPlat = platSel.value;
+      platSel.innerHTML = (ME.platforms || []).map((p) => '<option value="' + esc(p.key) + '">' + esc(p.label) + '</option>').join('');
+      if (prevPlat && (ME.platforms || []).some((p) => p.key === prevPlat)) platSel.value = prevPlat;
+      const planSel = $('genPlan');
+      const prevPlan = planSel.value;
+      planSel.innerHTML = (ME.plans || []).map((p) => '<option value="' + esc(p.key) + '">' + esc(p.label) + ' (' + esc(p.key) + ')</option>').join('');
+      if (prevPlan && (ME.plans || []).some((p) => p.key === prevPlan)) planSel.value = prevPlan;
       $('btnGen').disabled = !firstEnabled;
-      const qrows = (ME.games || []).map((g) => {
+      $('quotaGrid').innerHTML = (ME.games || []).map((g) => {
         const cells = (ME.platforms || []).map((p) => {
           const q = quotaOf(g.key, p.key);
           const rem = Math.max(0, q.quota - q.used);
-          return '<td class="quota-cell"><strong class="mono">' + q.used + ' / ' + q.quota + '</strong><div class="' + (rem > 0 ? 'rem' : 'used') + '">เหลือ ' + rem + ' คีย์</div></td>';
+          const pct = q.quota > 0 ? Math.min(100, Math.round(q.used / q.quota * 100)) : 0;
+          return '<div class="quota-plat">' +
+            '<div class="pl">' + esc(p.short || p.key) + '</div>' +
+            '<div class="qv">' + q.used + ' / ' + q.quota + '</div>' +
+            '<div class="bar' + (q.quota > 0 && rem <= 0 ? ' full' : '') + '"><i style="width:' + (q.quota > 0 ? pct : 0) + '%"></i></div>' +
+            '<div class="rem' + (rem > 0 ? ' on' : '') + '">เหลือ ' + rem + '</div>' +
+          '</div>';
         }).join('');
-        return '<tr><td><strong>' + esc(g.label) + '</strong>' + (enabledGames.has(g.key) ? '' : ' <span class="badge warn">ปิดขาย</span>') + '</td>' + cells + '</tr>';
-      }).join('');
-      $('quotaBody').innerHTML = qrows || '<tr><td colspan="4" class="empty">-- ยังไม่มีโควตา --</td></tr>';
+        return '<div class="quota-card">' +
+          '<div class="quota-title"><span>' + esc(g.label) + '</span>' + (enabledGames.has(g.key) ? '<span class="badge ok">เปิดขาย</span>' : '<span class="badge warn">ปิดขาย</span>') + '</div>' +
+          '<div class="quota-plats">' + cells + '</div>' +
+        '</div>';
+      }).join('') || '<div class="empty-state">-- ยังไม่มีโควตา --</div>';
       updateGenHint();
     }
     function updateGenHint() {
@@ -230,43 +395,219 @@
       const enabledGames = new Set(ME.sale_games || []);
       $('genHint').textContent = !enabledGames.has(g) ? 'เกมนี้ปิดการขายอยู่' : ('เหลือ ' + rem + ' คีย์ (' + q.used + '/' + q.quota + ')');
     }
+    function keyBadge(k) {
+      const now = Math.floor(Date.now() / 1000);
+      const frozen = Number(k.frozen) === 1;
+      const revoked = k.status === 'revoked';
+      const expired = !revoked && !frozen && k.expires_at && Number(k.expires_at) <= now;
+      if (revoked) return '<span class="badge danger">ถูกแบน</span>';
+      if (frozen) return '<span class="badge warn">ถูกพัก</span>';
+      if (expired) return '<span class="badge warn">หมดอายุ</span>';
+      if (k.status === 'active') return '<span class="badge ok">ใช้งานได้</span>';
+      if (k.status === 'unused') return '<span class="badge info">ยังไม่ใช้</span>';
+      return '<span class="badge">' + esc(STATUS_TH[k.status] || k.status) + '</span>';
+    }
     function renderKeys() {
-      $('keysCount').textContent = KEYS.length + ' คีย์';
-      $('keysBody').innerHTML = KEYS.length ? KEYS.map((k) => {
+      const all = KEYS || [];
+      $('tabKeysCount').textContent = all.length;
+      const q = ($('keySearch').value || '').trim().toLowerCase();
+      const sf = $('keyStatusFilter').value || 'all';
+      const now = Math.floor(Date.now() / 1000);
+      const list = all.filter((k) => {
+        if (sf === 'frozen') { if (Number(k.frozen) !== 1) return false; }
+        else if (sf === 'revoked') { if (k.status !== 'revoked') return false; }
+        else if (sf !== 'all') {
+          if (k.status !== sf) return false;
+          if (sf === 'active' && (Number(k.frozen) === 1 || (k.expires_at && Number(k.expires_at) <= now))) return false;
+        }
+        if (!q) return true;
+        return [k.key_code, k.note, k.plan, k.game, k.platform, gameLabel(k.game), platShort(k.platform)].some((v) => String(v || '').toLowerCase().includes(q));
+      });
+      $('keysCount').textContent = list.length + ' / ' + all.length + ' คีย์';
+      if (!list.length) {
+        $('keysList').innerHTML = '<div class="empty-state">' + (all.length ? '-- ไม่พบคีย์ตามตัวกรอง --' : '-- ยังไม่มีคีย์ --') + '</div>';
+        return;
+      }
+      $('keysList').innerHTML = list.map((k) => {
         const frozen = Number(k.frozen) === 1;
         const revoked = k.status === 'revoked';
-        const now = Math.floor(Date.now() / 1000);
-        const expired = !revoked && !frozen && k.expires_at && Number(k.expires_at) <= now;
-        const badge = revoked ? '<span class="badge danger">ถูกแบน</span>' : frozen ? '<span class="badge warn">ถูกระงับ</span>' : expired ? '<span class="badge warn">หมดอายุ</span>' : '<span class="badge ok">' + esc(STATUS_TH[k.status] || k.status) + '</span>';
+        const expires = k.expires_at ? fmtTs(k.expires_at) : (k.plan === 'lifetime' ? 'ถาวร' : (Number(k.bonus_seconds || 0) > 0 ? 'ยังไม่เริ่ม (+' + fmtBonus(k.bonus_seconds) + ')' : '-'));
         const platform = k.platform ? platShort(k.platform) : 'ทุกแพลตฟอร์ม';
-        return '<tr>' +
-          '<td class="mono">' + esc(k.key_code) + '</td>' +
-          '<td>' + esc(gameLabel(k.game)) + '</td>' +
-          '<td class="mono">' + esc(k.plan) + '</td>' +
-          '<td>' + esc(platform) + '</td>' +
-          '<td>' + badge + '</td>' +
-          '<td class="sub">' + (k.expires_at ? fmtTs(k.expires_at) : (k.plan === 'lifetime' ? 'ถาวร' : (Number(k.bonus_seconds || 0) > 0 ? 'ยังไม่เริ่ม (+' + fmtBonus(k.bonus_seconds) + ')' : '-'))) + '</td>' +
-          '<td class="sub">' + esc(k.note || '-') + '</td>' +
-          '<td class="sub">' + fmtTs(k.created_at) + '</td>' +
-          '<td><div class="row" style="gap:4px;flex-wrap:wrap">' +
-            '<button class="btn ghost xs" data-key-copy="' + esc(k.key_code) + '">คัดลอก</button>' +
-            '<button class="btn ghost xs" data-key-note="' + esc(k.key_code) + '">หมายเหตุ</button>' +
-            '<button class="btn ghost xs" data-key-extend="' + esc(k.key_code) + '">+เวลา</button>' +
-            '<button class="btn ghost xs" data-key-resethwid="' + esc(k.key_code) + '">รีเซ็ต HWID</button>' +
-            (Number(k.hwid_lock) === 0
-              ? '<button class="btn ghost xs" data-key-hwidlock="1" data-key="' + esc(k.key_code) + '">ล็อก HWID</button>'
-              : '<button class="btn ghost xs" data-key-hwidlock="0" data-key="' + esc(k.key_code) + '">ปลดล็อก HWID</button>') +
-            (revoked
-              ? '<button class="btn ghost xs" data-key-unban="' + esc(k.key_code) + '">ปลดแบน</button>'
-              : '<button class="btn ghost xs" data-key-revoke="' + esc(k.key_code) + '">แบน</button>') +
-            (frozen
-              ? '<button class="btn ghost xs" data-key-unfreeze="' + esc(k.key_code) + '">ปลดพัก</button>'
-              : '<button class="btn ghost xs" data-key-freeze="' + esc(k.key_code) + '">พักคีย์</button>') +
-            '<button class="btn danger xs" data-key-del="' + esc(k.key_code) + '">ลบ</button>' +
-          '</div></td>' +
-        '</tr>';
-      }).join('') : '<tr><td colspan="9" class="empty">-- ยังไม่มีคีย์ --</td></tr>';
+        return '<article class="key-card' + (revoked ? ' is-revoked' : (frozen ? ' is-frozen' : '')) + '">' +
+          '<div class="key-card-head"><span class="key-code mono">' + esc(k.key_code) + '</span>' + keyBadge(k) + '</div>' +
+          '<div class="key-meta"><span>🎮 ' + esc(gameLabel(k.game)) + '</span><span>📦 ' + esc(k.plan) + '</span><span>🖥️ ' + esc(platform) + '</span><span>⏳ ' + esc(expires) + '</span></div>' +
+          (k.note ? '<div class="key-note">' + esc(k.note) + '</div>' : '') +
+          '<div class="key-actions">' +
+            '<button class="btn xs" data-key-copy="' + esc(k.key_code) + '">📋 คัดลอก</button>' +
+            '<button class="btn xs" data-key-extend="' + esc(k.key_code) + '">⏱ +เวลา</button>' +
+            '<button class="btn primary xs" data-key-manage="' + esc(k.key_code) + '">⚙️ จัดการ</button>' +
+          '</div>' +
+        '</article>';
+      }).join('');
     }
+
+    function openKeyMenu(code) {
+      const k = findKey(code);
+      if (!k) return;
+      const frozen = Number(k.frozen) === 1;
+      const revoked = k.status === 'revoked';
+      const locked = Number(k.hwid_lock) !== 0;
+      const expires = k.expires_at ? fmtTs(k.expires_at) : (k.plan === 'lifetime' ? 'ถาวร' : (Number(k.bonus_seconds || 0) > 0 ? 'ยังไม่เริ่ม (+' + fmtBonus(k.bonus_seconds) + ')' : '-'));
+      const info = '<div class="modal-keybox">' +
+        '<div class="mono" style="font-weight:800;font-size:14px;word-break:break-all">' + esc(k.key_code) + '</div>' +
+        '<div class="key-meta" style="margin:7px 0 0"><span>🎮 ' + esc(gameLabel(k.game)) + '</span><span>📦 ' + esc(k.plan) + '</span><span>🖥️ ' + esc(k.platform ? platShort(k.platform) : 'ทุกแพลตฟอร์ม') + '</span></div>' +
+        '<div class="sub" style="margin-top:6px">⏳ หมดอายุ: ' + esc(expires) + (k.hwid_lock === 0 ? ' · HWID ไม่ล็อก' : '') + '</div>' +
+      '</div>';
+      const body = info +
+        '<div class="sr-only" style="display:none" data-key="' + esc(k.key_code) + '"></div>' +
+        '<div class="action-grid">' +
+          '<button class="btn" data-mact="note" data-key="' + esc(k.key_code) + '">✏️ แก้หมายเหตุ</button>' +
+          '<button class="btn" data-mact="extend" data-key="' + esc(k.key_code) + '">⏱ เพิ่มเวลา</button>' +
+          '<button class="btn" data-mact="resethwid" data-key="' + esc(k.key_code) + '">🔄 รีเซ็ต HWID</button>' +
+          '<button class="btn" data-mact="hwidlock" data-key="' + esc(k.key_code) + '" data-lock="' + (locked ? '0' : '1') + '">' + (locked ? '🔓 ปลดล็อก HWID' : '🔒 ล็อก HWID') + '</button>' +
+          (revoked
+            ? '<button class="btn ok" data-mact="unban" data-key="' + esc(k.key_code) + '">✅ ปลดแบน</button>'
+            : '<button class="btn warn" data-mact="revoke" data-key="' + esc(k.key_code) + '">🚫 แบนคีย์</button>') +
+          (frozen
+            ? '<button class="btn ok" data-mact="unfreeze" data-key="' + esc(k.key_code) + '">▶️ ปลดพักคีย์</button>'
+            : '<button class="btn warn" data-mact="freeze" data-key="' + esc(k.key_code) + '">⏸ พักคีย์</button>') +
+          '<button class="btn danger" data-mact="delete" data-key="' + esc(k.key_code) + '">🗑 ลบคีย์</button>' +
+        '</div>';
+      openModal('จัดการคีย์', body, '<button class="btn ghost" data-mclose="1">ปิด</button>');
+    }
+    function openExtendModal(code) {
+      const k = findKey(code);
+      if (!k) return;
+      const quick = '<div class="quick-row">' +
+        [1, 3, 7, 14, 30].map((d) => '<button class="btn xs" data-quick-days="' + d + '">+' + d + ' วัน</button>').join('') +
+      '</div>';
+      const body = '<div class="modal-keybox"><div class="mono" style="font-weight:800;word-break:break-all">' + esc(k.key_code) + '</div>' +
+        '<div class="sub" style="margin-top:5px">' + esc(gameLabel(k.game)) + ' · ' + esc(k.plan) + '</div></div>' +
+        quick +
+        '<div class="two-col">' +
+          '<label class="field"><span>เพิ่มวัน</span><input id="mExtDays" type="number" min="0" max="3650" step="1" inputmode="numeric" value="1" /></label>' +
+          '<label class="field"><span>เพิ่มชั่วโมง</span><input id="mExtHours" type="number" min="0" max="87600" step="1" inputmode="numeric" value="0" /></label>' +
+        '</div>' +
+        '<div class="sub" style="margin-top:9px">ถ้าคีย์ยังไม่เคย activate เวลาจะถูกเพิ่มเป็นโบนัสรอเริ่มนับ · ถ้า activate แล้วจะต่อวันหมดอายุทันที</div>';
+      openModal('⏱ เพิ่มเวลา', body, '<button class="btn ghost" data-mclose="1">ยกเลิก</button><button class="btn primary" data-mact="extend-submit" data-key="' + esc(k.key_code) + '">ยืนยันเพิ่มเวลา</button>');
+    }
+    function openNoteModal(code) {
+      const k = findKey(code);
+      if (!k) return;
+      const body = '<div class="modal-keybox"><div class="mono" style="font-weight:800;word-break:break-all">' + esc(k.key_code) + '</div></div>' +
+        '<label class="field"><span>หมายเหตุ</span><input id="mNote" maxlength="200" value="' + esc(k.note || '') + '" placeholder="เช่น ลูกค้า VIP / รอบเช้า" /></label>';
+      openModal('✏️ แก้หมายเหตุ', body, '<button class="btn ghost" data-mclose="1">ยกเลิก</button><button class="btn primary" data-mact="note-submit" data-key="' + esc(k.key_code) + '">บันทึก</button>');
+    }
+    function openConfirmModal(title, text, mact, code, okClass) {
+      openModal(title, '<div class="msg">' + esc(text) + '</div><div class="mono sub" style="margin-top:10px;word-break:break-all">' + esc(code) + '</div>',
+        '<button class="btn ghost" data-mclose="1">ยกเลิก</button><button class="btn ' + (okClass || 'primary') + '" data-mact="' + esc(mact) + '" data-key="' + esc(code) + '">ยืนยัน</button>');
+    }
+    function openGeneratedModal(keys) {
+      const body = '<div class="msg" style="margin-bottom:10px">สร้างคีย์สำเร็จ ' + keys.length + ' คีย์ — กดคัดลอกทั้งหมดได้เลย</div>' +
+        '<div class="keys-pre mono" id="genResultText">' + esc((keys || []).join('\n')) + '</div>';
+      openModal('✅ สร้างคีย์สำเร็จ', body, '<button class="btn ghost" data-mclose="1">ปิด</button><button class="btn primary" data-mact="copy-generated">📋 คัดลอกทั้งหมด</button>');
+    }
+
+    async function runAction(path, body, okMsg) {
+      try {
+        const r = await api(path, { method: 'POST', body: JSON.stringify(body) });
+        closeModal();
+        toast(okMsg || 'บันทึกแล้ว', 'ok');
+        await loadKeys();
+        return r;
+      } catch (e) {
+        const msg = e.message === 'quota_exceeded' ? 'โควตาไม่พอ' : e.message;
+        toast('ไม่สำเร็จ: ' + msg, 'err');
+        return null;
+      }
+    }
+
+    $('modalBody').addEventListener('click', (e) => {
+      const q = e.target.closest('[data-quick-days]');
+      if (q) {
+        const d = Number(q.dataset.quickDays) || 0;
+        if ($('mExtDays')) { $('mExtDays').value = String(d); $('mExtHours').value = '0'; }
+        return;
+      }
+      const b = e.target.closest('[data-mact]');
+      if (!b) return;
+      const act = b.dataset.mact;
+      const code = b.dataset.key || '';
+      if (b.dataset.mclose) { closeModal(); return; }
+      if (act === 'extend') { openExtendModal(code); return; }
+      if (act === 'note') { openNoteModal(code); return; }
+      if (act === 'extend-submit') {
+        const days = Number($('mExtDays')?.value || 0) || 0;
+        const hours = Number($('mExtHours')?.value || 0) || 0;
+        if (days * 86400 + hours * 3600 <= 0) { toast('ระยะเวลาต้องมากกว่า 0', 'err'); return; }
+        b.disabled = true;
+        (async () => {
+          const r = await runAction('/api/reseller/keys/extend', { key: code, days, hours }, 'เพิ่มเวลาแล้ว');
+          if (r) await loadMe();
+          b.disabled = false;
+        })();
+        return;
+      }
+      if (act === 'note-submit') {
+        const note = ($('mNote')?.value || '').trim();
+        (async () => { await runAction('/api/reseller/keys/note', { key: code, note }, 'บันทึกหมายเหตุแล้ว'); })();
+        return;
+      }
+      if (act === 'resethwid') { openConfirmModal('🔄 รีเซ็ต HWID', 'รีเซ็ตรหัสเครื่อง (HWID) ของคีย์นี้? ลูกค้าจะต้องผูกเครื่องใหม่', 'reset-hwid-do', code, 'warn'); return; }
+      if (act === 'reset-hwid-do') { (async () => { await runAction('/api/reseller/keys/reset-hwid', { key: code }, 'รีเซ็ต HWID แล้ว'); })(); return; }
+      if (act === 'hwidlock') {
+        const lock = Number(b.dataset.lock) === 1 ? 1 : 0;
+        openConfirmModal(lock ? '🔒 ล็อก HWID' : '🔓 ปลดล็อก HWID', lock ? 'ล็อกคีย์นี้กับเครื่องแรกที่ activate?' : 'ปลดล็อก HWID ให้คีย์นี้?', 'hwidlock-do', code, 'primary');
+        const confirmBtn = $('modalFoot').querySelector('[data-mact="hwidlock-do"]');
+        if (confirmBtn) confirmBtn.dataset.lock = String(lock);
+        return;
+      }
+      if (act === 'hwidlock-do') {
+        const lock = Number(b.dataset.lock) === 1 ? 1 : 0;
+        (async () => { await runAction('/api/reseller/keys/hwid-lock', { key: code, lock }, lock ? 'ล็อก HWID แล้ว' : 'ปลดล็อก HWID แล้ว'); })();
+        return;
+      }
+      if (act === 'freeze') { openConfirmModal('⏸ พักคีย์', 'พักคีย์นี้ชั่วคราว? ลูกค้าจะใช้งานไม่ได้จนกว่าจะปลดพัก', 'freeze-do', code, 'warn'); return; }
+      if (act === 'freeze-do') { (async () => { await runAction('/api/reseller/keys/freeze', { key: code }, 'พักคีย์แล้ว'); })(); return; }
+      if (act === 'unfreeze') { openConfirmModal('▶️ ปลดพักคีย์', 'ปลดพักคีย์นี้?', 'unfreeze-do', code, 'ok'); return; }
+      if (act === 'unfreeze-do') { (async () => { await runAction('/api/reseller/keys/unfreeze', { key: code }, 'ปลดพักคีย์แล้ว'); })(); return; }
+      if (act === 'revoke') { openConfirmModal('🚫 แบนคีย์', 'แบนคีย์นี้? ลูกค้าจะใช้งานไม่ได้จนกว่าจะปลดแบน', 'revoke-do', code, 'danger'); return; }
+      if (act === 'revoke-do') { (async () => { await runAction('/api/reseller/keys/revoke', { key: code, reason: 'revoked_by_reseller' }, 'แบนคีย์แล้ว'); })(); return; }
+      if (act === 'unban') { openConfirmModal('✅ ปลดแบน', 'ปลดแบคีย์นี้?', 'unban-do', code, 'ok'); return; }
+      if (act === 'unban-do') { (async () => { await runAction('/api/reseller/keys/unban', { key: code }, 'ปลดแบคีย์แล้ว'); })(); return; }
+      if (act === 'delete') { openConfirmModal('🗑 ลบคีย์', 'ลบคีย์นี้ออกจากระบบถาวร? (โควตาไม่คืน)', 'delete-do', code, 'danger'); return; }
+      if (act === 'delete-do') { (async () => { await runAction('/api/reseller/keys/delete', { key: code }, 'ลบคีย์แล้ว'); await loadMe(); })(); return; }
+      if (act === 'copy-generated') {
+        const t = $('genResultText')?.textContent || '';
+        if (t) navigator.clipboard?.writeText(t).then(() => toast('คัดลอกคีย์ทั้งหมดแล้ว', 'ok')).catch(() => toast('คัดลอกไม่สำเร็จ', 'err'));
+        return;
+      }
+    });
+    $('modalFoot').addEventListener('click', (e) => {
+      if (e.target.closest('[data-mclose]')) { closeModal(); return; }
+      const b = e.target.closest('[data-mact]');
+      if (!b) return;
+      const act = b.dataset.mact;
+      const code = b.dataset.key || '';
+      if (act === 'extend') { openExtendModal(code); return; }
+      if (act === 'extend-submit') {
+        const days = Number($('mExtDays')?.value || 0) || 0;
+        const hours = Number($('mExtHours')?.value || 0) || 0;
+        if (days * 86400 + hours * 3600 <= 0) { toast('ระยะเวลาต้องมากกว่า 0', 'err'); return; }
+        b.disabled = true;
+        (async () => { const r = await runAction('/api/reseller/keys/extend', { key: code, days, hours }, 'เพิ่มเวลาแล้ว'); if (r) await loadMe(); b.disabled = false; })();
+        return;
+      }
+      if (act === 'note-submit') { const note = ($('mNote')?.value || '').trim(); (async () => { await runAction('/api/reseller/keys/note', { key: code, note }, 'บันทึกหมายเหตุแล้ว'); })(); return; }
+      if (act === 'reset-hwid-do') { (async () => { await runAction('/api/reseller/keys/reset-hwid', { key: code }, 'รีเซ็ต HWID แล้ว'); })(); return; }
+      if (act === 'hwidlock-do') { const lock = Number(b.dataset.lock) === 1 ? 1 : 0; (async () => { await runAction('/api/reseller/keys/hwid-lock', { key: code, lock }, lock ? 'ล็อก HWID แล้ว' : 'ปลดล็อก HWID แล้ว'); })(); return; }
+      if (act === 'freeze-do') { (async () => { await runAction('/api/reseller/keys/freeze', { key: code }, 'พักคีย์แล้ว'); })(); return; }
+      if (act === 'unfreeze-do') { (async () => { await runAction('/api/reseller/keys/unfreeze', { key: code }, 'ปลดพักคีย์แล้ว'); })(); return; }
+      if (act === 'revoke-do') { (async () => { await runAction('/api/reseller/keys/revoke', { key: code, reason: 'revoked_by_reseller' }, 'แบนคีย์แล้ว'); })(); return; }
+      if (act === 'unban-do') { (async () => { await runAction('/api/reseller/keys/unban', { key: code }, 'ปลดแบคีย์แล้ว'); })(); return; }
+      if (act === 'delete-do') { (async () => { await runAction('/api/reseller/keys/delete', { key: code }, 'ลบคีย์แล้ว'); await loadMe(); })(); return; }
+    });
+
     async function loadMe() {
       ME = await api('/api/reseller/me');
       if ((ME.reseller || {}).status === 'suspended') { showSuspended(); return false; }
@@ -274,7 +615,12 @@
       $('suspendedView').classList.add('hidden');
       $('dashView').classList.remove('hidden');
       const u = ME.user || {};
-      $('topRight').innerHTML = '<span class="sub">' + esc(ME.reseller?.name || '') + '</span>' + (u.avatar ? '<img class="avatar" src="' + esc(u.avatar) + '" alt="" />' : '');
+      $('topRight').innerHTML =
+        '<span class="sub" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(ME.reseller?.name || '') + '</span>' +
+        '<button class="btn ghost icon" id="btnRefresh" title="รีเฟรช">↻</button>' +
+        '<button class="btn ghost xs" id="btnLogout">ออก</button>';
+      bindLogout();
+      $('btnRefresh').addEventListener('click', refreshAll);
       renderMe();
       return true;
     }
@@ -286,8 +632,10 @@
     async function refreshAll() {
       try {
         if (await loadMe()) await loadKeys();
-      } catch (e) { if (e.message !== 'unauthorized') alert('โหลดข้อมูลไม่สำเร็จ: ' + e.message); }
+        if (activeTab === 'keys') renderKeys();
+      } catch (e) { if (e.message !== 'unauthorized') toast('โหลดข้อมูลไม่สำเร็จ: ' + e.message, 'err'); }
     }
+
     $('btnGen').addEventListener('click', async () => {
       const payload = {
         game: $('genGame').value,
@@ -299,95 +647,32 @@
       $('btnGen').disabled = true;
       try {
         const r = await api('/api/reseller/keys/generate', { method: 'POST', body: JSON.stringify(payload) });
-        const list = r.keys || [];
-        $('genOutWrap').classList.remove('hidden');
-        $('genOut').textContent = list.join('\n');
         $('genNote').value = '';
         await loadMe();
         await loadKeys();
+        openGeneratedModal(r.keys || []);
+        toast('สร้างคีย์สำเร็จ ' + (r.keys || []).length + ' คีย์', 'ok');
       } catch (e) {
         const d = e.data || {};
-        if (e.message === 'quota_exceeded') alert('โควตาไม่พอ: เหลือ ' + (d.remaining ?? 0) + ' คีย์ (ใช้แล้ว ' + (d.used ?? 0) + '/' + (d.quota ?? 0) + ')');
-        else if (e.message === 'game_not_on_sale') alert('เกมนี้ปิดการขายอยู่');
-        else if (e.message === 'reseller_suspended') { alert('ร้านถูกระงับการใช้งาน'); showSuspended(); }
-        else alert('สร้างคีย์ไม่สำเร็จ: ' + e.message);
+        if (e.message === 'quota_exceeded') toast('โควตาไม่พอ: เหลือ ' + (d.remaining ?? 0) + ' คีย์ (ใช้แล้ว ' + (d.used ?? 0) + '/' + (d.quota ?? 0) + ')', 'err');
+        else if (e.message === 'game_not_on_sale') toast('เกมนี้ปิดการขายอยู่', 'err');
+        else if (e.message === 'reseller_suspended') { toast('ร้านถูกระงับการใช้งาน', 'err'); showSuspended(); }
+        else toast('สร้างคีย์ไม่สำเร็จ: ' + e.message, 'err');
       } finally { $('btnGen').disabled = false; updateGenHint(); }
     });
-    $('btnCopyGen').addEventListener('click', () => {
-      const t = $('genOut').textContent || '';
-      if (t) navigator.clipboard?.writeText(t).catch(() => {});
+    $('keysList').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.keyCopy) { navigator.clipboard?.writeText(b.dataset.keyCopy).then(() => toast('คัดลอกคีย์แล้ว', 'ok')).catch(() => toast('คัดลอกไม่สำเร็จ', 'err')); return; }
+      if (b.dataset.keyExtend) { openExtendModal(b.dataset.keyExtend); return; }
+      if (b.dataset.keyManage) { openKeyMenu(b.dataset.keyManage); return; }
     });
-    $('keysBody').addEventListener('click', async (e) => {
-      const btn = e.target.closest('button'); if (!btn) return;
-      const code = btn.dataset.keyCopy || btn.dataset.keyNote || btn.dataset.keyRevoke || btn.dataset.keyUnban || btn.dataset.keyDel || btn.dataset.keyExtend || btn.dataset.keyResethwid || btn.dataset.keyFreeze || btn.dataset.keyUnfreeze || btn.dataset.key || '';
-      if (!code) return;
-      if (btn.dataset.keyCopy) { navigator.clipboard?.writeText(code).catch(() => {}); return; }
-      if (btn.dataset.keyExtend) {
-        const raw = prompt('เพิ่มเวลาให้คีย์ ' + code + '\nใส่จำนวนวัน (เช่น 1, 7, 30) หรือรูปแบบ 1d / 12h / 1d12h', '1d');
-        if (raw === null) return;
-        const s = raw.trim().toLowerCase().replace(/\s+/g, '');
-        let days = 0, hours = 0;
-        if (/^\d+$/.test(s)) days = Number(s);
-        else {
-          const mm = s.match(/^(?:(\d+)d)?(?:(\d+)h)?$/);
-          if (!mm || (!mm[1] && !mm[2])) { alert('รูปแบบไม่ถูกต้อง เช่น 1, 7, 1d, 12h'); return; }
-          days = Number(mm[1] || 0); hours = Number(mm[2] || 0);
-        }
-        if (days * 86400 + hours * 3600 <= 0) { alert('ระยะเวลาต้องมากกว่า 0'); return; }
-        try {
-          const r = await api('/api/reseller/keys/extend', { method: 'POST', body: JSON.stringify({ key: code, days, hours }) });
-          await loadMe(); await loadKeys();
-          alert('เพิ่มเวลาแล้ว: ' + code + (r.expires_at ? ' · หมดอายุ ' + fmtTs(r.expires_at) : (Number(r.bonus_seconds || 0) > 0 ? ' · โบนัส +' + fmtBonus(r.bonus_seconds) : '')));
-        } catch (err) { alert('เพิ่มเวลาไม่สำเร็จ: ' + err.message); }
-        return;
-      }
-      if (btn.dataset.keyResethwid) {
-        if (!confirm('รีเซ็ตรหัสเครื่อง (HWID) ของคีย์ ' + code + '? ลูกค้าจะต้องเปิดใช้งานเครื่องใหม่')) return;
-        try { await api('/api/reseller/keys/reset-hwid', { method: 'POST', body: JSON.stringify({ key: code }) }); await loadKeys(); alert('รีเซ็ต HWID แล้ว'); } catch (err) { alert('รีเซ็ต HWID ไม่สำเร็จ: ' + err.message); }
-        return;
-      }
-      if (btn.dataset.keyHwidlock !== undefined && btn.dataset.keyHwidlock !== '') {
-        const lock = btn.dataset.keyHwidlock === '1' ? 1 : 0;
-        if (!confirm((lock ? 'ล็อก HWID' : 'ปลดล็อก HWID') + ' ของคีย์ ' + code + '?')) return;
-        try { await api('/api/reseller/keys/hwid-lock', { method: 'POST', body: JSON.stringify({ key: code, lock }) }); await loadKeys(); } catch (err) { alert('เปลี่ยน HWID lock ไม่สำเร็จ: ' + err.message); }
-        return;
-      }
-      if (btn.dataset.keyFreeze) {
-        if (!confirm('พักคีย์ ' + code + ' ชั่วคราว? ลูกค้าจะใช้งานไม่ได้จนกว่าจะปลดพัก')) return;
-        try { await api('/api/reseller/keys/freeze', { method: 'POST', body: JSON.stringify({ key: code }) }); await loadKeys(); } catch (err) { alert('พักคีย์ไม่สำเร็จ: ' + err.message); }
-        return;
-      }
-      if (btn.dataset.keyUnfreeze) {
-        if (!confirm('ปลดพักคีย์ ' + code + '?')) return;
-        try { await api('/api/reseller/keys/unfreeze', { method: 'POST', body: JSON.stringify({ key: code }) }); await loadKeys(); } catch (err) { alert('ปลดพักไม่สำเร็จ: ' + err.message); }
-        return;
-      }
-      if (btn.dataset.keyNote) {
-        const cur = KEYS.find((k) => k.key_code === code)?.note || '';
-        const note = prompt('หมายเหตุสำหรับคีย์ ' + code, cur);
-        if (note === null) return;
-        try { await api('/api/reseller/keys/note', { method: 'POST', body: JSON.stringify({ key: code, note }) }); await loadKeys(); } catch (err) { alert('บันทึกไม่สำเร็จ: ' + err.message); }
-        return;
-      }
-      if (btn.dataset.keyRevoke) {
-        if (!confirm('ระงับคีย์ ' + code + '? ลูกค้าจะใช้งานไม่ได้จนกว่าจะปลดระงับ')) return;
-        try { await api('/api/reseller/keys/revoke', { method: 'POST', body: JSON.stringify({ key: code }) }); await loadKeys(); } catch (err) { alert('ระงับไม่สำเร็จ: ' + err.message); }
-        return;
-      }
-      if (btn.dataset.keyUnban) {
-        if (!confirm('ปลดระงับคีย์ ' + code + '?')) return;
-        try { await api('/api/reseller/keys/unban', { method: 'POST', body: JSON.stringify({ key: code }) }); await loadKeys(); } catch (err) { alert('ปลดระงับไม่สำเร็จ: ' + err.message); }
-        return;
-      }
-      if (btn.dataset.keyDel) {
-        if (!confirm('ลบคีย์ ' + code + ' ออกจากระบบถาวร? (โควตาไม่คืน)')) return;
-        try { await api('/api/reseller/keys/delete', { method: 'POST', body: JSON.stringify({ key: code }) }); await loadKeys(); await loadMe(); } catch (err) { alert('ลบไม่สำเร็จ: ' + err.message); }
-      }
-    });
+    $('keySearch').addEventListener('input', renderKeys);
+    $('keyStatusFilter').addEventListener('change', renderKeys);
     $('genGame').addEventListener('change', updateGenHint);
     $('genPlatform').addEventListener('change', updateGenHint);
-    $('btnRefresh').addEventListener('click', refreshAll);
     bindLogout();
+
     const qs = new URLSearchParams(location.search);
     const loginErr = qs.get('login_error');
     if (loginErr) { $('loginErr').textContent = LOGIN_ERR_TH[loginErr] || ('Login ไม่สำเร็จ: ' + loginErr); $('loginErr').classList.remove('hidden'); }
