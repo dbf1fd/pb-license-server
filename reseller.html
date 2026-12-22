@@ -112,10 +112,10 @@
     .keys-table { min-width: 720px; }
     .ana-grid { display: grid; grid-template-columns: minmax(300px, 360px) 1fr; gap: 16px; align-items: start; }
     .donut-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-    .donut { width: 158px; height: 158px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; background: var(--border); }
-    .donut-center { width: 104px; height: 104px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; align-content: center; text-align: center; line-height: 1.2; padding: 8px; }
-    .donut-center b { font-size: 14px; font-weight: 800; }
-    .donut-center span { font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+    .ana-donut { width: 158px; height: 158px; flex: 0 0 auto; display: grid; place-items: center; color: var(--text); }
+    .ana-donut svg { width: 158px; height: 158px; display: block; }
+    .ana-filter { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .ana-filter select, .ana-filter input[type="date"] { width: auto; padding: 6px 9px; font-size: 12px; }
     .ana-legend { flex: 1 1 140px; min-width: 140px; display: grid; gap: 7px; }
     .ana-legend-row { display: flex; align-items: center; gap: 7px; font-size: 12px; }
     .ana-legend-row i { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
@@ -412,20 +412,36 @@
         <section class="page hidden" data-page="analytics">
           <div class="page-head">
             <div><h1>วิเคราะห์รายได้</h1><p>รายได้ขายของแต่ละเกมและยอดรวม (ประเมินจากจำนวนคีย์ที่สร้าง × ราคาแพ็กเกจ)</p></div>
-            <button class="btn xs" id="btnAnaRefresh"><span data-icon="refresh"></span> รีเฟรช</button>
+            <div class="ana-filter">
+              <select id="anaRange" aria-label="เลือกช่วงเวลา">
+                <option value="7">7 วันล่าสุด</option>
+                <option value="30">30 วันล่าสุด</option>
+                <option value="90">90 วันล่าสุด</option>
+                <option value="180">180 วันล่าสุด</option>
+                <option value="0" selected>ทั้งหมด</option>
+                <option value="custom">กำหนดช่วงวันที่...</option>
+              </select>
+              <span id="anaCustomRange" class="ana-filter hidden">
+                <input type="date" id="anaFrom" aria-label="จากวันที่" />
+                <span class="sub">ถึง</span>
+                <input type="date" id="anaTo" aria-label="ถึงวันที่" />
+                <button class="btn xs" id="btnAnaApply">ดู</button>
+              </span>
+              <button class="btn xs" id="btnAnaRefresh"><span data-icon="refresh"></span> รีเฟรช</button>
+            </div>
           </div>
           <div class="stats">
-            <div class="stat"><div class="stat-label">รายได้รวม</div><div class="stat-val" id="stRev" style="color: var(--accent)">0 ฿</div><div class="stat-sub">ทุกเกม</div></div>
-            <div class="stat"><div class="stat-label">รายได้ 30 วันล่าสุด</div><div class="stat-val" id="stRev30">0 ฿</div><div class="stat-sub">ตามวันที่สร้าง/เปิดใช้คีย์</div></div>
-            <div class="stat"><div class="stat-label">คีย์ทั้งหมด</div><div class="stat-val" id="stAnaKeys">0</div><div class="stat-sub">ทุกสถานะ</div></div>
+            <div class="stat"><div class="stat-label">รายได้รวม</div><div class="stat-val" id="stRev" style="color: var(--accent)">0 ฿</div><div class="stat-sub" id="anaRangeLabel">ทั้งหมด</div></div>
+            <div class="stat"><div class="stat-label">คีย์ทั้งหมด</div><div class="stat-val" id="stAnaKeys">0</div><div class="stat-sub">ในช่วงที่เลือก</div></div>
             <div class="stat"><div class="stat-label">คีย์ใช้งานได้</div><div class="stat-val" id="stAnaActive" style="color: var(--ok)">0</div><div class="stat-sub">ไม่หมดอายุ / ไม่ถูกแบน</div></div>
+            <div class="stat"><div class="stat-label">เกมที่มียอดขาย</div><div class="stat-val" id="stAnaGames">0</div><div class="stat-sub">มีรายได้ในช่วงนี้</div></div>
           </div>
           <div class="ana-grid">
             <div class="card">
               <div class="card-head"><h2>สัดส่วนรายได้ตามเกม</h2><span class="sub">ตามรายได้</span></div>
               <div class="card-body">
                 <div class="donut-wrap">
-                  <div class="donut" id="anaDonut"><div class="donut-center"><b id="anaDonutVal">0 ฿</b><span>รายได้รวม</span></div></div>
+                  <div class="ana-donut" id="anaDonut"></div>
                   <div class="ana-legend" id="anaLegend"></div>
                 </div>
               </div>
@@ -433,9 +449,9 @@
             <div class="card">
               <div class="card-head"><h2>รายได้ขายของแต่ละเกม</h2><span class="sub" id="anaTotalLabel">รวม 0 ฿</span></div>
               <div class="table-wrap">
-                <table class="data" style="min-width: 520px">
-                  <thead><tr><th>เกม</th><th>คีย์</th><th>ใช้งานได้</th><th>รายได้</th><th>30 วัน</th><th>สัดส่วน</th></tr></thead>
-                  <tbody id="anaBody"><tr class="empty-row"><td colspan="6">กำลังโหลด...</td></tr></tbody>
+                <table class="data" style="min-width: 500px">
+                  <thead><tr><th>เกม</th><th>คีย์</th><th>ใช้งานได้</th><th>รายได้</th><th>สัดส่วน</th></tr></thead>
+                  <tbody id="anaBody"><tr class="empty-row"><td colspan="5">กำลังโหลด...</td></tr></tbody>
                 </table>
               </div>
             </div>
@@ -692,6 +708,18 @@
     });
     $('btnRefresh').addEventListener('click', () => refreshAll());
     $('btnAnaRefresh').addEventListener('click', () => { loadAnalytics(); toast('อัปเดตวิเคราะห์แล้ว', 'ok'); });
+    $('btnAnaApply').addEventListener('click', () => loadAnalytics());
+    $('anaRange').addEventListener('change', () => {
+      const custom = $('anaRange').value === 'custom';
+      $('anaCustomRange').classList.toggle('hidden', !custom);
+      if (custom) {
+        if (!$('anaFrom').value) $('anaFrom').value = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
+        if (!$('anaTo').value) $('anaTo').value = new Date().toISOString().slice(0, 10);
+        loadAnalytics();
+      } else {
+        loadAnalytics();
+      }
+    });
 
     function updateStats() {
       if (!ME) return;
@@ -930,33 +958,61 @@
 
     const GAME_HEX = { shootingpoint: '#7c3aed', sfgo: '#2563eb', pbmobile: '#059669', sdplus: '#d97706' };
     const fmtMoney = (n) => Math.round(Number(n || 0)).toLocaleString('th-TH') + ' ฿';
+    const fmtDateShort = (ts) => { const n = Number(ts || 0); return n ? new Date(n * 1000).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'; };
+    function anaRangeParams() {
+      const sel = $('anaRange').value;
+      if (sel === 'custom') {
+        const fv = $('anaFrom').value;
+        const tv = $('anaTo').value;
+        if (!fv && !tv) return null;
+        const from = fv ? Math.floor(new Date(fv + 'T00:00:00').getTime() / 1000) : 0;
+        const to = tv ? Math.floor(new Date(tv + 'T23:59:59').getTime() / 1000) : 0;
+        return { qs: '?from=' + from + '&to=' + to, label: (fv ? fmtDateShort(from) : 'เริ่มต้น') + ' - ' + (tv ? fmtDateShort(to) : 'วันนี้') };
+      }
+      const days = parseInt(sel, 10) || 0;
+      return { qs: '?days=' + days, label: days > 0 ? days + ' วันล่าสุด' : 'ทั้งหมด' };
+    }
+    function renderAnaDonut(games, total) {
+      const R = 54;
+      const C = 2 * Math.PI * R;
+      let offset = 0;
+      let segs = '';
+      for (const g of games) {
+        const rev = Number(g.revenue || 0);
+        if (total <= 0 || rev <= 0) continue;
+        const len = rev / total * C;
+        const color = GAME_HEX[g.game] || '#64748b';
+        const share = Number(g.share || 0).toFixed(1);
+        segs += '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + color + '" stroke-width="20" stroke-dasharray="' + len.toFixed(3) + ' ' + (C - len).toFixed(3) + '" stroke-dashoffset="' + (-offset).toFixed(3) + '" transform="rotate(-90 70 70)"><title>' + esc((g.label || g.game) + ': ' + fmtMoney(rev) + ' (' + share + '%)') + '</title></circle>';
+        offset += len;
+      }
+      return '<svg viewBox="0 0 140 140" width="158" height="158" role="img" aria-label="สัดส่วนรายได้ตามเกม">' +
+        '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="var(--border)" stroke-width="20"></circle>' + segs +
+        '<text x="70" y="66" text-anchor="middle" fill="currentColor" font-size="13" font-weight="800">' + esc(fmtMoney(total)) + '</text>' +
+        '<text x="70" y="82" text-anchor="middle" fill="#64748b" font-size="9.5">รายได้รวม</text>' +
+      '</svg>';
+    }
     async function loadAnalytics() {
+      const rp = anaRangeParams();
+      if (!rp) { toast('เลือกวันที่เริ่มและสิ้นสุดก่อน', 'err'); return; }
       try {
-        const data = await api('/api/reseller/analytics');
+        const data = await api('/api/reseller/analytics' + rp.qs);
         const t = data.totals || {};
         const games = data.games || [];
+        $('anaRangeLabel').textContent = rp.label;
         $('stRev').textContent = fmtMoney(t.revenue);
-        $('stRev30').textContent = fmtMoney(t.revenue_30d);
         $('stAnaKeys').textContent = Number(t.keys_total || 0).toLocaleString('th-TH');
         $('stAnaActive').textContent = Number(t.keys_active || 0).toLocaleString('th-TH');
-        $('anaDonutVal').textContent = fmtMoney(t.revenue);
+        $('stAnaGames').textContent = games.filter((g) => Number(g.revenue || 0) > 0).length;
         $('anaTotalLabel').textContent = 'รวม ' + fmtMoney(t.revenue);
         const total = Number(t.revenue || 0);
-        let acc = 0;
-        const stops = [];
         const legend = [];
         for (const g of games) {
           const rev = Number(g.revenue || 0);
           const color = GAME_HEX[g.game] || '#64748b';
-          if (total > 0 && rev > 0) {
-            const start = acc / total * 100;
-            acc += rev;
-            const end = acc / total * 100;
-            stops.push(color + ' ' + start.toFixed(2) + '% ' + end.toFixed(2) + '%');
-          }
           legend.push('<div class="ana-legend-row"><i style="background:' + color + '"></i><span>' + esc(g.label || g.game) + '</span><b>' + fmtMoney(rev) + '</b><span class="sub">(' + Number(g.share || 0).toFixed(1) + '%)</span></div>');
         }
-        $('anaDonut').style.background = stops.length ? 'conic-gradient(' + stops.join(', ') + ')' : 'var(--border)';
+        $('anaDonut').innerHTML = renderAnaDonut(games, total);
         $('anaLegend').innerHTML = legend.join('') || '<div class="sub">-- ยังไม่มีข้อมูล --</div>';
         $('anaBody').innerHTML = games.length ? games.map((g) => {
           const rev = Number(g.revenue || 0);
@@ -968,11 +1024,10 @@
             '<td class="mono">' + Number(g.keys_total || 0).toLocaleString('th-TH') + '</td>' +
             '<td class="mono">' + Number(g.keys_active || 0).toLocaleString('th-TH') + '</td>' +
             '<td class="mono" style="font-weight:700">' + fmtMoney(rev) + '</td>' +
-            '<td class="mono sub">' + fmtMoney(g.revenue_30d) + '</td>' +
             '<td><div class="ana-share"><div class="bar"><i style="width:' + Math.min(100, share) + '%;background:' + color + '"></i></div><span>' + share.toFixed(1) + '%</span></div></td>' +
           '</tr>';
-        }).join('') + '<tr class="total-row"><td>รวมทุกเกม</td><td class="mono">' + Number(t.keys_total || 0).toLocaleString('th-TH') + '</td><td class="mono">' + Number(t.keys_active || 0).toLocaleString('th-TH') + '</td><td class="mono">' + fmtMoney(t.revenue) + '</td><td class="mono">' + fmtMoney(t.revenue_30d) + '</td><td class="mono">100%</td></tr>'
-          : '<tr class="empty-row"><td colspan="6">-- ยังไม่มีข้อมูล --</td></tr>';
+        }).join('') + '<tr class="total-row"><td>รวมทุกเกม</td><td class="mono">' + Number(t.keys_total || 0).toLocaleString('th-TH') + '</td><td class="mono">' + Number(t.keys_active || 0).toLocaleString('th-TH') + '</td><td class="mono">' + fmtMoney(t.revenue) + '</td><td class="mono">100%</td></tr>'
+          : '<tr class="empty-row"><td colspan="5">-- ยังไม่มีข้อมูล --</td></tr>';
       } catch (e) {
         if (e.message !== 'unauthorized') toast('โหลดวิเคราะห์ไม่สำเร็จ: ' + e.message, 'err');
       }
