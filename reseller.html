@@ -155,6 +155,7 @@
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmtTs = (ts) => { const n = Number(ts || 0); if (!n) return '-'; return new Date(n * 1000).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); };
+    const fmtBonus = (s) => { const n = Number(s || 0); if (!n) return ''; if (n % 86400 === 0) return (n / 86400) + ' วัน'; if (n % 3600 === 0) return (n / 3600) + ' ชม.'; return Math.round(n / 60) + ' นาที'; };
     const STATUS_TH = { unused: 'ยังไม่ใช้', active: 'ใช้งานได้', revoked: 'ถูกแบน', expired: 'หมดอายุ' };
     const LOGIN_ERR_TH = { not_registered: 'ไม่พบ Discord ID นี้ในรายการแผงลูก กรุณาติดต่อแผงแม่', state: 'เซสชัน login หมดอายุ กรุณาลองใหม่', token: 'ยืนยัน Discord ไม่สำเร็จ กรุณาลองใหม่', user: 'อ่านข้อมูล Discord ไม่สำเร็จ', error: 'เกิดข้อผิดพลาดระหว่าง login' };
     let ME = null;
@@ -244,15 +245,23 @@
           '<td class="mono">' + esc(k.plan) + '</td>' +
           '<td>' + esc(platform) + '</td>' +
           '<td>' + badge + '</td>' +
-          '<td class="sub">' + (k.expires_at ? fmtTs(k.expires_at) : (k.plan === 'lifetime' ? 'ถาวร' : '-')) + '</td>' +
+          '<td class="sub">' + (k.expires_at ? fmtTs(k.expires_at) : (k.plan === 'lifetime' ? 'ถาวร' : (Number(k.bonus_seconds || 0) > 0 ? 'ยังไม่เริ่ม (+' + fmtBonus(k.bonus_seconds) + ')' : '-'))) + '</td>' +
           '<td class="sub">' + esc(k.note || '-') + '</td>' +
           '<td class="sub">' + fmtTs(k.created_at) + '</td>' +
           '<td><div class="row" style="gap:4px;flex-wrap:wrap">' +
             '<button class="btn ghost xs" data-key-copy="' + esc(k.key_code) + '">คัดลอก</button>' +
-            '<button class="btn ghost xs" data-key-note="' + esc(k.key_code) + '">แก้หมายเหตุ</button>' +
+            '<button class="btn ghost xs" data-key-note="' + esc(k.key_code) + '">หมายเหตุ</button>' +
+            '<button class="btn ghost xs" data-key-extend="' + esc(k.key_code) + '">+เวลา</button>' +
+            '<button class="btn ghost xs" data-key-resethwid="' + esc(k.key_code) + '">รีเซ็ต HWID</button>' +
+            (Number(k.hwid_lock) === 0
+              ? '<button class="btn ghost xs" data-key-hwidlock="1" data-key="' + esc(k.key_code) + '">ล็อก HWID</button>'
+              : '<button class="btn ghost xs" data-key-hwidlock="0" data-key="' + esc(k.key_code) + '">ปลดล็อก HWID</button>') +
             (revoked
-              ? '<button class="btn ghost xs" data-key-unban="' + esc(k.key_code) + '">ปลดระงับ</button>'
-              : '<button class="btn ghost xs" data-key-revoke="' + esc(k.key_code) + '">ระงับ</button>') +
+              ? '<button class="btn ghost xs" data-key-unban="' + esc(k.key_code) + '">ปลดแบน</button>'
+              : '<button class="btn ghost xs" data-key-revoke="' + esc(k.key_code) + '">แบน</button>') +
+            (frozen
+              ? '<button class="btn ghost xs" data-key-unfreeze="' + esc(k.key_code) + '">ปลดพัก</button>'
+              : '<button class="btn ghost xs" data-key-freeze="' + esc(k.key_code) + '">พักคีย์</button>') +
             '<button class="btn danger xs" data-key-del="' + esc(k.key_code) + '">ลบ</button>' +
           '</div></td>' +
         '</tr>';
@@ -310,9 +319,49 @@
     });
     $('keysBody').addEventListener('click', async (e) => {
       const btn = e.target.closest('button'); if (!btn) return;
-      const code = btn.dataset.keyCopy || btn.dataset.keyNote || btn.dataset.keyRevoke || btn.dataset.keyUnban || btn.dataset.keyDel || '';
+      const code = btn.dataset.keyCopy || btn.dataset.keyNote || btn.dataset.keyRevoke || btn.dataset.keyUnban || btn.dataset.keyDel || btn.dataset.keyExtend || btn.dataset.keyResethwid || btn.dataset.keyFreeze || btn.dataset.keyUnfreeze || btn.dataset.key || '';
       if (!code) return;
       if (btn.dataset.keyCopy) { navigator.clipboard?.writeText(code).catch(() => {}); return; }
+      if (btn.dataset.keyExtend) {
+        const raw = prompt('เพิ่มเวลาให้คีย์ ' + code + '\nใส่จำนวนวัน (เช่น 1, 7, 30) หรือรูปแบบ 1d / 12h / 1d12h', '1d');
+        if (raw === null) return;
+        const s = raw.trim().toLowerCase().replace(/\s+/g, '');
+        let days = 0, hours = 0;
+        if (/^\d+$/.test(s)) days = Number(s);
+        else {
+          const mm = s.match(/^(?:(\d+)d)?(?:(\d+)h)?$/);
+          if (!mm || (!mm[1] && !mm[2])) { alert('รูปแบบไม่ถูกต้อง เช่น 1, 7, 1d, 12h'); return; }
+          days = Number(mm[1] || 0); hours = Number(mm[2] || 0);
+        }
+        if (days * 86400 + hours * 3600 <= 0) { alert('ระยะเวลาต้องมากกว่า 0'); return; }
+        try {
+          const r = await api('/api/reseller/keys/extend', { method: 'POST', body: JSON.stringify({ key: code, days, hours }) });
+          await loadMe(); await loadKeys();
+          alert('เพิ่มเวลาแล้ว: ' + code + (r.expires_at ? ' · หมดอายุ ' + fmtTs(r.expires_at) : (Number(r.bonus_seconds || 0) > 0 ? ' · โบนัส +' + fmtBonus(r.bonus_seconds) : '')));
+        } catch (err) { alert('เพิ่มเวลาไม่สำเร็จ: ' + err.message); }
+        return;
+      }
+      if (btn.dataset.keyResethwid) {
+        if (!confirm('รีเซ็ตรหัสเครื่อง (HWID) ของคีย์ ' + code + '? ลูกค้าจะต้องเปิดใช้งานเครื่องใหม่')) return;
+        try { await api('/api/reseller/keys/reset-hwid', { method: 'POST', body: JSON.stringify({ key: code }) }); await loadKeys(); alert('รีเซ็ต HWID แล้ว'); } catch (err) { alert('รีเซ็ต HWID ไม่สำเร็จ: ' + err.message); }
+        return;
+      }
+      if (btn.dataset.keyHwidlock !== undefined && btn.dataset.keyHwidlock !== '') {
+        const lock = btn.dataset.keyHwidlock === '1' ? 1 : 0;
+        if (!confirm((lock ? 'ล็อก HWID' : 'ปลดล็อก HWID') + ' ของคีย์ ' + code + '?')) return;
+        try { await api('/api/reseller/keys/hwid-lock', { method: 'POST', body: JSON.stringify({ key: code, lock }) }); await loadKeys(); } catch (err) { alert('เปลี่ยน HWID lock ไม่สำเร็จ: ' + err.message); }
+        return;
+      }
+      if (btn.dataset.keyFreeze) {
+        if (!confirm('พักคีย์ ' + code + ' ชั่วคราว? ลูกค้าจะใช้งานไม่ได้จนกว่าจะปลดพัก')) return;
+        try { await api('/api/reseller/keys/freeze', { method: 'POST', body: JSON.stringify({ key: code }) }); await loadKeys(); } catch (err) { alert('พักคีย์ไม่สำเร็จ: ' + err.message); }
+        return;
+      }
+      if (btn.dataset.keyUnfreeze) {
+        if (!confirm('ปลดพักคีย์ ' + code + '?')) return;
+        try { await api('/api/reseller/keys/unfreeze', { method: 'POST', body: JSON.stringify({ key: code }) }); await loadKeys(); } catch (err) { alert('ปลดพักไม่สำเร็จ: ' + err.message); }
+        return;
+      }
       if (btn.dataset.keyNote) {
         const cur = KEYS.find((k) => k.key_code === code)?.note || '';
         const note = prompt('หมายเหตุสำหรับคีย์ ' + code, cur);
