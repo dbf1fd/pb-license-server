@@ -1609,6 +1609,45 @@ img, svg, video, canvas { max-width: 100%; }
 #viewKeys .actions { flex-wrap: nowrap; }
 #viewKeys .key-cell { white-space: nowrap; }
 </style>
+<style id="ux-heatmap">
+.hm-nav { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.hm-nav input[type="month"] { width: auto; min-height: 30px; padding: 4px 8px; font-family: var(--mono); font-size: 11px; color: #dbe7f2; }
+.hm-summary { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; color: var(--muted); font-size: 11.5px; }
+.hm-summary b { color: var(--text); font-family: var(--mono); }
+.hm-cal-head span { font-size: 10.5px; padding: 4px 0 2px; color: #8fa3b8; font-weight: 600; }
+.hm-cal { gap: 5px !important; }
+.hm-cal-day { min-height: 76px; padding: 6px 7px; border: 1px solid var(--border-2); border-radius: 6px; background: #0c141c; gap: 5px; transition: border-color .12s, background .12s, box-shadow .12s; }
+.hm-cal-day:not(.empty):hover { border-color: #3b5a78; background: #111d2a; }
+.hm-cal-day.sel { border-color: #2f81f7; background: rgba(47,129,247,.13); box-shadow: inset 0 0 0 1px rgba(47,129,247,.35); }
+.hm-cal-day.empty { background: transparent; border-color: transparent; min-height: 76px; }
+.hm-cal-day.today .hm-cal-date { color: #58a6ff; }
+.hm-cal-top { gap: 4px; }
+.hm-cal-date { font-family: var(--mono); font-size: 12.5px; font-weight: 700; }
+.hm-cal-total { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.hm-cal-total.has { color: #dbe7f2; font-weight: 700; }
+.hm-cal-bars { display: grid; grid-template-columns: repeat(24, 1fr); gap: 1px; align-items: end; height: 24px; }
+.hm-cal-bars i { display: block; border-radius: 2px 2px 0 0; background: #2f81f7; min-height: 2px; }
+.hm-cal-day.zero .hm-cal-bars i { background: transparent; }
+.hm-detail { margin-top: 12px; padding: 12px; border: 1px solid var(--border-2); border-radius: 6px; background: #0b131c; display: none; }
+.hm-detail.show { display: block; }
+.hm-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 11.5px; color: var(--muted); }
+.hm-detail-head b { color: var(--text); font-size: 12.5px; }
+.day-hour-chart { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 3px; height: 150px; align-items: end; padding-top: 4px; }
+.dh-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
+.dh-val { height: 12px; font-family: var(--mono); font-size: 8px; color: var(--muted); line-height: 1; }
+.dh-bar { width: 100%; max-width: 18px; min-height: 2px; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #60a5fa, #2563eb); }
+.dh-lab { height: 14px; margin-top: 2px; font-family: var(--mono); font-size: 8px; color: var(--muted); white-space: nowrap; }
+@media (max-width: 620px) {
+  .hm-cal-day, .hm-cal-day.empty { min-height: 58px !important; padding: 4px 3px !important; gap: 3px; }
+  .hm-cal-date { font-size: 10.5px; }
+  .hm-cal-total { font-size: 8.5px; }
+  .hm-cal-bars { height: 16px !important; gap: .5px; }
+  .day-hour-chart { height: 120px; gap: 2px; }
+  .dh-val { display: none; }
+  .dh-lab { font-size: 7px; }
+  .hm-nav input[type="month"] { font-size: 10px; min-height: 28px; padding: 3px 6px; }
+}
+</style>
 </head>
 <body>
   <div id="orderDetailModal" class="overlay hidden" style="z-index:70">
@@ -1777,8 +1816,17 @@ img, svg, video, canvas { max-width: 100%; }
             </div>
           </div>
           <div class="card c7">
-            <div class="card-head"><h2>ช่วงเวลาที่เล่น</h2><span class="hint">ปฏิทินรายวัน · แท่งในช่อง = 24 ชม. · คลิกวันเพื่อดูรายละเอียด</span></div>
+            <div class="card-head">
+              <div><h2>ช่วงเวลาที่เล่น</h2><span class="hint">ปฏิทินรายเดือน · แท่งในช่อง = 24 ชม. · คลิกวันเพื่อดูรายชั่วโมง</span></div>
+              <div class="hm-nav">
+                <button id="hmPrev" class="btn ghost xs" type="button" title="เดือนก่อน" aria-label="เดือนก่อน">‹</button>
+                <input type="month" id="hmMonth" aria-label="เลือกเดือน" />
+                <button id="hmNext" class="btn ghost xs" type="button" title="เดือนถัดไป" aria-label="เดือนถัดไป">›</button>
+                <button id="hmToday" class="btn ghost xs" type="button">เดือนนี้</button>
+              </div>
+            </div>
             <div class="card-body">
+              <div id="hmSummary" class="hm-summary"></div>
               <div id="heatmap" class="heatmap"></div>
               <div id="hmDetail" class="hm-detail"></div>
             </div>
@@ -3827,6 +3875,109 @@ img, svg, video, canvas { max-width: 100%; }
     return `${dd}/${mm}`;
   };
   const dateFull = (d, dow) => `${DOW_TH_FULL[dow] || ''} ${d ? dateLabel(d) : ''}`.trim();
+  let hmMonth = '';
+  let hmData = null;
+  let hmSelectedDate = '';
+  const HM_MONTHS_TH = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+  const hmJstNow = () => new Date(Date.now() + 25200 * 1000);
+  const hmCurrentMonth = () => { const d = hmJstNow(); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+  const hmShiftMonth = (s, delta) => {
+    const parts = String(s || hmCurrentMonth()).split('-').map(Number);
+    const d = new Date(Date.UTC(parts[0], (parts[1] || 1) - 1 + delta, 1));
+    return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+  };
+  const hmMonthLabel = (s) => {
+    const parts = String(s || '').split('-').map(Number);
+    if (parts.length < 2 || !parts[0] || !parts[1]) return s || '';
+    return (HM_MONTHS_TH[parts[1] - 1] || parts[1]) + ' ' + (parts[0] + 543);
+  };
+  const hmDateThai = (dateStr) => {
+    const parts = String(dateStr || '').split('-').map(Number);
+    if (parts.length < 3 || !parts[0] || !parts[1] || !parts[2]) return dateStr || '';
+    const dow = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay();
+    return DOW_TH_FULL[dow] + ' ' + parts[2] + ' ' + (HM_MONTHS_TH[parts[1] - 1] || parts[1]) + ' ' + (parts[0] + 543);
+  };
+  async function loadActivityMonth(month) {
+    const target = /^\d{4}-\d{2}$/.test(String(month || '')) ? String(month) : (hmMonth || hmCurrentMonth());
+    hmMonth = target;
+    $('hmMonth').value = target;
+    $('hmNext').disabled = target >= hmCurrentMonth();
+    try {
+      const data = await api('/api/admin/activity-calendar?month=' + encodeURIComponent(target));
+      hmMonth = data.month || target;
+      $('hmMonth').value = hmMonth;
+      $('hmNext').disabled = hmMonth >= hmCurrentMonth();
+      hmSelectedDate = '';
+      $('hmDetail').classList.remove('show');
+      $('hmDetail').innerHTML = '';
+      renderActivityCalendar(data);
+    } catch (e) {
+      $('hmSummary').innerHTML = '';
+      $('heatmap').innerHTML = '<div class="sub">โหลดปฏิทินไม่สำเร็จ: ' + esc(REASON_TH[e.message] || e.message) + '</div>';
+    }
+  }
+  function renderActivityCalendar(data) {
+    hmData = data;
+    const t = data.totals || {};
+    let summary = '<span><b>' + esc(hmMonthLabel(data.month)) + '</b></span>' +
+      '<span>รวม <b>' + Number(t.logs || 0).toLocaleString('th-TH') + '</b> กิจกรรม</span>' +
+      '<span>คีย์ไม่ซ้ำ <b>' + Number(t.unique_keys || 0).toLocaleString('th-TH') + '</b></span>';
+    if (t.peak_date && t.peak_total) summary += '<span>วันคึกคักสุด <b>' + esc(hmDateThai(t.peak_date)) + '</b> · ' + Number(t.peak_total).toLocaleString('th-TH') + '</span>';
+    $('hmSummary').innerHTML = summary;
+    let maxHour = 1;
+    for (const d of (data.days || [])) for (const h of (d.hours || [])) if (h > maxHour) maxHour = h;
+    const lead = Number(data.first_dow) || 0;
+    const cells = (data.days || []).map((day) => {
+      const isToday = data.today === day.date;
+      const cellBars = (day.hours || []).map((v, h) => {
+        if (!v) return '<i style="height:2px;opacity:0"></i>';
+        const ratio = Math.min(1, v / maxHour);
+        const hh = String(h).padStart(2, '0');
+        return '<i title="' + hh + ':00–' + hh + ':59 · ' + v + ' ครั้ง" style="height:' + Math.max(14, Math.round(ratio * 100)) + '%;opacity:' + (0.35 + ratio * 0.65).toFixed(2) + '"></i>';
+      }).join('');
+      return '<div class="hm-cal-day' + (day.total ? '' : ' zero') + (isToday ? ' today' : '') + (hmSelectedDate === day.date ? ' sel' : '') + '" data-date="' + day.date + '" title="' + esc(hmDateThai(day.date) + ' · ' + day.total + ' กิจกรรม') + '">' +
+        '<div class="hm-cal-top"><span class="hm-cal-date">' + day.day + '</span><span class="hm-cal-total' + (day.total ? ' has' : '') + '">' + (day.total || '') + '</span></div>' +
+        '<div class="hm-cal-bars">' + cellBars + '</div>' +
+      '</div>';
+    }).join('');
+    const totalSlots = lead + (data.days || []).length;
+    const trail = (7 - (totalSlots % 7)) % 7;
+    $('heatmap').innerHTML = '<div class="hm-cal-head">' + DOW_TH.map((d) => '<span>' + d + '</span>').join('') + '</div>' +
+      '<div class="hm-cal">' +
+        Array.from({ length: lead }, () => '<div class="hm-cal-day empty"></div>').join('') +
+        cells +
+        Array.from({ length: trail }, () => '<div class="hm-cal-day empty"></div>').join('') +
+      '</div>';
+    $('heatmap').onclick = (e) => {
+      const cell = e.target.closest('.hm-cal-day[data-date]');
+      if (cell) openActivityDay(cell.dataset.date);
+    };
+  }
+  function openActivityDay(dateStr) {
+    if (!hmData) return;
+    const day = (hmData.days || []).find((d) => d.date === dateStr);
+    if (!day) return;
+    hmSelectedDate = dateStr;
+    renderActivityCalendar(hmData);
+    const detail = $('hmDetail');
+    const max = Math.max(1, ...day.hours);
+    const peak = Math.max(0, ...day.hours);
+    const peakHours = day.hours.map((v, h) => (v === peak && v > 0 ? String(h).padStart(2, '0') : null)).filter(Boolean);
+    const bars = day.hours.map((c, h) => {
+      const hh = String(h).padStart(2, '0');
+      const pct = Math.round(c / max * 100);
+      return '<div class="dh-col" title="' + hh + ':00–' + hh + ':59 · ' + c + ' ครั้ง">' +
+        '<div class="dh-val">' + (c || '') + '</div>' +
+        '<div class="dh-bar" style="height:' + (c ? Math.max(3, pct) : 1.5) + '%' + (c ? '' : ';opacity:.18;background:var(--border)') + '"></div>' +
+        '<div class="dh-lab">' + (h % 3 === 0 ? hh : '') + '</div>' +
+      '</div>';
+    }).join('');
+    detail.innerHTML = '<div class="hm-detail-head"><span><b>' + esc(hmDateThai(day.date)) + '</b> · รวม ' + Number(day.total || 0).toLocaleString('th-TH') + ' กิจกรรม' + (day.unique_keys ? ' · ' + Number(day.unique_keys).toLocaleString('th-TH') + ' คีย์' : '') + '</span><span>' + (peak ? 'พีค ' + peakHours.join(', ') + ':00 · ' + peak + ' ครั้ง' : 'ไม่มีกิจกรรม') + '</span></div>' +
+      '<div class="day-hour-chart">' + bars + '</div>' +
+      '<div class="sub" style="margin-top:8px">แท่ง = จำนวนกิจกรรมต่อชั่วโมง (เวลาไทย) · ตัวเลขบนแท่ง = จำนวนครั้ง</div>';
+    detail.classList.add('show');
+    detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 
   function renderHeatmap(el, matrix, days) {
     if (!matrix || !matrix.length) { el.innerHTML = '<div class="sub">ไม่มีข้อมูล</div>'; return; }
@@ -3948,7 +4099,7 @@ img, svg, video, canvas { max-width: 100%; }
       const gt = data.gameTotals || [];
       $('gameActivityHint').textContent = `${data.rangeDays || dashRange} วัน · ` + GAME_SERIES
         .map((s) => `${s.label.split(' ')[0]} ${gt.find((g) => g.game === s.k)?.c || 0}`).join(' · ');
-      renderHeatmap($('heatmap'), data.heatmap, data.days);
+      loadActivityMonth(hmMonth || undefined);
       const actions = data.logs?.actions24 || [];
       $('dashActions').innerHTML = actions.length
         ? actions.map((a) => `<div class="dash-row"><span class="dr-main">${esc(ACTION_TH[a.action] || a.action)}</span><span class="dr-val">${a.c}</span></div>`).join('')
@@ -3993,6 +4144,17 @@ img, svg, video, canvas { max-width: 100%; }
     $('dashRange').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
     loadDashboard();
   });
+  $('hmPrev').addEventListener('click', () => loadActivityMonth(hmShiftMonth(hmMonth || hmCurrentMonth(), -1)));
+  $('hmNext').addEventListener('click', () => {
+    const cur = hmCurrentMonth();
+    const next = hmShiftMonth(hmMonth || cur, 1);
+    if (next <= cur) loadActivityMonth(next);
+  });
+  $('hmMonth').addEventListener('change', () => {
+    const v = $('hmMonth').value;
+    if (/^\d{4}-\d{2}$/.test(v)) loadActivityMonth(v);
+  });
+  $('hmToday').addEventListener('click', () => loadActivityMonth(hmCurrentMonth()));
 
   // ---------- sidebar collapse / mobile drawer ----------
   const dashEl = $('dashboard');
