@@ -4959,7 +4959,7 @@ img, svg, video, canvas { max-width: 100%; }
   $('btnSavePay').addEventListener('click', async () => {
     setLoading(true, 'กำลังบันทึกตั้งค่าการขาย...');
     try {
-      await api('/api/admin/orders/settings', { method: 'POST', body: JSON.stringify({
+      const saved = await api('/api/admin/orders/settings', { method: 'POST', body: JSON.stringify({
         pay_enabled: $('payEnabled').value,
         pay_discord_enabled: $('payDiscordEnabled').value,
         pay_bank_enabled: $('payBankEnabled').value,
@@ -4979,8 +4979,17 @@ img, svg, video, canvas { max-width: 100%; }
         pay_note: $('payNote').value,
         order_category_id: $('payCategory').value
       }) });
-      $('payMsg').textContent = '[OK] บันทึกแล้ว';
-      showToast('บันทึกตั้งค่าการขายแล้ว');
+      const pp = saved?.price_panel;
+      if (pp && !pp.error) {
+        $('payMsg').textContent = '[OK] บันทึกแล้ว · อัปเดตแผงราคา Discord แล้ว';
+        showToast('บันทึกและอัปเดตแผงราคา Discord แล้ว');
+      } else if (pp && pp.error) {
+        $('payMsg').textContent = '[WARN] บันทึกแล้ว แต่ซิงก์แผงราคา Discord ไม่สำเร็จ: ' + pp.error;
+        showToast('บันทึกแล้ว แต่ซิงก์แผงราคา Discord ไม่สำเร็จ: ' + pp.error, true);
+      } else {
+        $('payMsg').textContent = '[OK] บันทึกแล้ว';
+        showToast('บันทึกตั้งค่าการขายแล้ว');
+      }
       loadOrders();
     } catch (e) {
       showToast('บันทึกไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
