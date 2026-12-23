@@ -17,3 +17,7 @@ license-server/live-download/worker.live-backup.js
 admin-app/bin/
 admin-app/obj/
 admin-app/publish/
+
+# payload-macro build cache
+payload-macro/build/
+
