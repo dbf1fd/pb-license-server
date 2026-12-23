@@ -4902,7 +4902,7 @@ var worker_default = {
       if (request.method === "POST" && url.pathname === "/api/v1/payload") {
         const body = await readJson(request, 64 * 1024);
         const plat = String(body.platform || "").trim().toLowerCase();
-        if (plat !== "android" && plat !== "android_macro" && plat !== "ios" && plat !== "pc") {
+        if (plat !== "android" && plat !== "android_macro" && plat !== "ios" && plat !== "ios_macro" && plat !== "pc") {
           return json({ ok: false, reason: "invalid_platform" }, 400);
         }
         const result = await dbx.activateKey(body.key, body.hwid, ip, body.game || "shootingpoint");
@@ -4937,7 +4937,7 @@ var worker_default = {
           return json({ ok: false, reason: "forbidden" }, 403);
         }
         const plat = String(url.searchParams.get("platform") || "").trim().toLowerCase();
-        if (plat !== "android" && plat !== "android_macro" && plat !== "ios" && plat !== "pc") {
+        if (plat !== "android" && plat !== "android_macro" && plat !== "ios" && plat !== "ios_macro" && plat !== "pc") {
           return json({ ok: false, reason: "invalid_platform" }, 400);
         }
         const buf = await request.arrayBuffer();
