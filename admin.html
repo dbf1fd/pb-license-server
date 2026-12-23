@@ -2338,6 +2338,17 @@ img, svg, video, canvas { max-width: 100%; }
                   <label style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="saleGame_sdplus" value="sdplus" /> SDPLUS (SF Plus)</label>
                 </div>
               </div>
+              <div class="field" style="grid-column:1/-1">
+                <span>ราคาแพ็กเกจ (บาท) — ใช้กับเมนูซื้อใน Discord, ออเดอร์ใหม่ และรายได้แผงลูก</span>
+                <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:4px">
+                  <label class="field"><span>1 วัน</span><input id="price1d" type="number" min="0" max="1000000" step="1" inputmode="numeric" /></label>
+                  <label class="field"><span>7 วัน</span><input id="price7d" type="number" min="0" max="1000000" step="1" inputmode="numeric" /></label>
+                  <label class="field"><span>14 วัน</span><input id="price14d" type="number" min="0" max="1000000" step="1" inputmode="numeric" /></label>
+                  <label class="field"><span>30 วัน</span><input id="price30d" type="number" min="0" max="1000000" step="1" inputmode="numeric" /></label>
+                  <label class="field"><span>ถาวร (Lifetime)</span><input id="pricelifetime" type="number" min="0" max="1000000" step="1" inputmode="numeric" /></label>
+                </div>
+                <span class="sub">ตั้ง 0 = ปิดการขายแพ็กเกจนั้น (เมนูซื้อใน Discord จะไม่แสดงแพ็กเกจราคา 0)</span>
+              </div>
               <label class="field"><span>ระบบซื้ออัตโนมัติ (สวิตช์หลัก)</span>
                 <select id="payEnabled">
                   <option value="1">เปิดใช้งาน</option>
@@ -4679,6 +4690,11 @@ img, svg, video, canvas { max-width: 100%; }
         const saleRaw = String(s.sale_games ?? '').trim();
         const saleSet = new Set((saleRaw === 'none' ? '' : (saleRaw || Object.keys(GAMES).join(','))).split(',').map((g) => g.trim()).filter(Boolean));
         Object.keys(GAMES).forEach((g) => { const el = $('saleGame_' + g); if (el) el.checked = saleSet.has(g); });
+        $('price1d').value = s.plan_price_1d ?? '25';
+        $('price7d').value = s.plan_price_7d ?? '150';
+        $('price14d').value = s.plan_price_14d ?? '0';
+        $('price30d').value = s.plan_price_30d ?? '550';
+        $('pricelifetime').value = s.plan_price_lifetime ?? '0';
         $('payTmnPhone').value = s.pay_tmn_phone || '';
         $('payBank').value = s.pay_bank || '';
         $('payAccount').value = s.pay_account || '';
@@ -4950,6 +4966,11 @@ img, svg, video, canvas { max-width: 100%; }
         pay_wallet_enabled: $('payWalletEnabled').value,
         pay_voucher_enabled: $('payVoucherEnabled').value,
         sale_games: Object.keys(GAMES).filter((g) => $('saleGame_' + g)?.checked).join(',') || 'none',
+        plan_price_1d: $('price1d').value,
+        plan_price_7d: $('price7d').value,
+        plan_price_14d: $('price14d').value,
+        plan_price_30d: $('price30d').value,
+        plan_price_lifetime: $('pricelifetime').value,
         pay_tmn_phone: $('payTmnPhone').value,
         pay_bank: $('payBank').value,
         pay_account: $('payAccount').value,
