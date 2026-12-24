@@ -500,6 +500,28 @@ td.empty { text-align: center; color: var(--muted); padding: 22px; }
 .health-line .dot.bad { background: var(--crit); box-shadow: 0 0 8px var(--crit); }
 
 /* ---------- responsive ---------- */
+/* ---------- reseller issue board ---------- */
+.kb-board { display: grid; grid-template-columns: repeat(5, minmax(210px, 1fr)); gap: 10px; overflow-x: auto; align-items: start; padding-bottom: 4px; }
+.kb-col { background: #0f1625; border: 1px solid var(--border); border-radius: 10px; padding: 8px; min-height: 130px; }
+.kb-col.drag-over { border-color: var(--accent); background: rgba(91,150,255,.09); }
+.kb-col-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 700; padding: 2px 2px 7px; color: var(--text); }
+.kb-col-head span { color: var(--muted); font-size: 11px; font-weight: 600; }
+.kb-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin-top: 7px; cursor: grab; }
+.kb-card:active { cursor: grabbing; }
+.kb-card.dragging { opacity: .42; }
+.kb-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.kb-title { font-size: 12.5px; font-weight: 700; line-height: 1.35; word-break: break-word; }
+.kb-meta { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+.kb-detail { font-size: 11.5px; margin-top: 6px; white-space: pre-wrap; line-height: 1.45; word-break: break-word; }
+.kb-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.kb-tag { font-size: 10px; padding: 1px 6px; border-radius: 99px; background: rgba(148,163,184,.14); color: var(--muted); border: 1px solid var(--border); }
+.kb-row { display: flex; gap: 5px; margin-top: 6px; }
+.kb-row select, .kb-row input { min-height: 26px; font-size: 11px; padding: 3px 6px; min-width: 0; flex: 1; }
+.kb-row .btn { flex: 0 0 auto; }
+.kb-note { margin-top: 6px; width: 100%; min-height: 26px; font-size: 11px; }
+.kb-prio-urgent { border-color: rgba(255,69,58,.55) !important; }
+.kb-prio-high { border-color: rgba(255,214,10,.45) !important; }
+@media (max-width: 900px) { .kb-board { grid-template-columns: repeat(5, 230px); } }
 @media (max-width: 900px) {
   .panel-editor { grid-template-columns: 1fr; }
   .bot-console { grid-template-columns: 1fr; }
@@ -1780,6 +1802,7 @@ img, svg, video, canvas { max-width: 100%; }
         <button class="tab" data-tab="keys" data-label="คีย์"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M16 7l3 3"/><path d="M19 4l2 2"/></svg><span class="tab-label">คีย์</span> <span class="count" id="navKeyCnt">0</span></button>
         <button class="tab" data-tab="releases" data-label="ลิงก์ดาวน์โหลด"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span class="tab-label">ลิงก์ดาวน์โหลด</span></button>
         <button class="tab" data-tab="logs" data-label="บันทึก"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg><span class="tab-label">บันทึก</span></button>
+        <button class="tab" data-tab="board" data-label="บอร์ดงาน"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="9.5" y="4" width="5" height="11" rx="1"/><rect x="16" y="4" width="5" height="7" rx="1"/></svg><span class="tab-label">บอร์ดงาน</span> <span class="count" id="navBoardCnt"></span></button>
         <div class="nav-label">ระบบ</div>
         <button class="tab" data-tab="tools" data-label="เครื่องมือ"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.7-.3-.3-2.7z"/></svg><span class="tab-label">เครื่องมือ</span></button>
       </nav>
@@ -2108,6 +2131,19 @@ img, svg, video, canvas { max-width: 100%; }
               <thead><tr><th>เวลา</th><th>โปรแกรม</th><th>การกระทำ</th><th>คีย์</th><th>ลูกค้า</th><th>HWID</th><th>IP</th><th>รายละเอียด</th></tr></thead>
               <tbody id="logsBody"></tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB: ISSUE BOARD ===== -->
+      <section id="viewBoard" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>บอร์ดงานแผงลูก</h2><span class="hint">ลากการ์ดข้ามคอลัมน์ หรือเปลี่ยนสถานะจากช่องด้านล่าง</span></div>
+            <div class="row"><span id="boardMeta" class="hint"></span><button id="btnBoardReload" class="btn ghost xs" type="button">โหลดใหม่</button></div>
+          </div>
+          <div class="card-body">
+            <div id="boardCols" class="kb-board"><div class="empty">กำลังโหลด...</div></div>
           </div>
         </div>
       </section>
@@ -2637,12 +2673,16 @@ img, svg, video, canvas { max-width: 100%; }
     admin_reseller_unban_keys: 'แผงแม่: ปลดระงับคีย์ทั้งร้าน',
     admin_download_blocked: 'แผงแม่: ตั้งค่างดดาวน์โหลด',
     admin_reseller_assign: 'แผงแม่: ย้ายคีย์ไปแผงลูก',
+    reseller_issue_create: 'แผงลูก: แจ้งปัญหา',
+    admin_issue_move: 'แผงแม่: เลื่อนสถานะงาน',
+    admin_issue_delete: 'แผงแม่: ลบงาน',
   };
   const TAB_META = {
     dash: ['ภาพรวมระบบ', 'สถิติคีย์ กิจกรรม และโควตา Cloudflare'],
     keys: ['คีย์ทั้งหมด', 'สร้าง จัดการ ระงับ หรือลบคีย์ใบอนุญาต'],
     releases: ['ลิงก์ดาวน์โหลด', 'จัดการลิงก์ดาวน์โหลดลูกค้าแยกตามเกม (PC / Mobile)'],
     logs: ['บันทึก', 'ประวัติการกระทำทั้งหมดบนระบบ'],
+    board: ['บอร์ดงาน', 'ปัญหาจากแผงลูกและสถานะกระบวนการทำงาน'],
     tools: ['เครื่องมือ', 'จัดการแผงข้อความ Discord ข้อความอัตโนมัติ ตรวจสอบลายน้ำ และสถานะระบบ'],
   };
   const GAMES = {
@@ -4328,10 +4368,11 @@ img, svg, video, canvas { max-width: 100%; }
     if (!tab) return;
     const name = tab.dataset.tab;
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === tab));
-    ['dash', 'keys', 'releases', 'logs', 'tools'].forEach((v) => {
+    ['dash', 'keys', 'releases', 'logs', 'tools', 'board'].forEach((v) => {
       $('view' + v[0].toUpperCase() + v.slice(1)).classList.toggle('hidden', v !== name);
     });
     if (name === 'dash') loadDashboard();
+    if (name === 'board') loadBoard();
     if (mobileMq()) dashEl.classList.remove('sidebar-open');
     $('pageTitle').textContent = TAB_META[name][0];
     $('pageSub').textContent = TAB_META[name][1];
@@ -4357,6 +4398,127 @@ img, svg, video, canvas { max-width: 100%; }
     if (pane === 'downloads') loadDownloads();
     if (pane === 'analytics') loadAnalytics();
     if (pane === 'resellers') loadResellers();
+  });
+
+  // ---------- issue board ----------
+  const ISSUE_COLS = [
+    { key: 'new', label: '🆕 ใหม่' },
+    { key: 'received', label: '📥 รับเรื่อง' },
+    { key: 'checking', label: '🔍 กำลังตรวจสอบ' },
+    { key: 'waiting', label: '⏳ รอข้อมูล / รอลูกค้า' },
+    { key: 'done', label: '✅ เสร็จสิ้น' }
+  ];
+  const ISSUE_CAT_TH = { key: '🔑 คีย์', download: '📥 ดาวน์โหลด', hwid: '💻 HWID', payment: '💳 ชำระเงิน', other: '📝 อื่นๆ' };
+  const ISSUE_PRI_TH = { normal: 'ปกติ', high: 'สูง', urgent: 'ด่วน' };
+  let boardIssues = [];
+  let boardDragId = '';
+  function boardCardHtml(x) {
+    const st = ISSUE_COLS.some((c) => c.key === x.status) ? x.status : 'new';
+    const prio = ['normal', 'high', 'urgent'].includes(x.priority) ? x.priority : 'normal';
+    const tags = [];
+    if (x.game) tags.push(gameMeta(x.game).label);
+    if (x.platform) tags.push(({ pc: 'PC', mobile: 'APK', ios: 'iOS' })[x.platform] || x.platform);
+    if (x.key_code) tags.push(x.key_code);
+    const statusOpts = ISSUE_COLS.map((c) => '<option value="' + c.key + '"' + (c.key === st ? ' selected' : '') + '>' + esc(c.label) + '</option>').join('');
+    const prioOpts = ['normal', 'high', 'urgent'].map((p) => '<option value="' + p + '"' + (p === prio ? ' selected' : '') + '>' + esc(ISSUE_PRI_TH[p]) + '</option>').join('');
+    return '<div class="kb-card kb-prio-' + esc(prio) + '" draggable="true" data-kb-id="' + esc(String(x.id)) + '">' +
+      '<div class="kb-card-top"><div class="kb-title">' + esc(x.title || '-') + '</div><button class="btn ghost xs" data-kb-del="' + esc(String(x.id)) + '" title="ลบงานนี้">🗑</button></div>' +
+      '<div class="kb-meta">🏪 ' + esc(x.shop_name || x.reseller_id || '-') + ' · ' + fmtTs(x.created_at || 0) + '</div>' +
+      '<div class="kb-detail">' + esc(x.detail || '') + '</div>' +
+      '<div class="kb-tags"><span class="kb-tag">' + esc(ISSUE_CAT_TH[x.category] || x.category || 'อื่นๆ') + '</span>' + tags.map((t) => '<span class="kb-tag">' + esc(t) + '</span>').join('') + '</div>' +
+      '<div class="kb-row"><select class="kb-status" aria-label="สถานะงาน">' + statusOpts + '</select><select class="kb-priority" aria-label="ความสำคัญ">' + prioOpts + '</select></div>' +
+      '<input class="kb-note" maxlength="1000" placeholder="หมายเหตุถึงร้าน..." value="' + esc(x.admin_note || '') + '" />' +
+      '<div class="kb-row"><button class="btn xs" data-kb-note="1" type="button">💾 บันทึกหมายเหตุ</button></div>' +
+    '</div>';
+  }
+  function renderBoard() {
+    const board = $('boardCols');
+    if (!board) return;
+    $('navBoardCnt').textContent = boardIssues.filter((x) => String(x.status || 'new') !== 'done').length || '';
+    $('boardMeta').textContent = boardIssues.length ? (boardIssues.length + ' งาน · ' + boardIssues.filter((x) => String(x.status || 'new') !== 'done').length + ' ยังไม่เสร็จ') : 'ไม่มีงาน';
+    board.innerHTML = ISSUE_COLS.map((col) => {
+      const items = boardIssues.filter((x) => (ISSUE_COLS.some((c) => c.key === x.status) ? x.status : 'new') === col.key);
+      return '<div class="kb-col" data-status="' + col.key + '">' +
+        '<div class="kb-col-head">' + esc(col.label) + '<span>' + items.length + '</span></div>' +
+        (items.length ? items.map(boardCardHtml).join('') : '<div class="empty" style="font-size:11px;color:var(--muted);padding:8px 2px">-- ว่าง --</div>') +
+      '</div>';
+    }).join('');
+  }
+  async function loadBoard() {
+    try {
+      const data = await api('/api/admin/issues');
+      boardIssues = data.issues || [];
+      renderBoard();
+    } catch (e) {
+      if (e.message !== 'unauthorized') showToast('โหลดบอร์ดงานไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    }
+  }
+  async function updateIssue(id, payload) {
+    try {
+      await api('/api/admin/issues/update', { method: 'POST', body: JSON.stringify({ id: Number(id), ...payload }) });
+      await loadBoard();
+      showToast('อัปเดตงานแล้ว');
+    } catch (e) {
+      showToast('อัปเดตงานไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    }
+  }
+  $('btnBoardReload').addEventListener('click', () => { loadBoard(); showToast('โหลดบอร์ดงานใหม่แล้ว'); });
+  const boardColsEl = $('boardCols');
+  boardColsEl.addEventListener('dragstart', (e) => {
+    const card = e.target.closest('.kb-card');
+    if (!card || e.target.closest('input,select,textarea,button')) { e.preventDefault(); return; }
+    boardDragId = card.dataset.kbId || '';
+    try { e.dataTransfer.setData('text/plain', boardDragId); e.dataTransfer.effectAllowed = 'move'; } catch {}
+    card.classList.add('dragging');
+  });
+  boardColsEl.addEventListener('dragend', () => {
+    boardDragId = '';
+    boardColsEl.querySelectorAll('.kb-card').forEach((c) => c.classList.remove('dragging'));
+    boardColsEl.querySelectorAll('.kb-col').forEach((c) => c.classList.remove('drag-over'));
+  });
+  boardColsEl.addEventListener('dragover', (e) => {
+    const col = e.target.closest('.kb-col');
+    if (!col) return;
+    e.preventDefault();
+    boardColsEl.querySelectorAll('.kb-col').forEach((c) => c.classList.toggle('drag-over', c === col));
+  });
+  boardColsEl.addEventListener('dragleave', (e) => {
+    const col = e.target.closest('.kb-col');
+    if (col && !col.contains(e.relatedTarget)) col.classList.remove('drag-over');
+  });
+  boardColsEl.addEventListener('drop', (e) => {
+    const col = e.target.closest('.kb-col');
+    if (!col) return;
+    e.preventDefault();
+    const id = boardDragId || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
+    boardColsEl.querySelectorAll('.kb-col').forEach((c) => c.classList.remove('drag-over'));
+    if (id && col.dataset.status) updateIssue(id, { status: col.dataset.status });
+  });
+  boardColsEl.addEventListener('change', (e) => {
+    const sel = e.target.closest('.kb-status');
+    if (!sel) return;
+    const card = sel.closest('.kb-card');
+    if (card) updateIssue(card.dataset.kbId, { status: sel.value });
+  });
+  boardColsEl.addEventListener('click', (e) => {
+    const noteBtn = e.target.closest('[data-kb-note]');
+    if (noteBtn) {
+      const card = noteBtn.closest('.kb-card');
+      if (!card) return;
+      updateIssue(card.dataset.kbId, {
+        priority: card.querySelector('.kb-priority')?.value || 'normal',
+        admin_note: card.querySelector('.kb-note')?.value || ''
+      });
+      return;
+    }
+    const delBtn = e.target.closest('[data-kb-del]');
+    if (delBtn) {
+      const id = delBtn.dataset.kbDel;
+      if (!confirm('ลบงานนี้ออกจากบอร์ด?')) return;
+      api('/api/admin/issues/delete', { method: 'POST', body: JSON.stringify({ id: Number(id) }) })
+        .then(() => { showToast('ลบงานแล้ว'); loadBoard(); })
+        .catch((err) => showToast('ลบงานไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true));
+    }
   });
 
   // ---------- reseller panels ----------
@@ -5340,7 +5502,7 @@ img, svg, video, canvas { max-width: 100%; }
   $('btnRefreshAll').addEventListener('click', async () => {
     setLoading(true, 'กำลังรีเฟรชข้อมูลทั้งหมด...');
     try {
-      await Promise.all([loadKeys(), loadLogs(), loadReleases(), loadDownloadLinks(), loadPanelConfig(), loadTexts(currentTextKey), loadDashboard()]);
+      await Promise.all([loadKeys(), loadLogs(), loadReleases(), loadDownloadLinks(), loadPanelConfig(), loadTexts(currentTextKey), loadDashboard(), loadBoard()]);
       showToast('อัปเดตข้อมูลแล้ว');
     } finally { setLoading(false); }
   });

@@ -268,6 +268,21 @@
     .rdl-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 12.5px; }
     .rdl-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .rdl-empty { color: var(--muted); font-size: 12.5px; padding: 8px 0; }
+    .iss-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 8px; background: var(--surface-2); }
+    .iss-card:first-child { margin-top: 0; }
+    .iss-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .iss-title { font-size: 13px; font-weight: 700; }
+    .iss-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .iss-detail { font-size: 12.5px; margin-top: 7px; white-space: pre-wrap; line-height: 1.5; }
+    .iss-note { font-size: 12px; margin-top: 8px; padding: 7px 9px; border-radius: 7px; background: rgba(10,132,255,.08); border: 1px solid rgba(10,132,255,.18); white-space: pre-wrap; }
+    .iss-badge { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 99px; white-space: nowrap; background: rgba(148,163,184,.14); color: var(--muted); }
+    .iss-badge.new { background: rgba(245,158,11,.16); color: #b45309; }
+    .iss-badge.received { background: rgba(14,165,233,.16); color: #0369a1; }
+    .iss-badge.checking { background: rgba(99,102,241,.16); color: #4338ca; }
+    .iss-badge.waiting { background: rgba(168,85,247,.16); color: #7e22ce; }
+    .iss-badge.done { background: rgba(5,150,105,.16); color: #047857; }
+    .iss-form-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    @media (max-width: 620px) { .iss-form-grid { grid-template-columns: 1fr; } }
 
     .sidebar-overlay { display: none; }
     @media (max-width: 900px) {
@@ -340,6 +355,7 @@
         <button class="nav-item" data-page="keys"><span class="ico" data-icon="key"></span> คีย์ของร้าน <span class="badge-count" id="navKeysCount">0</span></button>
         <button class="nav-item" data-page="analytics"><span class="ico" data-icon="chart"></span> วิเคราะห์</button>
         <button class="nav-item" data-page="downloads"><span class="ico" data-icon="download"></span> ลิงก์ดาวน์โหลด</button>
+        <button class="nav-item" data-page="issues"><span class="ico" data-icon="alert"></span> แจ้งปัญหา <span class="badge-count" id="navIssuesCount"></span></button>
       </nav>
       <div class="sidebar-footer">
         <button class="btn-logout" id="btnLogout"><span data-icon="logout"></span> ออกจากระบบ</button>
@@ -480,6 +496,48 @@
           </div>
         </section>
 
+        <section class="page hidden" data-page="issues">
+          <div class="page-head">
+            <div><h1>แจ้งปัญหา / ติดตามงาน</h1><p>แจ้งปัญหาให้แผงแม่ แล้วดูว่าตอนนี้เรื่องอยู่ขั้นตอนไหน</p></div>
+            <button class="btn xs" id="btnIssuesRefresh" type="button"><span data-icon="refresh"></span> รีเฟรช</button>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head"><h2>แจ้งปัญหาใหม่</h2><span class="sub">แผงแม่จะเห็นในบอร์ดงาน</span></div>
+              <div class="card-body">
+                <div class="form-grid iss-form-grid">
+                  <label class="field"><span>ประเภทปัญหา</span>
+                    <select id="issCategory">
+                      <option value="key">🔑 ปัญหาคีย์ / ใช้งานไม่ได้</option>
+                      <option value="download">📥 ดาวน์โหลดไม่ได้</option>
+                      <option value="hwid">💻 รีเซ็ต HWID</option>
+                      <option value="payment">💳 ชำระเงิน / ออเดอร์</option>
+                      <option value="other">📝 อื่นๆ</option>
+                    </select>
+                  </label>
+                  <label class="field"><span>เกม (ไม่บังคับ)</span><select id="issGame"><option value="">-- ไม่ระบุ --</option></select></label>
+                  <label class="field"><span>แพลตฟอร์ม (ไม่บังคับ)</span>
+                    <select id="issPlatform">
+                      <option value="">-- ไม่ระบุ --</option>
+                      <option value="pc">PC (Windows)</option>
+                      <option value="mobile">Mobile (APK)</option>
+                      <option value="ios">iOS (IPA)</option>
+                    </select>
+                  </label>
+                  <label class="field"><span>คีย์ (ไม่บังคับ)</span><input id="issKey" class="mono" maxlength="80" placeholder="YORU-..." /></label>
+                  <label class="field span-all"><span>หัวข้อ</span><input id="issTitle" maxlength="120" placeholder="สรุปปัญหาสั้นๆ" /></label>
+                  <label class="field span-all"><span>รายละเอียด</span><textarea id="issDetail" rows="4" maxlength="2000" placeholder="อธิบายอาการ / ขั้นตอนที่ทำให้เกิดปัญหา"></textarea></label>
+                </div>
+                <div class="form-actions"><button class="btn primary" id="btnIssueSubmit" type="button">📨 ส่งเรื่อง</button><span class="sub">หลังส่งแล้วติดตามสถานะได้ที่รายการด้านขวา</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>ปัญหาของร้าน</h2><span class="sub" id="issMeta"></span></div>
+              <div class="card-body" id="issList"><div class="rdl-empty">กำลังโหลด...</div></div>
+            </div>
+          </div>
+        </section>
+
         <section class="page hidden" data-page="downloads">
           <div class="page-head">
             <div><h1>ส่งลิงก์ดาวน์โหลด</h1><p>ส่งลิงก์ร้านให้ลูกค้า ลูกค้ากรอกคีย์เพื่อดูลิงก์เกม / PC / Mobile ที่แผงแม่ตั้งไว้</p></div>
@@ -560,7 +618,8 @@
     }
 
     const LOGIN_ERR_TH = { not_registered: 'ไม่พบ Discord ID นี้ในรายการแผงลูก กรุณาติดต่อแผงแม่', state: 'เซสชัน login หมดอายุ กรุณาลองใหม่', token: 'ยืนยัน Discord ไม่สำเร็จ กรุณาลองใหม่', user: 'อ่านข้อมูล Discord ไม่สำเร็จ', error: 'เกิดข้อผิดพลาดระหว่าง login' };
-    const PAGE_TITLE = { overview: 'ภาพรวม', create: 'สร้างคีย์', keys: 'คีย์ของร้าน', analytics: 'วิเคราะห์', downloads: 'ลิงก์ดาวน์โหลด' };
+    const PAGE_TITLE = { overview: 'ภาพรวม', create: 'สร้างคีย์', keys: 'คีย์ของร้าน', analytics: 'วิเคราะห์', downloads: 'ลิงก์ดาวน์โหลด', issues: 'แจ้งปัญหา' };
+    const ISSUE_STATUS = { new: 'ใหม่', received: 'รับเรื่องแล้ว', checking: 'กำลังตรวจสอบ', waiting: 'รอข้อมูล / รอลูกค้า', done: 'เสร็จสิ้น' };
     let ME = null;
     let KEYS = [];
     let activePage = 'overview';
@@ -747,6 +806,7 @@
       if (page === 'keys') renderKeys();
       if (page === 'analytics') loadAnalytics();
       if (page === 'downloads') loadResellerDownloads();
+      if (page === 'issues') loadResellerIssues();
       if (page === 'overview') updateStats();
     }
     $('sidebarNav').addEventListener('click', (e) => {
@@ -1103,6 +1163,61 @@
         if (e.message !== 'unauthorized') toast('โหลดวิเคราะห์ไม่สำเร็จ: ' + e.message, 'err');
       }
     }
+    function renderResellerIssues(list) {
+      $('navIssuesCount').textContent = list.filter((x) => String(x.status || 'new') !== 'done').length || '';
+      $('issMeta').textContent = list.length ? (list.length + ' เรื่อง') : '';
+      $('issList').innerHTML = list.length ? list.map((x) => {
+        const st = String(x.status || 'new');
+        const stLabel = ISSUE_STATUS[st] || st;
+        const bits = [];
+        if (x.game) bits.push(gameLabel(x.game));
+        if (x.platform) bits.push(platShort(x.platform));
+        if (x.key_code) bits.push(x.key_code);
+        return '<div class="iss-card">' +
+          '<div class="iss-head"><div class="iss-title">' + esc(x.title || '-') + '</div><span class="iss-badge ' + esc(st) + '">' + esc(stLabel) + '</span></div>' +
+          '<div class="iss-meta">' + fmtTs(x.created_at || 0) + (bits.length ? ' · ' + esc(bits.join(' · ')) : '') + '</div>' +
+          '<div class="iss-detail">' + esc(x.detail || '') + '</div>' +
+          (x.admin_note ? '<div class="iss-note"><b>แอดมิน:</b> ' + esc(x.admin_note) + '</div>' : '') +
+        '</div>';
+      }).join('') : '<div class="rdl-empty">ยังไม่มีปัญหาที่แจ้งไว้</div>';
+    }
+    async function loadResellerIssues() {
+      const fg = $('issGame');
+      if (fg && fg.options.length <= 1) {
+        fg.innerHTML = '<option value="">-- ไม่ระบุ --</option>' + (ME?.games || []).map((g) => '<option value="' + esc(g.key) + '">' + esc(g.label) + '</option>').join('');
+      }
+      try {
+        const data = await api('/api/reseller/issues');
+        renderResellerIssues(data.issues || []);
+      } catch (e) {
+        if (e.message !== 'unauthorized') toast('โหลดรายการปัญหาไม่สำเร็จ: ' + e.message, 'err');
+      }
+    }
+    $('btnIssuesRefresh').addEventListener('click', () => { loadResellerIssues(); toast('อัปเดตรายการปัญหาแล้ว', 'ok'); });
+    $('btnIssueSubmit').addEventListener('click', async () => {
+      const payload = {
+        category: $('issCategory').value,
+        game: $('issGame').value,
+        platform: $('issPlatform').value,
+        key_code: $('issKey').value.trim(),
+        title: $('issTitle').value.trim(),
+        detail: $('issDetail').value.trim()
+      };
+      if (!payload.title) { toast('กรอกหัวข้อปัญหาก่อน', 'err'); return; }
+      if (!payload.detail) { toast('กรอกรายละเอียดปัญหาก่อน', 'err'); return; }
+      const btn = $('btnIssueSubmit');
+      btn.disabled = true;
+      try {
+        await api('/api/reseller/issues', { method: 'POST', body: JSON.stringify(payload) });
+        $('issTitle').value = '';
+        $('issDetail').value = '';
+        $('issKey').value = '';
+        toast('ส่งเรื่องให้แผงแม่แล้ว', 'ok');
+        await loadResellerIssues();
+      } catch (e) {
+        toast('ส่งเรื่องไม่สำเร็จ: ' + e.message, 'err');
+      } finally { btn.disabled = false; }
+    });
     async function loadResellerDownloads() {
       try {
         const data = await api('/api/reseller/download-links');
@@ -1161,6 +1276,7 @@
           await loadKeys();
           if (activePage === 'analytics') await loadAnalytics();
           if (activePage === 'downloads') await loadResellerDownloads();
+          await loadResellerIssues();
         }
       } catch (e) { if (e.message !== 'unauthorized') toast('โหลดข้อมูลไม่สำเร็จ: ' + e.message, 'err'); }
     }
