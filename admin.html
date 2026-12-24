@@ -505,6 +505,11 @@ td.empty { text-align: center; color: var(--muted); padding: 22px; }
 .gp-price-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px; align-items: end; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: rgba(255,255,255,.022); }
 .gp-price-name { font-size: 12px; font-weight: 600; padding-bottom: 6px; color: var(--text); }
 .gp-price-inputs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.gp-game-block { display: grid; gap: 5px; }
+.gp-plat-details { border: 1px dashed var(--border); border-radius: 8px; padding: 7px 9px; background: rgba(255,255,255,.015); }
+.gp-plat-details summary { cursor: pointer; font-size: 11.5px; color: var(--muted); font-weight: 600; padding: 2px 0; }
+.gp-price-row.gp-sub-row { margin-top: 5px; padding: 6px; background: transparent; }
+.gp-price-row.gp-sub-row .gp-price-name { font-weight: 500; color: var(--muted); font-size: 11.5px; }
 @media (max-width: 760px) { .gp-price-row { grid-template-columns: 1fr; } .gp-price-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- reseller issue board ---------- */
@@ -4867,16 +4872,33 @@ img, svg, video, canvas { max-width: 100%; }
 
   const ORDER_STATUS_TH = { pending: '⏳ รอชำระ', processing: '🔎 กำลังตรวจ', paid: '✅ ชำระแล้ว', expired: '⌛ หมดเวลา', cancelled: '❌ ยกเลิก', rejected: '🚫 ปฏิเสธ' };
   const ADMIN_PRICE_PLANS = [['1d', '1 วัน'], ['7d', '7 วัน'], ['14d', '14 วัน'], ['30d', '30 วัน'], ['lifetime', 'ถาวร']];
+  const ADMIN_PRICE_PLATFORMS = [['pc', 'PC (Windows)'], ['mobile', 'Mobile (APK)'], ['ios', 'iOS (IPA)'], ['android_macro', 'APK มาโคร'], ['ios_macro', 'iOS มาโคร']];
+  function adminPriceInputs(prefix, values) {
+    return ADMIN_PRICE_PLANS.map(([p, lbl]) => {
+      const val = values.val[p] ?? '';
+      return '<label class="field"><span>' + esc(lbl) + '</span><input id="' + esc(prefix) + '_' + esc(p) + '" type="number" min="0" max="1000000" step="1" inputmode="numeric" value="' + esc(String(val)) + '" placeholder="' + esc(String(values.ph[p] ?? '')) + '" /></label>';
+    }).join('');
+  }
   function renderGamePriceGrid(s = {}) {
     const grid = $('gamePriceGrid');
     if (!grid) return;
     grid.innerHTML = Object.keys(GAMES).map((g) => {
-      const inputs = ADMIN_PRICE_PLANS.map(([p, lbl]) => {
-        const val = s['plan_price_' + g + '_' + p] ?? '';
-        const fallback = s['plan_price_' + p] ?? '';
-        return '<label class="field"><span>' + esc(lbl) + '</span><input id="gprice_' + esc(g) + '_' + esc(p) + '" type="number" min="0" max="1000000" step="1" inputmode="numeric" value="' + esc(String(val)) + '" placeholder="' + esc(String(fallback)) + '" /></label>';
+      const gameVal = {}, gamePh = {};
+      for (const [p] of ADMIN_PRICE_PLANS) { gameVal[p] = s['plan_price_' + g + '_' + p] ?? ''; gamePh[p] = s['plan_price_' + p] ?? ''; }
+      const gameRow = '<div class="gp-price-row"><div class="gp-price-name">' + esc(GAMES[g].label) + ' <span class="sub">(ราคาเกม)</span></div><div class="gp-price-inputs">' + adminPriceInputs('gprice_' + g, { val: gameVal, ph: gamePh }) + '</div></div>';
+      let hasOverride = false;
+      const platRows = ADMIN_PRICE_PLATFORMS.map(([pl, plLabel]) => {
+        const pv = {}, pp = {};
+        for (const [p] of ADMIN_PRICE_PLANS) {
+          const raw = s['plan_price_' + g + '_' + pl + '_' + p] ?? '';
+          if (String(raw).trim() !== '') hasOverride = true;
+          pv[p] = raw;
+          const gv = s['plan_price_' + g + '_' + p];
+          pp[p] = (gv !== undefined && gv !== null && String(gv) !== '') ? gv : (s['plan_price_' + p] ?? '');
+        }
+        return '<div class="gp-price-row gp-sub-row"><div class="gp-price-name">' + esc(plLabel) + '</div><div class="gp-price-inputs">' + adminPriceInputs('gpprice_' + g + '_' + pl, { val: pv, ph: pp }) + '</div></div>';
       }).join('');
-      return '<div class="gp-price-row"><div class="gp-price-name">' + esc(GAMES[g].label) + '</div><div class="gp-price-inputs">' + inputs + '</div></div>';
+      return '<div class="gp-game-block">' + gameRow + '<details class="gp-plat-details"' + (hasOverride ? ' open' : '') + '><summary>ตั้งราคาแยกตามแพลตฟอร์มของ ' + esc(GAMES[g].label) + ' (ไม่บังคับ · เว้นว่าง = ใช้ราคาเกม)</summary>' + platRows + '</details></div>';
     }).join('');
   }
   async function loadOrders() {
@@ -5165,7 +5187,10 @@ img, svg, video, canvas { max-width: 100%; }
     setLoading(true, 'กำลังบันทึกตั้งค่าการขาย...');
     try {
       const pricePayload = {};
-      for (const g of Object.keys(GAMES)) for (const [p] of ADMIN_PRICE_PLANS) pricePayload['plan_price_' + g + '_' + p] = $('gprice_' + g + '_' + p)?.value ?? '';
+      for (const g of Object.keys(GAMES)) {
+        for (const [p] of ADMIN_PRICE_PLANS) pricePayload['plan_price_' + g + '_' + p] = $('gprice_' + g + '_' + p)?.value ?? '';
+        for (const [pl] of ADMIN_PRICE_PLATFORMS) for (const [p] of ADMIN_PRICE_PLANS) pricePayload['plan_price_' + g + '_' + pl + '_' + p] = $('gpprice_' + g + '_' + pl + '_' + p)?.value ?? '';
+      }
       const saved = await api('/api/admin/orders/settings', { method: 'POST', body: JSON.stringify({
         ...pricePayload,
         pay_enabled: $('payEnabled').value,
