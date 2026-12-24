@@ -2682,7 +2682,7 @@ async function handleDiscordInteraction(request, env, ctx) {
       if (!receivers.length) return editReply("⚠️ แอดมินยังไม่ได้ตั้งค่าบัญชีรับเงินสำหรับช่องทางนี้");
       const fd = new FormData();
       fd.append("image", new Blob([buf], { type: att.content_type || "image/jpeg" }), att.filename || "slip.jpg");
-      fd.append("checkDuplicate", "true");
+      fd.append("checkDuplicate", "false");
       fd.append("matchAmount", String(order.price));
       fd.append("remark", orderCode);
       let sres = 0;
@@ -2739,12 +2739,19 @@ async function handleDiscordInteraction(request, env, ctx) {
         const masked = /[x*]/i.test(cand);
         const cd = cand.replace(/\D/g, "");
         if (!cd) continue;
-        const tail = cd.slice(-4);
         if (receivers.some((exp) => {
           const e = String(exp).replace(/\D/g, "");
           if (!e) return false;
           if (!masked) return cd === e || e.endsWith(cd) || cd.endsWith(e);
-          return tail.length >= 4 && e.endsWith(tail);
+          const runs = cand.match(/\d+/g) || [];
+          if (!runs.length) return false;
+          let pos = 0;
+          for (const part of runs) {
+            const at = e.indexOf(part, pos);
+            if (at < 0) return false;
+            pos = at + part.length;
+          }
+          return true;
         })) { receiverOk = true; break; }
       }
       let failReason = "";
