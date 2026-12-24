@@ -2187,6 +2187,7 @@ img, svg, video, canvas { max-width: 100%; }
           <button class="subtab" data-pane="downloads">📥 ดาวน์โหลด</button>
           <button class="subtab" data-pane="analytics">📊 วิเคราะห์เกม</button>
           <button class="subtab" data-pane="resellers">🏪 แผงลูก</button>
+          <button class="subtab" data-pane="bots">🤖 บอทแผงลูก</button>
           <button class="subtab" data-pane="trace">🔎 ตรวจสอบลายน้ำ</button>
           <button class="subtab" data-pane="health">❤️ สถานะระบบ</button>
         </div>
@@ -2607,6 +2608,45 @@ img, svg, video, canvas { max-width: 100%; }
           </div>
         </div>
         </div>
+        <div class="tool-pane hidden" data-pane="bots">
+        <div class="card">
+          <div class="card-head">
+            <h2>🤖 บอทซื้อขายอัตโนมัติแผงลูก</h2>
+            <button id="btnBotCfgReload" class="btn ghost xs">รีเฟรช</button>
+          </div>
+          <div class="card-body">
+            <div class="field" style="margin-bottom:8px">
+              <span>Interaction Endpoint URL (เอาไปวางใน Discord Developer Portal ของบอทใหม่)</span>
+              <input id="botEndpointUrl" class="mono" readonly value="https://pb-license-server.l41nzxgen1c3.workers.dev/api/discord/interactions" />
+            </div>
+            <div class="form-grid">
+              <label class="field"><span>App ID ของบอท</span><input id="botAppId" class="mono" placeholder="1582070012615856200" /></label>
+              <label class="field"><span>Discord ID ร้านแผงลูก (reseller)</span><input id="botResellerId" class="mono" placeholder="1266935846821433417" /></label>
+              <label class="field"><span>ชื่อร้าน</span><input id="botShopName" maxlength="100" placeholder="HIGHTBLACKSHOP" /></label>
+              <label class="field"><span>PromptPay (เบอร์รับเงิน)</span><input id="botPromptpay" class="mono" placeholder="0983365569" /></label>
+              <label class="field"><span>Guild ID (ไม่บังคับ)</span><input id="botGuildId" class="mono" /></label>
+              <label class="field"><span>Category ID ห้องออเดอร์ (ไม่บังคับ)</span><input id="botCategoryId" class="mono" /></label>
+              <label class="field"><span>Public Key ของบอท (Developer Portal)</span><input id="botPublicKey" class="mono" placeholder="เว้นว่าง = ใช้ค่าเดิม" /></label>
+              <label class="field"><span>Bot Token (เว้นว่าง = ใช้ค่าเดิม)</span><input id="botToken" type="password" class="mono" autocomplete="new-password" placeholder="ใช้ค่าเดิม" /></label>
+              <label class="field"><span>เปิดใช้งานบอท</span><select id="botEnabled"><option value="1">เปิด</option><option value="0">ปิด</option></select></label>
+              <label class="field"><span>ไม่บันทึกยอดซื้อมาที่แผงแม่</span><select id="botHideParent"><option value="1">ซ่อนยอดซื้อจากแผงแม่</option><option value="0">บันทึกตามปกติ</option></select></label>
+              <label class="field" style="grid-column:1/-1"><span>หมายเหตุ</span><input id="botNote" maxlength="300" /></label>
+            </div>
+            <div class="form-actions" style="margin-top:8px">
+              <button id="btnBotCfgSave" class="btn primary xs">💾 บันทึกบอท</button>
+              <button id="btnBotCfgReset" class="btn ghost xs">ล้างฟอร์ม</button>
+              <span id="botCfgMsg" class="sub"></span>
+            </div>
+            <div class="table-wrap" style="margin-top:10px">
+              <table>
+                <thead><tr><th>App ID</th><th>ร้าน</th><th>PromptPay</th><th>กุญแจ/token</th><th>สถานะ</th><th>ซ่อนยอด</th><th>จัดการ</th></tr></thead>
+                <tbody id="botCfgBody"><tr><td colspan="7" class="empty">-- ยังไม่มีบอทแผงลูก --</td></tr></tbody>
+              </table>
+            </div>
+            <div class="sub" style="margin-top:6px">ต้องกรอก Public Key + Bot Token ของบอทนั้นก่อนจึงรับ interaction ได้ · บอทต้องถูกเพิ่มเข้าเซิร์ฟเวอร์และตั้ง Interaction Endpoint URL ด้านบน</div>
+          </div>
+        </div>
+        </div>
         <div class="tool-pane hidden" data-pane="trace">
         <div class="card">
           <div class="card-head">
@@ -2708,6 +2748,8 @@ img, svg, video, canvas { max-width: 100%; }
     reseller_issue_create: 'แผงลูก: แจ้งปัญหา',
     admin_issue_move: 'แผงแม่: เลื่อนสถานะงาน',
     admin_issue_delete: 'แผงแม่: ลบงาน',
+    admin_reseller_bot_save: 'แผงแม่: บันทึกบอทแผงลูก',
+    admin_reseller_bot_delete: 'แผงแม่: ลบบอทแผงลูก',
   };
   const TAB_META = {
     dash: ['ภาพรวมระบบ', 'สถิติคีย์ กิจกรรม และโควตา Cloudflare'],
@@ -4430,6 +4472,7 @@ img, svg, video, canvas { max-width: 100%; }
     if (pane === 'downloads') loadDownloads();
     if (pane === 'analytics') loadAnalytics();
     if (pane === 'resellers') loadResellers();
+    if (pane === 'bots') loadBotCfgs();
   });
 
   // ---------- issue board ----------
@@ -4550,6 +4593,103 @@ img, svg, video, canvas { max-width: 100%; }
       api('/api/admin/issues/delete', { method: 'POST', body: JSON.stringify({ id: Number(id) }) })
         .then(() => { showToast('ลบงานแล้ว'); loadBoard(); })
         .catch((err) => showToast('ลบงานไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true));
+    }
+  });
+
+  // ---------- reseller bots ----------
+  let botCfgList = [];
+  function resetBotCfgForm() {
+    $('botAppId').value = '';
+    $('botResellerId').value = '';
+    $('botShopName').value = '';
+    $('botPromptpay').value = '';
+    $('botGuildId').value = '';
+    $('botCategoryId').value = '';
+    $('botPublicKey').value = '';
+    $('botToken').value = '';
+    $('botEnabled').value = '1';
+    $('botHideParent').value = '1';
+    $('botNote').value = '';
+    $('botCfgMsg').textContent = '';
+  }
+  async function loadBotCfgs() {
+    try {
+      const data = await api('/api/admin/reseller-bots');
+      botCfgList = data.bots || [];
+      $('botCfgBody').innerHTML = botCfgList.length ? botCfgList.map((b) => (
+        '<tr>' +
+        '<td class="mono">' + esc(b.app_id) + '<span class="sub">' + esc(b.shop_name || '') + '</span></td>' +
+        '<td><span class="sub mono">' + esc(b.reseller_id || '-') + '</span></td>' +
+        '<td class="mono">' + esc(b.promptpay_phone || '-') + '</td>' +
+        '<td><span class="badge ' + (b.has_public_key ? 'active' : 'revoked') + '">Public Key ' + (b.has_public_key ? 'มี' : 'ขาด') + '</span> <span class="badge ' + (b.has_token ? 'active' : 'revoked') + '">Token ' + (b.has_token ? 'มี' : 'ขาด') + '</span></td>' +
+        '<td><span class="badge ' + (Number(b.enabled) ? 'active' : 'revoked') + '">' + (Number(b.enabled) ? 'เปิด' : 'ปิด') + '</span></td>' +
+        '<td><span class="badge ' + (Number(b.hide_parent) ? 'warn' : 'unused') + '">' + (Number(b.hide_parent) ? 'ซ่อนยอด' : 'บันทึกปกติ') + '</span></td>' +
+        '<td><div class="row" style="gap:4px;flex-wrap:wrap"><button class="btn ghost xs" type="button" data-bc-edit="' + esc(b.app_id) + '">แก้ไข</button><button class="btn ghost xs" type="button" data-bc-del="' + esc(b.app_id) + '">ลบ</button></div></td>' +
+        '</tr>'
+      )).join('') : '<tr><td colspan="7" class="empty">-- ยังไม่มีบอทแผงลูก --</td></tr>';
+    } catch (e) {
+      $('botCfgMsg').textContent = '[ERR] ' + (REASON_TH[e.message] || e.message);
+    }
+  }
+  function editBotCfg(appId) {
+    const b = botCfgList.find((x) => String(x.app_id) === String(appId));
+    if (!b) return;
+    $('botAppId').value = b.app_id || '';
+    $('botResellerId').value = b.reseller_id || '';
+    $('botShopName').value = b.shop_name || '';
+    $('botPromptpay').value = b.promptpay_phone || '';
+    $('botGuildId').value = b.guild_id || '';
+    $('botCategoryId').value = b.order_category_id || '';
+    $('botPublicKey').value = b.public_key || '';
+    $('botToken').value = '';
+    $('botEnabled').value = String(Number(b.enabled) ? 1 : 0);
+    $('botHideParent').value = String(Number(b.hide_parent) ? 1 : 0);
+    $('botNote').value = b.note || '';
+    $('botCfgMsg').textContent = b.has_token ? 'Token เดิมถูกบันทึกไว้ (เว้นว่างเพื่อใช้ค่าเดิม)' : 'ยังไม่มี Token';
+    $('botAppId').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  $('btnBotCfgReload').addEventListener('click', () => { loadBotCfgs(); showToast('โหลดบอทแผงลูกแล้ว'); });
+  $('btnBotCfgReset').addEventListener('click', resetBotCfgForm);
+  $('btnBotCfgSave').addEventListener('click', async () => {
+    const payload = {
+      app_id: $('botAppId').value.trim(),
+      reseller_id: $('botResellerId').value.trim(),
+      shop_name: $('botShopName').value.trim(),
+      promptpay_phone: $('botPromptpay').value.trim(),
+      guild_id: $('botGuildId').value.trim(),
+      order_category_id: $('botCategoryId').value.trim(),
+      public_key: $('botPublicKey').value.trim(),
+      bot_token: $('botToken').value.trim(),
+      enabled: $('botEnabled').value,
+      hide_parent: $('botHideParent').value,
+      note: $('botNote').value.trim()
+    };
+    if (!/^\d{5,25}$/.test(payload.app_id)) { showToast('กรอก App ID ของบอทให้ถูกต้อง', true); return; }
+    setLoading(true, 'กำลังบันทึกบอทแผงลูก...');
+    try {
+      await api('/api/admin/reseller-bots', { method: 'POST', body: JSON.stringify(payload) });
+      await loadBotCfgs();
+      $('botToken').value = '';
+      $('botCfgMsg').textContent = '[OK] บันทึกบอทแผงลูกแล้ว';
+      showToast('บันทึกบอทแผงลูกแล้ว');
+    } catch (e) {
+      $('botCfgMsg').textContent = '[ERR] ' + (REASON_TH[e.message] || e.message);
+      showToast('บันทึกบอทไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  });
+  $('botCfgBody').addEventListener('click', async (e) => {
+    const ed = e.target.closest('[data-bc-edit]');
+    if (ed) { editBotCfg(ed.dataset.bcEdit); return; }
+    const del = e.target.closest('[data-bc-del]');
+    if (!del) return;
+    const appId = del.dataset.bcDel;
+    if (!confirm('ลบบอทแผงลูก App ID ' + appId + ' ?')) return;
+    try {
+      await api('/api/admin/reseller-bots/delete', { method: 'POST', body: JSON.stringify({ app_id: appId }) });
+      await loadBotCfgs();
+      showToast('ลบบอทแผงลูกแล้ว');
+    } catch (err) {
+      showToast('ลบบอทไม่สำเร็จ: ' + (REASON_TH[err.message] || err.message), true);
     }
   });
 
