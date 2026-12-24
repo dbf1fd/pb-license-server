@@ -3508,6 +3508,13 @@ function recordDownloadEvent(env, ctx, data = {}) {
   else return run();
 }
 __name(recordDownloadEvent, "recordDownloadEvent");
+function isTelegramAppLink(url) {
+  try {
+    const u = new URL(String(url || ""));
+    return /(^|\.)(t\.me|telegram\.me|telegram\.dog)$/i.test(u.hostname);
+  } catch { return false; }
+}
+__name(isTelegramAppLink, "isTelegramAppLink");
 function directDownloadUrl(url) {
   const u = String(url || "");
   if (/drive\.google\.com|drive\.usercontent\.google\.com/.test(u)) {
@@ -5257,6 +5264,10 @@ var worker_default = {
         if (!direct) {
           await recordDownloadEvent(env, ctx, { ...baseEvent, game, platform: plat, label: chosen?.label || "ดาวน์โหลดโปรแกรม", status: "denied", reason: "no_download_configured" });
           return json({ ok: false, reason: "no_download_configured" }, 404);
+        }
+        if (isTelegramAppLink(direct)) {
+          await recordDownloadEvent(env, ctx, { ...baseEvent, game, platform: plat, label: chosen?.label || "เปิดลิงก์ Telegram", file: "", status: "ok", reason: "redirect_telegram", bytes: 0 });
+          return new Response(null, { status: 302, headers: { Location: direct, "Cache-Control": "no-store" } });
         }
         const tag = [String(game || "").toUpperCase(), chosen?.label || ""]
           .map((s) => s.replace(/[\\/:*?"<>|\r\n]/g, "_").trim())
