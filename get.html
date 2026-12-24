@@ -109,7 +109,8 @@
 <body>
   <main class="card">
     <h1 class="brand">PB<span>-LICENSE</span></h1>
-    <p class="sub">DOWNLOAD ACCESS // KEY REQUIRED</p>
+    <p class="sub" id="pageSub">DOWNLOAD ACCESS // KEY REQUIRED</p>
+    <div id="shopInfo" class="msg ok hidden" style="margin-bottom:12px"></div>
 
     <div class="field">
       <span>กรอกคีย์ใบอนุญาตของคุณ</span>
@@ -127,6 +128,10 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const shopSlug = (() => {
+    const m = location.pathname.match(/^\/shop\/(\d{5,25})\/?$/);
+    return m ? m[1] : String(new URLSearchParams(location.search).get('shop') || '').trim();
+  })();
   const GAMES = {
     shootingpoint: { label: 'ShootingPoint', short: 'PB' },
     sfgo: { label: 'Special Force GO', short: 'SFGO' },
@@ -147,6 +152,8 @@
     no_games_bound: 'คีย์นี้ไม่ได้ผูกกับเกมใด ติดต่อผู้ขายเพื่อเลือกเกมให้คีย์',
     wrong_game: 'คีย์นี้ไม่ได้ผูกกับเกมนี้',
     download_disabled: 'งดให้ดาวน์โหลดเกมนี้ชั่วคราว กรุณาลองใหม่ภายหลัง',
+    wrong_shop: 'คีย์นี้ไม่ได้ออกโดยร้านนี้ กรุณาตรวจสอบลิงก์หรือคีย์อีกครั้ง',
+    shop_unavailable: 'ร้านนี้ปิดใช้งานชั่วคราว กรุณาติดต่อผู้ขาย',
   };
   const toDate = (ts) => {
     if (ts === null || ts === undefined || ts === '') return null;
@@ -185,7 +192,7 @@
       const res = await fetch('/api/v1/download-ticket', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key }),
+        body: JSON.stringify(shopSlug ? { key, shop: shopSlug } : { key }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
@@ -215,6 +222,31 @@
       btn.textContent = 'ตรวจสอบคีย์';
     }
   };
+
+  const bootShop = async () => {
+    if (!shopSlug || !/^\d{5,25}$/.test(shopSlug)) return;
+    try {
+      const res = await fetch('/api/shop/' + encodeURIComponent(shopSlug));
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok || !data.shop) {
+        $('shopInfo').className = 'msg err';
+        $('shopInfo').textContent = 'ไม่พบร้านนี้ในระบบ กรุณาตรวจสอบลิงก์อีกครั้ง';
+        $('shopInfo').classList.remove('hidden');
+        $('key').disabled = true;
+        $('btnCheck').disabled = true;
+        return;
+      }
+      $('shopInfo').innerHTML = '🛒 ร้าน: <b>' + esc(data.shop.name || 'ร้านตัวแทน') + '</b>';
+      $('shopInfo').classList.remove('hidden');
+      if (String(data.shop.status || 'active') !== 'active') {
+        $('shopInfo').className = 'msg err';
+        $('shopInfo').textContent = 'ร้านนี้ปิดใช้งานชั่วคราว กรุณาติดต่อผู้ขาย';
+        $('key').disabled = true;
+        $('btnCheck').disabled = true;
+      }
+    } catch {}
+  };
+  bootShop();
 
   $('btnCheck').addEventListener('click', check);
   $('key').addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });

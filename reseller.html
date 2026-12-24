@@ -259,6 +259,16 @@
     .toast.err { background: var(--danger); }
     .toast.ok { background: #047857; }
 
+    .rdl-share { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .rdl-share input { flex: 1 1 260px; min-width: 0; font-family: var(--mono); font-size: 12px; }
+    .rdl-game { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 10px; background: var(--surface-2); }
+    .rdl-game-head { margin-bottom: 8px; }
+    .rdl-plat { padding: 7px 0; border-top: 1px dashed var(--border); }
+    .rdl-plat:first-of-type { border-top: 0; }
+    .rdl-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 12.5px; }
+    .rdl-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .rdl-empty { color: var(--muted); font-size: 12.5px; padding: 8px 0; }
+
     .sidebar-overlay { display: none; }
     @media (max-width: 900px) {
       .sidebar { transform: translateX(-100%); transition: transform .2s ease; box-shadow: none; }
@@ -329,6 +339,7 @@
         <button class="nav-item" data-page="create"><span class="ico" data-icon="plus"></span> สร้างคีย์</button>
         <button class="nav-item" data-page="keys"><span class="ico" data-icon="key"></span> คีย์ของร้าน <span class="badge-count" id="navKeysCount">0</span></button>
         <button class="nav-item" data-page="analytics"><span class="ico" data-icon="chart"></span> วิเคราะห์</button>
+        <button class="nav-item" data-page="downloads"><span class="ico" data-icon="download"></span> ลิงก์ดาวน์โหลด</button>
       </nav>
       <div class="sidebar-footer">
         <button class="btn-logout" id="btnLogout"><span data-icon="logout"></span> ออกจากระบบ</button>
@@ -468,6 +479,28 @@
             </div>
           </div>
         </section>
+
+        <section class="page hidden" data-page="downloads">
+          <div class="page-head">
+            <div><h1>ส่งลิงก์ดาวน์โหลด</h1><p>ส่งลิงก์ร้านให้ลูกค้า ลูกค้ากรอกคีย์เพื่อดูลิงก์เกม / PC / Mobile ที่แผงแม่ตั้งไว้</p></div>
+            <button class="btn xs" id="btnRdlRefresh"><span data-icon="refresh"></span> รีเฟรช</button>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>ลิงก์ร้านของฉัน</h2><span class="sub">ส่งลิงก์นี้ให้ลูกค้า</span></div>
+            <div class="card-body">
+              <div class="rdl-share">
+                <input id="rdlShareUrl" readonly aria-label="ลิงก์ร้านสำหรับส่งลูกค้า" />
+                <button class="btn primary xs" id="btnCopyRdlShare" type="button"><span data-icon="copy"></span> คัดลอกลิงก์</button>
+                <a class="btn xs" id="rdlOpen" target="_blank" rel="noopener">เปิดดู</a>
+              </div>
+              <div class="sub" style="margin-top:8px">ลูกค้าเปิดลิงก์ → กรอกคีย์ที่ได้จากร้าน → เลือกดาวน์โหลดตามเกมและแพลตฟอร์ม</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>ลิงก์ที่ลูกค้าจะเห็น</h2><span class="sub" id="rdlMeta"></span></div>
+            <div class="card-body" id="rdlList"><div class="rdl-empty">กำลังโหลด...</div></div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -496,6 +529,7 @@
       plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
       key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
       logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+      download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
       menu: '<line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>',
       palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2a10 10 0 1 0 0 20c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a5 5 0 0 0 5-5C22 5.7 17.5 2 12 2z"/>',
       refresh: '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
@@ -526,7 +560,7 @@
     }
 
     const LOGIN_ERR_TH = { not_registered: 'ไม่พบ Discord ID นี้ในรายการแผงลูก กรุณาติดต่อแผงแม่', state: 'เซสชัน login หมดอายุ กรุณาลองใหม่', token: 'ยืนยัน Discord ไม่สำเร็จ กรุณาลองใหม่', user: 'อ่านข้อมูล Discord ไม่สำเร็จ', error: 'เกิดข้อผิดพลาดระหว่าง login' };
-    const PAGE_TITLE = { overview: 'ภาพรวม', create: 'สร้างคีย์', keys: 'คีย์ของร้าน', analytics: 'วิเคราะห์' };
+    const PAGE_TITLE = { overview: 'ภาพรวม', create: 'สร้างคีย์', keys: 'คีย์ของร้าน', analytics: 'วิเคราะห์', downloads: 'ลิงก์ดาวน์โหลด' };
     let ME = null;
     let KEYS = [];
     let activePage = 'overview';
@@ -712,6 +746,7 @@
       closeSidebar();
       if (page === 'keys') renderKeys();
       if (page === 'analytics') loadAnalytics();
+      if (page === 'downloads') loadResellerDownloads();
       if (page === 'overview') updateStats();
     }
     $('sidebarNav').addEventListener('click', (e) => {
@@ -1068,6 +1103,44 @@
         if (e.message !== 'unauthorized') toast('โหลดวิเคราะห์ไม่สำเร็จ: ' + e.message, 'err');
       }
     }
+    async function loadResellerDownloads() {
+      try {
+        const data = await api('/api/reseller/download-links');
+        const did = (ME?.reseller || {}).discord_id || '';
+        const url = location.origin + (data.share_path || ('/shop/' + did));
+        $('rdlShareUrl').value = url;
+        $('rdlOpen').href = url;
+        const games = data.games || [];
+        const totalLinks = games.reduce((n, g) => n + (g.platforms || []).reduce((m, p) => m + (p.links || []).length, 0), 0);
+        $('rdlMeta').textContent = games.length ? (games.length + ' เกม · ' + totalLinks + ' ลิงก์') : 'ยังไม่มีลิงก์';
+        $('rdlList').innerHTML = games.length ? games.map((g) => {
+          const gpKey = ['shootingpoint', 'sfgo', 'pbmobile', 'sdplus'].includes(g.game) ? g.game : 'default';
+          const plats = (g.platforms || []).map((p) => {
+            const pk = ['pc', 'mobile', 'ios'].includes(p.platform) ? p.platform : 'all';
+            const links = (p.links || []).map((l) =>
+              '<div class="rdl-link"><span>' + esc(l.label || 'ลิงก์ดาวน์โหลด') + '</span>' +
+              '<span class="rdl-actions"><a class="btn xs" target="_blank" rel="noopener" href="' + esc(l.url) + '">เปิด</a>' +
+              '<button class="btn xs" type="button" data-copy-url="' + esc(l.url) + '">คัดลอก</button></span></div>'
+            ).join('');
+            return '<div class="rdl-plat"><span class="pill plat-' + pk + '">' + esc(pk === 'all' ? 'ทุกแพลตฟอร์ม' : platLabel(pk)) + '</span>' + links + '</div>';
+          }).join('');
+          return '<div class="rdl-game"><div class="rdl-game-head"><span class="pill game-' + gpKey + '"><i class="pill-dot"></i>' + esc(g.label || g.game) + '</span></div>' + plats + '</div>';
+        }).join('') : '<div class="rdl-empty">ยังไม่มีลิงก์ที่แผงแม่ตั้งไว้สำหรับเกม/แพลตฟอร์มของร้านนี้</div>';
+      } catch (e) {
+        if (e.message !== 'unauthorized') toast('โหลดลิงก์ดาวน์โหลดไม่สำเร็จ: ' + e.message, 'err');
+      }
+    }
+    $('btnRdlRefresh').addEventListener('click', () => { loadResellerDownloads(); toast('อัปเดตลิงก์แล้ว', 'ok'); });
+    $('btnCopyRdlShare').addEventListener('click', () => {
+      const v = $('rdlShareUrl').value || '';
+      if (!v) return;
+      (navigator.clipboard?.writeText(v) || Promise.reject()).then(() => toast('คัดลอกลิงก์ร้านแล้ว', 'ok')).catch(() => toast('คัดลอกไม่สำเร็จ', 'err'));
+    });
+    $('rdlList').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-copy-url]');
+      if (!b) return;
+      (navigator.clipboard?.writeText(b.dataset.copyUrl || '') || Promise.reject()).then(() => toast('คัดลอกลิงก์แล้ว', 'ok')).catch(() => toast('คัดลอกไม่สำเร็จ', 'err'));
+    });
     async function loadMe() {
       ME = await api('/api/reseller/me');
       if ((ME.reseller || {}).status === 'suspended') { showSuspended(); return false; }
@@ -1087,6 +1160,7 @@
         if (await loadMe()) {
           await loadKeys();
           if (activePage === 'analytics') await loadAnalytics();
+          if (activePage === 'downloads') await loadResellerDownloads();
         }
       } catch (e) { if (e.message !== 'unauthorized') toast('โหลดข้อมูลไม่สำเร็จ: ' + e.message, 'err'); }
     }
