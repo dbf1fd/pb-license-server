@@ -187,6 +187,8 @@
     .plat-pc { color: #2563eb; background: rgba(37,99,235,.10); border-color: rgba(37,99,235,.22); }
     .plat-mobile { color: #059669; background: rgba(5,150,105,.10); border-color: rgba(5,150,105,.22); }
     .plat-ios { color: #7c3aed; background: rgba(124,58,237,.10); border-color: rgba(124,58,237,.22); }
+    .plat-android_macro { color: #ea580c; background: rgba(234,88,12,.10); border-color: rgba(234,88,12,.24); }
+    .plat-ios_macro { color: #db2777; background: rgba(219,39,119,.10); border-color: rgba(219,39,119,.24); }
     .plat-all { color: var(--muted); background: var(--surface-2); border-color: var(--border); }
     .cell-stack { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
     .muted-dash { color: var(--muted); }
@@ -391,8 +393,8 @@
             <div class="card-head"><h2>โควตาคีย์ของร้าน</h2><span class="sub">ใช้แล้ว / โควตาทั้งหมด</span></div>
             <div class="table-wrap">
               <table class="data">
-                <thead><tr><th>เกม</th><th>PC (Windows)</th><th>Mobile (APK)</th><th>iOS (IPA)</th></tr></thead>
-                <tbody id="quotaBody"><tr class="empty-row"><td colspan="4">กำลังโหลด...</td></tr></tbody>
+                <thead><tr><th>เกม</th><th>PC (Windows)</th><th>Mobile (APK)</th><th>iOS (IPA)</th><th>APK มาโคร</th><th>iOS มาโคร</th></tr></thead>
+                <tbody id="quotaBody"><tr class="empty-row"><td colspan="6">กำลังโหลด...</td></tr></tbody>
               </table>
             </div>
           </div>
@@ -792,7 +794,7 @@
       return '<span class="pill game-' + known + '"><i class="pill-dot"></i>' + esc(gameLabel(g)) + '</span>';
     };
     const platPill = (p) => {
-      const k = ['pc', 'mobile', 'ios'].includes(String(p || '')) ? String(p) : 'all';
+      const k = ['pc', 'mobile', 'ios', 'android_macro', 'ios_macro'].includes(String(p || '')) ? String(p) : 'all';
       return '<span class="pill plat-' + k + '">' + esc(k === 'all' ? 'ทุกแพลตฟอร์ม' : platLabel(p)) + '</span>';
     };
     const findKey = (code) => KEYS.find((k) => k.key_code === code) || null;
@@ -873,7 +875,7 @@
           return '<td class="q-cell"><div class="q-num">' + q.used + ' / ' + q.quota + '</div><div class="bar' + (q.quota > 0 && rem <= 0 ? ' full' : '') + '"><i style="width:' + (q.quota > 0 ? pct : 0) + '%"></i></div><div class="q-rem">เหลือ ' + rem + '</div></td>';
         }).join('');
         return '<tr><td><span class="game-badge">' + esc(g.label) + '</span> ' + (enabledGames.has(g.key) ? '<span class="badge ok">เปิดขาย</span>' : '<span class="badge warn">ปิดขาย</span>') + '</td>' + cells + '</tr>';
-      }).join('') || '<tr class="empty-row"><td colspan="4">-- ยังไม่มีโควตา --</td></tr>';
+      }).join('') || '<tr class="empty-row"><td colspan="6">-- ยังไม่มีโควตา --</td></tr>';
       updateGenHint();
       updateStats();
     }
@@ -1143,7 +1145,7 @@
           : '<tr class="empty-row"><td colspan="5">-- ยังไม่มีข้อมูล --</td></tr>';
         const plats = (data.gamePlatforms || []).filter((p) => Number(p.keys_total || 0) > 0);
         $('anaPlatTotalLabel').textContent = 'รวม ' + fmtMoney(t.revenue);
-        const platColor = { pc: '#2563eb', mobile: '#059669', ios: '#7c3aed', all: '#94a3b8' };
+        const platColor = { pc: '#2563eb', mobile: '#059669', ios: '#7c3aed', android_macro: '#ea580c', ios_macro: '#db2777', all: '#94a3b8' };
         $('anaPlatBody').innerHTML = plats.length ? plats.map((p) => {
           const rev = Number(p.revenue || 0);
           const share = Number(p.share || 0);
@@ -1231,7 +1233,7 @@
         $('rdlList').innerHTML = games.length ? games.map((g) => {
           const gpKey = ['shootingpoint', 'sfgo', 'pbmobile', 'sdplus'].includes(g.game) ? g.game : 'default';
           const plats = (g.platforms || []).map((p) => {
-            const pk = ['pc', 'mobile', 'ios'].includes(p.platform) ? p.platform : 'all';
+            const pk = ['pc', 'mobile', 'ios', 'android_macro', 'ios_macro'].includes(p.platform) ? p.platform : 'all';
             const links = (p.links || []).map((l) =>
               '<div class="rdl-link"><span>' + esc(l.label || 'ลิงก์ดาวน์โหลด') + '</span>' +
               '<span class="rdl-actions"><a class="btn xs" target="_blank" rel="noopener" href="' + esc(l.url) + '">เปิด</a>' +
