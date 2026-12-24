@@ -62,7 +62,7 @@ Secrets ที่ Worker มีให้ใช้ผ่าน `env.*` ใน run
 
 - Discord: `DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY`, `DISCORD_GUILD_ID`, `DISCORD_GUARD_WEBHOOK`, `DISCORD_GUARD_CHANGE_WEBHOOK`, `DISCORD_GUARD_ALERT_WEBHOOK`, `DISCORD_LOG_WEBHOOK`
 - Cloudflare/Worker app: `PB_ADMIN_KEY`, `GUARD_WATCH_TOKEN`, `DOWNLOAD_TICKET_SECRET`, `ED25519_PRIVATE_KEY_PEM`
-- อื่นๆ: `GITHUB_TOKEN`, `SUPABASE_SERVICE_KEY`, `SUPABASE_URL`, `SLIP2GO_SECRET_KEY`
+- อื่นๆ: `GITHUB_TOKEN`, `SUPABASE_SERVICE_KEY`, `SUPABASE_URL`, `THUNDER_API_KEY` (ตรวจสลิป Thunder v2)
 
 **อย่าถามผู้ใช้หา Discord bot token / Cloudflare token** — ใช้ 방법ข้างล่างนี้แทน
 
