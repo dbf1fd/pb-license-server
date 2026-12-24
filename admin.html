@@ -500,6 +500,13 @@ td.empty { text-align: center; color: var(--muted); padding: 22px; }
 .health-line .dot.bad { background: var(--crit); box-shadow: 0 0 8px var(--crit); }
 
 /* ---------- responsive ---------- */
+/* ---------- per-game price grid ---------- */
+.game-price-grid { display: grid; gap: 6px; margin-top: 4px; }
+.gp-price-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px; align-items: end; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: rgba(255,255,255,.022); }
+.gp-price-name { font-size: 12px; font-weight: 600; padding-bottom: 6px; color: var(--text); }
+.gp-price-inputs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 760px) { .gp-price-row { grid-template-columns: 1fr; } .gp-price-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* ---------- reseller issue board ---------- */
 .kb-board { display: grid; grid-template-columns: repeat(5, minmax(210px, 1fr)); gap: 10px; overflow-x: auto; align-items: start; padding-bottom: 4px; }
 .kb-col { background: #0f1625; border: 1px solid var(--border); border-radius: 10px; padding: 8px; min-height: 130px; }
@@ -2391,7 +2398,7 @@ img, svg, video, canvas { max-width: 100%; }
                 </div>
               </div>
               <div class="field" style="grid-column:1/-1">
-                <span>ราคาแพ็กเกจ (บาท) — ใช้กับเมนูซื้อใน Discord, ออเดอร์ใหม่ และรายได้แผงลูก</span>
+                <span>ราคากลางแพ็กเกจ (บาท) — ใช้เป็นค่าเริ่มต้น หรือเกมที่ไม่ได้ตั้งราคาแยก</span>
                 <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:4px">
                   <label class="field"><span>1 วัน</span><input id="price1d" type="number" min="0" max="1000000" step="1" inputmode="numeric" /></label>
                   <label class="field"><span>7 วัน</span><input id="price7d" type="number" min="0" max="1000000" step="1" inputmode="numeric" /></label>
@@ -2400,6 +2407,10 @@ img, svg, video, canvas { max-width: 100%; }
                   <label class="field"><span>ถาวร (Lifetime)</span><input id="pricelifetime" type="number" min="0" max="1000000" step="1" inputmode="numeric" /></label>
                 </div>
                 <span class="sub">ตั้ง 0 = ปิดการขายแพ็กเกจนั้น (เมนูซื้อใน Discord จะไม่แสดงแพ็กเกจราคา 0)</span>
+              </div>
+              <div class="field" style="grid-column:1/-1">
+                <span>ราคาแยกตามเกม (เว้นว่าง = ใช้ราคากลางด้านบน) — ใช้กับเมนู Discord, ออเดอร์ใหม่, รายได้แผงลูก</span>
+                <div id="gamePriceGrid" class="game-price-grid"></div>
               </div>
               <label class="field"><span>ระบบซื้ออัตโนมัติ (สวิตช์หลัก)</span>
                 <select id="payEnabled">
@@ -4855,6 +4866,19 @@ img, svg, video, canvas { max-width: 100%; }
   });
 
   const ORDER_STATUS_TH = { pending: '⏳ รอชำระ', processing: '🔎 กำลังตรวจ', paid: '✅ ชำระแล้ว', expired: '⌛ หมดเวลา', cancelled: '❌ ยกเลิก', rejected: '🚫 ปฏิเสธ' };
+  const ADMIN_PRICE_PLANS = [['1d', '1 วัน'], ['7d', '7 วัน'], ['14d', '14 วัน'], ['30d', '30 วัน'], ['lifetime', 'ถาวร']];
+  function renderGamePriceGrid(s = {}) {
+    const grid = $('gamePriceGrid');
+    if (!grid) return;
+    grid.innerHTML = Object.keys(GAMES).map((g) => {
+      const inputs = ADMIN_PRICE_PLANS.map(([p, lbl]) => {
+        const val = s['plan_price_' + g + '_' + p] ?? '';
+        const fallback = s['plan_price_' + p] ?? '';
+        return '<label class="field"><span>' + esc(lbl) + '</span><input id="gprice_' + esc(g) + '_' + esc(p) + '" type="number" min="0" max="1000000" step="1" inputmode="numeric" value="' + esc(String(val)) + '" placeholder="' + esc(String(fallback)) + '" /></label>';
+      }).join('');
+      return '<div class="gp-price-row"><div class="gp-price-name">' + esc(GAMES[g].label) + '</div><div class="gp-price-inputs">' + inputs + '</div></div>';
+    }).join('');
+  }
   async function loadOrders() {
     try {
       const data = await api('/api/admin/orders?limit=100');
@@ -4873,6 +4897,7 @@ img, svg, video, canvas { max-width: 100%; }
         $('price14d').value = s.plan_price_14d ?? '0';
         $('price30d').value = s.plan_price_30d ?? '550';
         $('pricelifetime').value = s.plan_price_lifetime ?? '0';
+        renderGamePriceGrid(s);
         $('payTmnPhone').value = s.pay_tmn_phone || '';
         $('payBank').value = s.pay_bank || '';
         $('payAccount').value = s.pay_account || '';
@@ -5139,7 +5164,10 @@ img, svg, video, canvas { max-width: 100%; }
   $('btnSavePay').addEventListener('click', async () => {
     setLoading(true, 'กำลังบันทึกตั้งค่าการขาย...');
     try {
+      const pricePayload = {};
+      for (const g of Object.keys(GAMES)) for (const [p] of ADMIN_PRICE_PLANS) pricePayload['plan_price_' + g + '_' + p] = $('gprice_' + g + '_' + p)?.value ?? '';
       const saved = await api('/api/admin/orders/settings', { method: 'POST', body: JSON.stringify({
+        ...pricePayload,
         pay_enabled: $('payEnabled').value,
         pay_discord_enabled: $('payDiscordEnabled').value,
         pay_bank_enabled: $('payBankEnabled').value,
