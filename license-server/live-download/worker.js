@@ -158,7 +158,7 @@ function normalizePlatform(v) {
   if (["ios_macro", "ipa_macro"].includes(s)) return "ios_macro";
   if (["pc", "windows", "win"].includes(s)) return "pc";
   if (["ios", "ipa"].includes(s)) return "ios";
-  if (["mobile", "android", "apk"].includes(s)) return "mobile";
+  if (["mobile", "android", "android_wv", "apk"].includes(s)) return "mobile";
   return "";
 }
 __name(normalizePlatform, "normalizePlatform");
@@ -193,7 +193,7 @@ function platformFromDetail(detail) {
 __name(platformFromDetail, "platformFromDetail");
 const LOCKDOWN_KV_KEY = "lockdown:state";
 const LIVE_TTL_SECONDS = 240;
-const LOCKDOWN_CACHE_MS = 30000;
+const LOCKDOWN_CACHE_MS = 10000;
 const LIVE_WRITE_MIN_MS = 90000;
 const LIVE_CLEANUP_MS = 30 * 60000;
 async function getLockdownState(env) {
@@ -201,18 +201,18 @@ async function getLockdownState(env) {
   const cache = g.__pbLockdownCache || (g.__pbLockdownCache = { at: 0, state: null });
   if (cache.state && Date.now() - cache.at < LOCKDOWN_CACHE_MS) return cache.state;
   try {
-    if (!env || !env.EMERGENCY_KV) return { locked: true, message: "Lockdown status unavailable", updated_at: 0, updated_by: "" };
-    const raw = await env.EMERGENCY_KV.get(LOCKDOWN_KV_KEY);
+    if (!env || !env.DB) return { locked: true, message: "Lockdown status unavailable", updated_at: 0, updated_by: "" };
+    const row = await env.DB.prepare("SELECT value FROM bot_settings WHERE key = ?").bind(LOCKDOWN_KV_KEY).first();
     let st = { locked: false, message: "", updated_at: 0, updated_by: "" };
-    if (raw) {
-      const o = JSON.parse(raw);
+    if (row && row.value) {
+      const o = JSON.parse(row.value);
       st = { locked: !!o.locked, message: String(o.message || ""), updated_at: Number(o.updated_at || 0), updated_by: String(o.updated_by || "") };
     }
     cache.at = Date.now();
     cache.state = st;
     return st;
   } catch {
-    /* KV capped/unavailable: reuse last known state, fail open when none cached */
+    /* DB unavailable: reuse last known state, fail open when none cached */
     if (cache.state) return cache.state;
     return { locked: false, message: "", updated_at: 0, updated_by: "" };
   }
@@ -225,8 +225,8 @@ async function saveLockdownState(env, locked, message, updatedBy = "admin") {
     updated_at: Math.floor(Date.now() / 1000),
     updated_by: String(updatedBy || "admin").slice(0, 40)
   };
-  if (!env || !env.EMERGENCY_KV) throw new Error("storage_unavailable");
-  await env.EMERGENCY_KV.put(LOCKDOWN_KV_KEY, JSON.stringify(st));
+  if (!env || !env.DB) throw new Error("storage_unavailable");
+  await env.DB.prepare("INSERT INTO bot_settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at").bind(LOCKDOWN_KV_KEY, JSON.stringify(st), st.updated_at).run();
   globalThis.__pbLockdownCache = { at: Date.now(), state: st };
   return st;
 }
@@ -5407,6 +5407,15 @@ var worker_default = {
         return res;
       }
       if (request.method === "GET" && url.pathname === "/api/v1/guard-policy") {
+        if (env.LAUNCHER_R2) {
+          const obj = await env.LAUNCHER_R2.get("guard-policy.json");
+          if (obj) {
+            return new Response(await obj.text(), {
+              status: 200,
+              headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+            });
+          }
+        }
         return serveUpdateManifest("guard-policy.json", env, request);
       }
       if (request.method === "GET" && url.pathname === "/pc") {
@@ -5478,7 +5487,7 @@ var worker_default = {
         const lock = await getLockdownState(env);
         if (lock.locked) return lockdownResponse(lock);
         const plat = String(body.platform || "").trim().toLowerCase();
-        if (plat !== "android" && plat !== "android_macro" && plat !== "ios" && plat !== "ios_macro" && plat !== "pc") {
+        if (plat !== "android" && plat !== "android_wv" && plat !== "android_macro" && plat !== "ios" && plat !== "ios_macro" && plat !== "pc") {
           return json({ ok: false, reason: "invalid_platform" }, 400);
         }
         const clientPlatform = normalizePlatform(plat) || plat;
@@ -5491,7 +5500,11 @@ var worker_default = {
         if (!env.EMERGENCY_KV) {
           return json({ ok: false, reason: "storage_unavailable" }, 503);
         }
-        const buf = await env.EMERGENCY_KV.get("payload:" + plat + ":latest", "arrayBuffer");
+        let buf = env.EMERGENCY_KV ? await env.EMERGENCY_KV.get("payload:" + plat + ":latest", "arrayBuffer") : null;
+        if ((!buf || buf.byteLength < 32) && env.LAUNCHER_R2) {
+          const obj = await env.LAUNCHER_R2.get("payloads/" + plat + "/latest.dat");
+          if (obj) buf = await obj.arrayBuffer();
+        }
         if (!buf || buf.byteLength < 32) {
           return json({ ok: false, reason: "payload_not_found" }, 404);
         }
@@ -5516,7 +5529,7 @@ var worker_default = {
           return json({ ok: false, reason: "forbidden" }, 403);
         }
         const plat = String(url.searchParams.get("platform") || "").trim().toLowerCase();
-        if (plat !== "android" && plat !== "android_macro" && plat !== "ios" && plat !== "ios_macro" && plat !== "pc") {
+        if (plat !== "android" && plat !== "android_wv" && plat !== "android_macro" && plat !== "ios" && plat !== "ios_macro" && plat !== "pc") {
           return json({ ok: false, reason: "invalid_platform" }, 400);
         }
         const buf = await request.arrayBuffer();
