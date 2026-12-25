@@ -248,8 +248,10 @@ generic `slotCore-*`, signed auto guard on rename/mismatch, 60s heartbeat +
 lockdown kick with server message, AssetVault 423 message + client/app_version;
 `payload:ios:latest` updated SHA `61b42123...c5443` (105,870 B, read-back
 verified).
-- Pending: Android marcro APK rebuild (`payload:android_macro:latest` already
-  updated source); iOS pro IPA rebuild on macOS/Xcode (Swift changes need
-  rebuild); iOS marcro IPA rebuild; live admin toggle + live list smoke test
-  still to verify in browser.
+- Done source: iOS marcro `PBStealthGecko-marcroIOS` v0.8.20 generic slotCore auto
+guard, lockdown heartbeat, platform reporting, rAF FPS unlock; payload
+`payload:ios_macro:latest` SHA `d0eb8450...1d09` (102,200 B, read-back verified).
+- Pending: Android marcro APK rebuild (`payload:android_macro:latest` source
+updated); IPA rebuilds on macOS for iOS pro + iOS marcro; live admin toggle +
+live list smoke test still to verify in browser.
 

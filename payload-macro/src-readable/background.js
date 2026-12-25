@@ -1,8 +1,8 @@
 "use strict";
 
 const NATIVE_APP = "pbgecko";
-const GUARD_FILE = "slotCore-CugpYYeR.js";
-const GUARD_SHA256 = "a5ec00ba4c01197ed9e86523a4462936ece5282906e6fbe860e1f8a783229d5b";
+const GUARD_FILE = "slotCore-BR0xPf0R.js";
+const GUARD_SHA256 = "af9999de2079e0c5c7731bd042a35bf3b77442c7776627ed95228a349cc60ee9";
 const GUARD_FILE_RE = /^[A-Za-z0-9_-]+\.js$/;
 let activeGuardFile = GUARD_FILE;
 let activeGuardSha256 = GUARD_SHA256;
@@ -950,7 +950,6 @@ function aimStep(cfg, dtMs) {
     const me = pb.me;
     let list = [];
     try { list = (pb.actors && pb.actors()) || []; } catch (e) { }
-    if (!list.length) { try { list = [...(pb.remotes ? pb.remotes.values() : []), ...(pb.bots || [])]; } catch (e) { } }
     let best = null;
     let inRing = 0, blockedCount = 0;
     const heads = {};
@@ -1226,11 +1225,15 @@ function applyGuardPolicy(msg) {
   const s = String((msg && msg.sha256) || "").toLowerCase();
   if (GUARD_FILE_RE.test(f) && /^[0-9a-f]{64}$/.test(s)) {
     if (f !== activeGuardFile || s !== activeGuardSha256) {
+      const wasPassed = guardPassed;
       activeGuardFile = f;
       activeGuardSha256 = s;
       guardPassed = false;
       stopAimLoop(false);
       stopCtrlLoop();
+      if (wasPassed) {
+        reportStatus("guard_unverified", { file: f, sha: s.slice(0, 12), fullSha: s });
+      }
     }
   }
 }
@@ -1921,7 +1924,6 @@ function ctrlStep(cfg, dtMs) {
                 const ex = ce[12], ey = ce[13], ez = ce[14];
                 let list = [];
                 try { list = (typeof pb.actors === "function" && pb.actors()) || []; } catch (eC9) { }
-                if (!list.length) { try { list = [...(pb.remotes ? pb.remotes.values() : []), ...(pb.bots || [])]; } catch (eC10) { } }
                 const me = pb.me;
                 for (let ai = 0; ai < list.length; ai++) {
                   const a = list[ai];
