@@ -192,17 +192,29 @@ function platformFromDetail(detail) {
 }
 __name(platformFromDetail, "platformFromDetail");
 const LOCKDOWN_KV_KEY = "lockdown:state";
-const LIVE_KV_PREFIX = "live:";
 const LIVE_TTL_SECONDS = 240;
+const LOCKDOWN_CACHE_MS = 30000;
+const LIVE_WRITE_MIN_MS = 90000;
+const LIVE_CLEANUP_MS = 30 * 60000;
 async function getLockdownState(env) {
+  const g = globalThis;
+  const cache = g.__pbLockdownCache || (g.__pbLockdownCache = { at: 0, state: null });
+  if (cache.state && Date.now() - cache.at < LOCKDOWN_CACHE_MS) return cache.state;
   try {
     if (!env || !env.EMERGENCY_KV) return { locked: true, message: "Lockdown status unavailable", updated_at: 0, updated_by: "" };
     const raw = await env.EMERGENCY_KV.get(LOCKDOWN_KV_KEY);
-    if (!raw) return { locked: false, message: "", updated_at: 0, updated_by: "" };
-    const o = JSON.parse(raw);
-    return { locked: !!o.locked, message: String(o.message || ""), updated_at: Number(o.updated_at || 0), updated_by: String(o.updated_by || "") };
+    let st = { locked: false, message: "", updated_at: 0, updated_by: "" };
+    if (raw) {
+      const o = JSON.parse(raw);
+      st = { locked: !!o.locked, message: String(o.message || ""), updated_at: Number(o.updated_at || 0), updated_by: String(o.updated_by || "") };
+    }
+    cache.at = Date.now();
+    cache.state = st;
+    return st;
   } catch {
-    return { locked: true, message: "Lockdown status unavailable", updated_at: 0, updated_by: "" };
+    /* KV capped/unavailable: reuse last known state, fail open when none cached */
+    if (cache.state) return cache.state;
+    return { locked: false, message: "", updated_at: 0, updated_by: "" };
   }
 }
 __name(getLockdownState, "getLockdownState");
@@ -215,6 +227,7 @@ async function saveLockdownState(env, locked, message, updatedBy = "admin") {
   };
   if (!env || !env.EMERGENCY_KV) throw new Error("storage_unavailable");
   await env.EMERGENCY_KV.put(LOCKDOWN_KV_KEY, JSON.stringify(st));
+  globalThis.__pbLockdownCache = { at: Date.now(), state: st };
   return st;
 }
 __name(saveLockdownState, "saveLockdownState");
@@ -229,12 +242,11 @@ function lockdownResponse(lock) {
 }
 __name(lockdownResponse, "lockdownResponse");
 async function recordLiveSession(env, rec) {
-  if (!env || !env.EMERGENCY_KV) return;
+  if (!env || !env.DB) return;
   try {
     const key = String(rec.key || "").trim().toUpperCase();
     if (!key) return;
     const payload = {
-      key,
       hwid: String(rec.hwid || "").slice(0, 128),
       platform: normalizePlatform(rec.platform) || String(rec.platform || "").slice(0, 20),
       game: String(rec.game || "shootingpoint").slice(0, 40),
@@ -245,36 +257,47 @@ async function recordLiveSession(env, rec) {
       last_seen: Math.floor(Date.now() / 1000)
     };
     const identity = [key, payload.hwid, payload.platform || "unknown"].join(":");
-    await env.EMERGENCY_KV.put(LIVE_KV_PREFIX + identity, JSON.stringify(payload), { expirationTtl: LIVE_TTL_SECONDS });
+    const g = globalThis;
+    const cache = g.__pbLiveWrites || (g.__pbLiveWrites = new Map());
+    const nowMs = Date.now();
+    if (nowMs - (cache.get(identity) || 0) < LIVE_WRITE_MIN_MS) return;
+    if (cache.size > 2000) {
+      for (const [id, ts] of cache) if (nowMs - ts >= LIVE_WRITE_MIN_MS) cache.delete(id);
+    }
+    cache.set(identity, nowMs);
+    try {
+      await env.DB.prepare(
+        "INSERT INTO live_sessions (identity, key_code, hwid, platform, game, client, app_version, ip, action, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(identity) DO UPDATE SET key_code = excluded.key_code, hwid = excluded.hwid, platform = excluded.platform, game = excluded.game, client = excluded.client, app_version = excluded.app_version, ip = excluded.ip, action = excluded.action, last_seen = excluded.last_seen"
+      ).bind(identity, key, payload.hwid, payload.platform, payload.game, payload.client, payload.app_version, payload.ip, payload.action, payload.last_seen).run();
+    } catch (e) {
+      cache.delete(identity);
+    }
   } catch {}
 }
 __name(recordLiveSession, "recordLiveSession");
+function trackLiveSession(ctx, env, rec) {
+  const p = recordLiveSession(env, rec);
+  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(p);
+}
+__name(trackLiveSession, "trackLiveSession");
 async function listLiveSessions(env) {
-  if (!env || !env.EMERGENCY_KV) throw new Error("storage_unavailable");
-  const names = [];
-  let cursor;
+  if (!env || !env.DB) throw new Error("storage_unavailable");
+  const now = Math.floor(Date.now() / 1000);
+  let rows;
   try {
-    for (let i = 0; i < 10; i++) {
-      const r = await env.EMERGENCY_KV.list({ prefix: LIVE_KV_PREFIX, cursor, limit: 1000 });
-      for (const k of r.keys || []) names.push(k.name);
-      if (r.list_complete) break;
-      cursor = r.cursor;
-    }
+    const r = await env.DB.prepare(
+      "SELECT key_code AS key, hwid, platform, game, client, app_version, ip, action, last_seen FROM live_sessions WHERE last_seen >= ? ORDER BY last_seen DESC LIMIT 300"
+    ).bind(now - LIVE_TTL_SECONDS).all();
+    rows = r.results || [];
   } catch {
     throw new Error("storage_unavailable");
   }
-  const now = Math.floor(Date.now() / 1000);
-  const out = [];
-  for (const name of names.slice(0, 300)) {
-    try {
-      const raw = await env.EMERGENCY_KV.get(name);
-      if (!raw) continue;
-      const o = JSON.parse(raw);
-      if (o && Number(o.last_seen || 0) >= now - LIVE_TTL_SECONDS) out.push(o);
-    } catch {}
+  const g = globalThis;
+  if (Date.now() - (g.__pbLiveCleanupAt || 0) > LIVE_CLEANUP_MS) {
+    g.__pbLiveCleanupAt = Date.now();
+    try { await env.DB.prepare("DELETE FROM live_sessions WHERE last_seen < ?").bind(now - 3600).run(); } catch {}
   }
-  out.sort((a, b) => Number(b.last_seen || 0) - Number(a.last_seen || 0));
-  return out;
+  return rows;
 }
 __name(listLiveSessions, "listLiveSessions");
 function platformLabel(v) {
@@ -5464,7 +5487,7 @@ var worker_default = {
         if (!result.ok) {
           return json({ ok: false, reason: result.reason || "unauthorized" }, result.status || 403);
         }
-        await recordLiveSession(env, { key: result.key_code || body.key, hwid: body.hwid, platform: clientPlatform, game: result.game || body.game || "shootingpoint", client: clientName, app_version: body.app_version, ip, action: "payload" });
+        trackLiveSession(ctx, env, { key: result.key_code || body.key, hwid: body.hwid, platform: clientPlatform, game: result.game || body.game || "shootingpoint", client: clientName, app_version: body.app_version, ip, action: "payload" });
         if (!env.EMERGENCY_KV) {
           return json({ ok: false, reason: "storage_unavailable" }, 503);
         }
@@ -5804,7 +5827,7 @@ var worker_default = {
             await dbx.log(body.key, body.hwid, ip, "client_platform", `client=${String(clientName || "unknown").slice(0, 60)} platform=${String(clientPlatform || "unknown").slice(0, 20)} game=${result.game || body.game || "shootingpoint"} app=${String(body.app_version || "?").slice(0, 20)}`, "", result.game || body.game || "shootingpoint");
           } catch (_) {}
         }
-        await recordLiveSession(env, { key: result.key_code || body.key, hwid: body.hwid, platform: clientPlatform, game: result.game || body.game || "shootingpoint", client: clientName, app_version: body.app_version, ip, action: "activate" });
+        trackLiveSession(ctx, env, { key: result.key_code || body.key, hwid: body.hwid, platform: clientPlatform, game: result.game || body.game || "shootingpoint", client: clientName, app_version: body.app_version, ip, action: "activate" });
         if (!env.ED25519_PRIVATE_KEY_PEM) {
           return json({ ok: false, reason: "server_key_not_configured" }, 500);
         }
@@ -5842,7 +5865,7 @@ var worker_default = {
         const clientName = clientNameFromRequest(body, request);
         const result = await dbx.heartbeatKey(body.key, body.hwid, ip, body.game || "", clientPlatform);
         if (result.ok) {
-          await recordLiveSession(env, { key: result.key_code || body.key, hwid: body.hwid, platform: clientPlatform, game: body.game || "shootingpoint", client: clientName, app_version: body.app_version, ip, action: "heartbeat" });
+          trackLiveSession(ctx, env, { key: result.key_code || body.key, hwid: body.hwid, platform: clientPlatform, game: body.game || "shootingpoint", client: clientName, app_version: body.app_version, ip, action: "heartbeat" });
         }
         if (result.ok && env.ED25519_PRIVATE_KEY_PEM) {
           const privateKey = await importEd25519PrivateKey(env.ED25519_PRIVATE_KEY_PEM);
