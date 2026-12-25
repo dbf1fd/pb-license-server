@@ -4446,11 +4446,50 @@ async function processGuardWatchEvent(env, dbx, body) {
   };
   const heartbeatTarget = env.DISCORD_GUARD_WEBHOOK || env.DISCORD_LOG_WEBHOOK || "";
   if (status === "check") {
+    const ck = body.check && typeof body.check === "object" ? body.check : null;
+    const st = ck ? String(ck.state || "") : "";
+    const fmtDur = (sec) => {
+      let v = Math.max(0, Math.floor(Number(sec) || 0));
+      const d = Math.floor(v / 86400), h = Math.floor((v % 86400) / 3600), m = Math.floor((v % 3600) / 60), ss = v % 60;
+      if (d) return d + " วัน " + h + " ชม.";
+      if (h) return h + " ชม. " + m + " น.";
+      if (m) return m + " น. " + ss + " วิ";
+      return ss + " วิ";
+    };
+    const title = st === "error"
+      ? "⚠️ Fly watcher ตรวจเว็บเกม: ตรวจไม่สำเร็จ"
+      : st === "pending"
+        ? "🔔 Fly watcher ตรวจเว็บเกม: พบ guard ใหม่ (รอยืนยัน)"
+        : st === "changed"
+          ? "✅ Fly watcher ตรวจเว็บเกม: อัปเดต policy แล้ว"
+          : "🔍 Fly watcher ตรวจเว็บเกม: ปกติ";
+    const color = st === "error" ? 15158332 : st === "pending" ? 15844367 : st === "changed" ? 3066993 : 3447003;
+    const fields = [];
+    if (ck) {
+      if (ck.guard) fields.push({ name: "Guard", value: "`" + String(ck.guard).slice(0, 80) + "`", inline: true });
+      if (ck.sha16) fields.push({ name: "SHA-256", value: "`" + String(ck.sha16) + "`", inline: true });
+      if (ck.index) fields.push({ name: "Index", value: "`" + String(ck.index).slice(0, 80) + "`", inline: true });
+      if (ck.policy_seq !== undefined && ck.policy_seq !== null && ck.policy_seq !== "") fields.push({ name: "Policy seq", value: "`" + String(ck.policy_seq) + "`", inline: true });
+      if (ck.old_file) fields.push({ name: "เดิม", value: "`" + String(ck.old_file).slice(0, 80) + "`", inline: true });
+      const meta = [];
+      if (ck.run) meta.push("รอบที่ " + ck.run);
+      if (ck.ms !== undefined) meta.push("ใช้ " + ck.ms + " ms");
+      if (ck.candidates) meta.push("candidates " + ck.candidates);
+      if (ck.policy_age_s >= 0) meta.push("policy อายุ " + fmtDur(ck.policy_age_s));
+      if (ck.uptime_s !== undefined) meta.push("uptime " + fmtDur(ck.uptime_s));
+      if (ck.last_change_at) meta.push("เปลี่ยนล่าสุด " + String(ck.last_change_at).replace("T", " ").slice(0, 19) + "Z");
+      if (ck.next_s) meta.push("ตรวจถัดไปใน " + ck.next_s + " วิ");
+      if (ck.index_changed) meta.push("index เปลี่ยน");
+      if (ck.fails) meta.push("fail ติด " + ck.fails);
+      if (ck.error) meta.push("error: " + String(ck.error).slice(0, 120));
+      if (meta.length) fields.push({ name: "สถานะ watcher", value: meta.join(" · ").slice(0, 1020), inline: false });
+    }
     await postWebhook(heartbeatTarget, {
       embeds: [{
-        title: "🔍 Fly watcher ตรวจเว็บเกม: ปกติ",
+        title,
         description: detail || "-",
-        color: 3447003,
+        color,
+        fields: fields.length ? fields : undefined,
         timestamp: (/* @__PURE__ */ new Date()).toISOString(),
         footer: { text: "PBStealth Fly Watcher" }
       }]

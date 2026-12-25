@@ -5,7 +5,14 @@ Remote, encrypted WebExtension payload for the ASSIST-only Android client `PBSte
 ## Contents
 
 - `src-readable/background.js` — source of truth for:
-  - guard intercept + `patchGuardSource` (default guard pin `pb-guard-hF8O43YM.js`)
+  - guard intercept + `patchGuardSource` (default guard pin `slotCore-CugpYYeR.js`; intercept follows the signed policy file name, any `^[A-Za-z0-9_-]+\.js# payload-macro — PBStealthGecko-marcro ASSIST payload
+
+Remote, encrypted WebExtension payload for the ASSIST-only Android client `PBStealthGecko-marcro`.
+
+## Contents
+
+- `src-readable/background.js` — source of truth for:
+  , prefix-agnostic)
   - `ctrl_config` / `ctrlStep` MAIN-world assist logic:
     - FIRE (PBStealth-style timed phases: fire 20 ms → `Digit3` → `Digit1/2` → `fireGunDelayMs` → repeat)
     - Q-SCOPE (AIM `button(2)` + FIRE macro, waits `switchTimer<=0` + delay for a fresh AIM edge, `scopeOff` pulse on release)
@@ -36,8 +43,18 @@ Notes:
 
 ## Latest verified payload
 
-- `dist/bg.dat` from PBStealth-style FIRE timing update: SHA-256 `EF44019A4A5AD8D6B430956804D817AF32103E8C0AFB1871D3E8666F5D45D20F`
-  (plain background.js obfuscated sha256 `2c93cbddecf989f69290eb7bbc26b2dc3118c944174227c1243c838944232e6c`, 90,233 bytes packed)
+- `dist/bg.dat` with prefix-agnostic guard policy intercept: SHA-256 `496A56BBF95D6BA23E0E370713561EBD4432D4C3EFAB236CD62FDCFE1E012D91`
+  (plain background.js obfuscated sha256 `7d5274c453e532094f4b20c10bf85c8d0f48d8110154b9de0da3d0ae7ef8df8e`, 90,257 bytes packed)
+
+## Guard rename / update
+
+- Live guard rotated again on 2026-12-25 after `slotCore-CugpYYeR.js`:
+  `slotCore-BR0xPf0R.js` (sha `af9999de...60ee9`, policy seq `1798162975891`).
+  The deployed `android_macro` payload follows the signed policy file, so no
+  payload rebuild was needed for this rotation; `GUARD_FILE = slotCore-CugpYYeR.js`
+  is fallback only — update it on the next payload rebuild.
+- Resolver: `node ..\..\PB-old-checkpoint1\scripts\pb\guard-resolve.mjs --policy https://pb-license-server.l41nzxgen1c3.workers.dev/api/v1/guard-policy` (finds guard by `pb.attest` markers, no filename prefix).
+- Full runbook: `C:\Users\YoruDekD\Documents\PB-old-checkpoint1\docs\GUARD_UPDATE_2026-12-25.md`.
 
 ## Native config contract
 

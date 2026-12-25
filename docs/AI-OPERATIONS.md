@@ -172,3 +172,46 @@ Worker มี helper `discordApi(botToken, path, method, body)` อยู่ใ�
 
 - `tools.shell` (PowerShell) มีปัญหา spawn error 740 "requires elevation" ในเซสชันนี้ — ใช้ Cloudflare API ผ่าน OAuth token ใน `%APPDATA%\xdg.config\.wrangler\config\default.toml` (refresh ผ่าน `https://dash.cloudflare.com/oauth2/token` client_id `54d11594-84e4-41aa-b438-e81b8fa78ee7`) อัปโหลด Worker แบบ multipart `PUT /client/v4/accounts/{acc}/workers/scripts/pb-license-server` และ D1 query ผ่าน `POST /client/v4/accounts/{acc}/d1/database/{db}/query`; Supabase DDL ผ่าน Supabase MCP project `rivufpvxrfjfhsyamiet`
 
+
+
+## 10. Guard update / rename (2026-12-25: `slotCore-*`, prefix-agnostic)
+
+Current live guard (verify with resolver): `slotCore-BR0xPf0R.js` seq
+`1798162975891` sha `af9999de...60ee9`; earlier same day
+`slotCore-CugpYYeR.js` seq `1798159378299` sha `a5ec00ba...29d5b`.
+Rotation needed **policy only** (Fly watcher auto-signed; PC v0.8.54 followed
+it live with no rebuild).
+
+- Guard bundle resolves by markers, not prefix. Resolver:
+  `PB-old-checkpoint1/scripts/pb/guard-resolve.mjs` (reads `/index.html`
+  modulepreloads, checks `Symbol.for("pb.attest")`, `sendCheatSelfReport`,
+  `cheatReportBody`).
+- Verify live guard vs policy:
+  `node scripts\pb\guard-resolve.mjs --policy https://pb-license-server.l41nzxgen1c3.workers.dev/api/v1/guard-policy`
+  (prints file / sha256 / in_sync).
+- New guard policy: `node scripts\guard-watch.mjs` (resolves guard, gate,
+  signs `guard-policy.json`, uploads to `rlrclt/pb-native-releases` latest
+  release, notifies worker; `urgent:true` on ok ? `#guard-alerts`
+  `1581773389352144930`; `#guard-change-report` = `1583235081286328380`).
+- Payload default pin lives in `payload-macro/src-readable/background.js`
+  (`GUARD_FILE`, `GUARD_SHA256`); intercept matches only `activeGuardFile`
+  from signed policy, accepts any `^[A-Za-z0-9_-]+\.js$`. Rebuild + upload:
+  `cd payload-macro; node scripts\pack-ext.mjs` then
+  `cd ..\license-server\live-download; npx wrangler kv key put "payload:android_macro:latest" --path ..\..\payload-macro\dist\bg.dat --binding EMERGENCY_KV --remote`.
+- Android validators: `PBStealthGecko-marcro` + `PBStealthGecko` `GuardPolicy.java` +
+  `GuardPolicyClient.java` accept `^[A-Za-z0-9_-]+\.js$`; APK rebuild needed
+  once after this change (future renames need policy only).
+- PC status: `PBStealth` GuardPolicy/GuardGate/GuardPatcher/GuardFetchPatcher
+  updated to policy-driven `*bundle/*.js*` + generic FileRe; v0.8.54 tested
+  live (slotCore-BR0xPf0R, 6 patches, no block). NoRecoil/NoSpread restored
+  full 100% in PC v0.8.55 (guard `recoil-tamper` reads weapon `recV` via
+  `onRecoil`; `AssistJs` leaves `recV`/`kick` natural — only camera look,
+  `recoilPitch` shadow and `xhPrev` spread scaled); live recoil test pending.
+  `ReaderPayload`/`--inject` stay compiled out of LEGACY_DEFAULT customer builds
+  (`PBStealth/README.md` Guard safety changes). `payload:pc:latest` not uploaded
+  yet.
+- Live payload note: `payload-macro` default pin `slotCore-CugpYYeR.js` is
+  fallback only; intercepts active policy file (current live `slotCore-BR0xPf0R.js`)
+  so the existing KV payload already follows rotations. Update the default pin
+  on the next payload rebuild.
+- Full runbook: `C:\Users\YoruDekD\Documents\PB-old-checkpoint1\docs\GUARD_UPDATE_2026-12-25.md`.
