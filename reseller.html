@@ -409,6 +409,7 @@
                 <label class="field"><span>เกม</span><select id="genGame"></select></label>
                 <label class="field"><span>แพลตฟอร์ม</span><select id="genPlatform"></select></label>
                 <label class="field"><span>แพ็กเกจ</span><select id="genPlan"></select></label>
+                <label class="field hidden" id="genCustomDaysWrap"><span>จำนวนวัน (กำหนดเอง · 1-36500)</span><input id="genCustomDays" type="number" min="1" max="36500" step="1" inputmode="numeric" value="1" disabled /></label>
                 <label class="field"><span>จำนวนคีย์</span><input id="genCount" type="number" min="1" max="500" step="1" inputmode="numeric" value="1" /></label>
                 <label class="field span-all"><span>หมายเหตุ (ไม่บังคับ)</span><input id="genNote" maxlength="200" placeholder="เช่น รอบเช้า / ลูกค้า VIP" /></label>
               </div>
@@ -787,7 +788,14 @@
     const gameLabel = (g) => (ME?.games || []).find((x) => x.key === g)?.label || g || '-';
     const platLabel = (p) => (ME?.platforms || []).find((x) => x.key === p)?.label || p || 'ทุกแพลตฟอร์ม';
     const platShort = (p) => (ME?.platforms || []).find((x) => x.key === p)?.short || p || 'ทุกแพลตฟอร์ม';
-    const planLabel = (p) => (ME?.plans || []).find((x) => x.key === p)?.label || p || '-';
+    const planLabel = (p) => {
+      const hit = (ME?.plans || []).find((x) => x.key === p)?.label;
+      if (hit) return hit;
+      const s = String(p || '');
+      if (s === 'lifetime') return 'ถาวร';
+      const m = /^d(\d+)$/.exec(s) || /^(\d+)d$/.exec(s);
+      return m ? (Number(m[1]) + ' วัน') : (s || '-');
+    };
     const shortHwid = (v) => { const s = String(v || '').trim(); if (!s) return ''; return s.length > 20 ? s.slice(0, 12) + '…' + s.slice(-4) : s; };
     const gamePill = (g) => {
       const known = ['shootingpoint', 'sfgo', 'pbmobile', 'sdplus'].includes(String(g || '')) ? String(g) : 'default';
@@ -864,8 +872,10 @@
       if (prevPlat && (ME.platforms || []).some((p) => p.key === prevPlat)) platSel.value = prevPlat;
       const planSel = $('genPlan');
       const prevPlan = planSel.value;
-      planSel.innerHTML = (ME.plans || []).map((p) => '<option value="' + esc(p.key) + '">' + esc(p.label) + ' (' + esc(p.key) + ')</option>').join('');
+      planSel.innerHTML = (ME.plans || []).map((p) => '<option value="' + esc(p.key) + '">' + esc(p.label) + '</option>').join('') + '<option value="__custom">กำหนดเอง...</option>';
       if (prevPlan && (ME.plans || []).some((p) => p.key === prevPlan)) planSel.value = prevPlan;
+      else if (prevPlan === '__custom') planSel.value = '__custom';
+      syncPlanCustom();
       $('btnGen').disabled = !firstEnabled;
       $('quotaBody').innerHTML = (ME.games || []).map((g) => {
         const cells = (ME.platforms || []).map((p) => {
@@ -878,6 +888,11 @@
       }).join('') || '<tr class="empty-row"><td colspan="6">-- ยังไม่มีโควตา --</td></tr>';
       updateGenHint();
       updateStats();
+    }
+    function syncPlanCustom() {
+      const on = $('genPlan').value === '__custom';
+      $('genCustomDaysWrap').classList.toggle('hidden', !on);
+      $('genCustomDays').disabled = !on;
     }
     function updateGenHint() {
       if (!ME) return;
@@ -1284,13 +1299,19 @@
     }
 
     $('btnGen').addEventListener('click', async () => {
+      const selectedPlan = $('genPlan').value;
       const payload = {
         game: $('genGame').value,
         platform: $('genPlatform').value,
-        plan: $('genPlan').value,
+        plan: selectedPlan,
         count: Math.max(1, Math.floor(Number($('genCount').value) || 1)),
         note: $('genNote').value.trim()
       };
+      if (selectedPlan === '__custom') {
+        const days = Math.floor(Number($('genCustomDays').value) || 0);
+        if (days < 1 || days > 36500) { toast('กรุณากรอกจำนวนวัน 1-36500', 'err'); return; }
+        payload.custom_days = days;
+      }
       $('btnGen').disabled = true;
       try {
         const r = await api('/api/reseller/keys/generate', { method: 'POST', body: JSON.stringify(payload) });
@@ -1318,6 +1339,7 @@
     $('keyStatusFilter').addEventListener('change', renderKeys);
     $('genGame').addEventListener('change', updateGenHint);
     $('genPlatform').addEventListener('change', updateGenHint);
+    $('genPlan').addEventListener('change', syncPlanCustom);
 
     const qs = new URLSearchParams(location.search);
     const loginErr = qs.get('login_error');

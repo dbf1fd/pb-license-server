@@ -2430,15 +2430,14 @@ img, svg, video, canvas { max-width: 100%; }
                 </div>
               </div>
               <div class="field" style="grid-column:1/-1">
-                <span>ราคากลางแพ็กเกจ (บาท) — ใช้เป็นค่าเริ่มต้น หรือเกมที่ไม่ได้ตั้งราคาแยก</span>
-                <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:4px">
-                  <label class="field"><span>1 วัน</span><input id="price1d" type="number" min="0" max="1000000" step="1" inputmode="numeric" /></label>
-                  <label class="field"><span>7 วัน</span><input id="price7d" type="number" min="0" max="1000000" step="1" inputmode="numeric" /></label>
-                  <label class="field"><span>14 วัน</span><input id="price14d" type="number" min="0" max="1000000" step="1" inputmode="numeric" /></label>
-                  <label class="field"><span>30 วัน</span><input id="price30d" type="number" min="0" max="1000000" step="1" inputmode="numeric" /></label>
-                  <label class="field"><span>ถาวร (Lifetime)</span><input id="pricelifetime" type="number" min="0" max="1000000" step="1" inputmode="numeric" /></label>
+                <span>แพ็กเกจและราคากลาง (บาท) — ใช้เป็นค่าเริ่มต้น หรือเกมที่ไม่ได้ตั้งราคาแยก</span>
+                <div id="pricePlanRows" class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:4px"></div>
+                <div class="row" style="margin-top:8px;gap:8px;align-items:flex-end;flex-wrap:wrap">
+                  <label class="field" style="max-width:190px"><span>เพิ่มแพ็กเกจ (จำนวนวัน)</span><input id="newPlanDays" type="number" min="1" max="36500" step="1" inputmode="numeric" placeholder="เช่น 3" /></label>
+                  <button type="button" id="btnAddPricePlan" class="btn ghost xs">+ เพิ่มแพ็กเกจวัน</button>
+                  <button type="button" id="btnAddLifetimePlan" class="btn ghost xs">+ ถาวร</button>
                 </div>
-                <span class="sub">ตั้ง 0 = ปิดการขายแพ็กเกจนั้น (เมนูซื้อใน Discord จะไม่แสดงแพ็กเกจราคา 0)</span>
+                <span class="sub">ตั้ง 0 = ปิดการขายแพ็กเกจนั้น (เมนูซื้อใน Discord จะไม่แสดงแพ็กเกจราคา 0) · เพิ่ม/ลบแพ็กเกจวันเองได้</span>
               </div>
               <div class="field" style="grid-column:1/-1">
                 <span>ราคาแยกตามเกม (เว้นว่าง = ใช้ราคากลางด้านบน) — ใช้กับเมนู Discord, ออเดอร์ใหม่, รายได้แผงลูก</span>
@@ -5096,35 +5095,106 @@ img, svg, video, canvas { max-width: 100%; }
   });
 
   const ORDER_STATUS_TH = { pending: '⏳ รอชำระ', processing: '🔎 กำลังตรวจ', paid: '✅ ชำระแล้ว', expired: '⌛ หมดเวลา', cancelled: '❌ ยกเลิก', rejected: '🚫 ปฏิเสธ' };
-  const ADMIN_PRICE_PLANS = [['1d', '1 วัน'], ['7d', '7 วัน'], ['14d', '14 วัน'], ['30d', '30 วัน'], ['lifetime', 'ถาวร']];
   const ADMIN_PRICE_PLATFORMS = [['pc', 'PC (Windows)'], ['mobile', 'Mobile (APK)'], ['ios', 'iOS (IPA)'], ['android_macro', 'APK มาโคร'], ['ios_macro', 'iOS มาโคร']];
-  function adminPriceInputs(prefix, values) {
-    return ADMIN_PRICE_PLANS.map(([p, lbl]) => {
-      const val = values.val[p] ?? '';
-      return '<label class="field"><span>' + esc(lbl) + '</span><input id="' + esc(prefix) + '_' + esc(p) + '" type="number" min="0" max="1000000" step="1" inputmode="numeric" value="' + esc(String(val)) + '" placeholder="' + esc(String(values.ph[p] ?? '')) + '" /></label>';
+  const ADMIN_DEFAULT_PLANS = ['1d', '7d', '14d', '30d', 'lifetime'];
+  let adminPricePlans = ADMIN_DEFAULT_PLANS.slice();
+  let adminPriceState = {};
+  function adminPlanDays(key) {
+    const p = String(key || '');
+    if (p === 'lifetime') return 0;
+    const m = /^d(\d+)$/.exec(p) || /^(\d+)d$/.exec(p);
+    if (m) return Number(m[1]) || 0;
+    return 0;
+  }
+  function adminPlanLabel(key) {
+    const p = String(key || '');
+    try { if (PLAN_LABEL_ADMIN[p]) return PLAN_LABEL_ADMIN[p]; } catch {}
+    const d = adminPlanDays(p);
+    return d ? d + ' วัน' : p;
+  }
+  function adminPlanKeyFromDays(days) {
+    const d = Math.floor(Number(days) || 0);
+    if (d < 1 || d > 36500) return '';
+    if (d === 1) return '1d';
+    if (d === 7) return '7d';
+    if (d === 14) return '14d';
+    if (d === 30) return '30d';
+    return 'd' + d;
+  }
+  function adminPlanCompare(a, b) {
+    const da = a === 'lifetime' ? 9999999 : (adminPlanDays(a) || 0);
+    const db = b === 'lifetime' ? 9999999 : (adminPlanDays(b) || 0);
+    return da - db;
+  }
+  function adminParsePlanCatalog(raw) {
+    let arr = null;
+    if (typeof raw === 'string' && raw.trim() !== '') { try { arr = JSON.parse(raw); } catch {} }
+    else if (Array.isArray(raw)) arr = raw;
+    if (!Array.isArray(arr)) arr = ADMIN_DEFAULT_PLANS;
+    const out = [];
+    for (const x of arr) {
+      const p = String(x || '').trim();
+      const key = p === 'lifetime' ? 'lifetime' : adminPlanKeyFromDays(adminPlanDays(p));
+      if (key && !out.includes(key)) out.push(key);
+    }
+    return out.sort(adminPlanCompare);
+  }
+  function adminCapturePriceState() {
+    document.querySelectorAll('#pricePlanRows [data-set-key], #gamePriceGrid [data-set-key]').forEach((el) => {
+      adminPriceState[el.dataset.setKey] = el.value;
+    });
+  }
+  function renderAdminPriceRows() {
+    const wrap = $('pricePlanRows');
+    if (!wrap) return;
+    wrap.innerHTML = adminPricePlans.map((p) => {
+      const settingKey = 'plan_price_' + p;
+      const val = adminPriceState[settingKey] ?? '';
+      return '<div class="field"><span style="display:flex;align-items:center;justify-content:space-between;gap:6px"><span>' + esc(adminPlanLabel(p)) + '</span><button type="button" class="btn ghost xs" data-remove-plan="' + esc(p) + '" title="ลบแพ็กเกจ">✕</button></span><input id="price_' + esc(p) + '" data-set-key="' + esc(settingKey) + '" type="number" min="0" max="1000000" step="1" inputmode="numeric" value="' + esc(String(val)) + '" /></div>';
+    }).join('') || '<div class="sub">-- ยังไม่มีแพ็กเกจ --</div>';
+  }
+  function adminPriceInputs(prefix, settingPrefix, values) {
+    return adminPricePlans.map((p) => {
+      const settingKey = settingPrefix + p;
+      const val = adminPriceState[settingKey] ?? '';
+      const ph = adminPriceState['plan_price_' + p] ?? '';
+      return '<label class="field"><span>' + esc(adminPlanLabel(p)) + '</span><input id="' + esc(prefix) + '_' + esc(p) + '" data-set-key="' + esc(settingKey) + '" type="number" min="0" max="1000000" step="1" inputmode="numeric" value="' + esc(String(val)) + '" placeholder="' + esc(String(ph)) + '" /></label>';
     }).join('');
   }
-  function renderGamePriceGrid(s = {}) {
+  function renderGamePriceGrid() {
     const grid = $('gamePriceGrid');
     if (!grid) return;
     grid.innerHTML = Object.keys(GAMES).map((g) => {
-      const gameVal = {}, gamePh = {};
-      for (const [p] of ADMIN_PRICE_PLANS) { gameVal[p] = s['plan_price_' + g + '_' + p] ?? ''; gamePh[p] = s['plan_price_' + p] ?? ''; }
-      const gameRow = '<div class="gp-price-row"><div class="gp-price-name">' + esc(GAMES[g].label) + ' <span class="sub">(ราคาเกม)</span></div><div class="gp-price-inputs">' + adminPriceInputs('gprice_' + g, { val: gameVal, ph: gamePh }) + '</div></div>';
+      const gameRow = '<div class="gp-price-row"><div class="gp-price-name">' + esc(GAMES[g].label) + ' <span class="sub">(ราคาเกม)</span></div><div class="gp-price-inputs">' + adminPriceInputs('gprice_' + g, 'plan_price_' + g + '_') + '</div></div>';
       let hasOverride = false;
       const platRows = ADMIN_PRICE_PLATFORMS.map(([pl, plLabel]) => {
-        const pv = {}, pp = {};
-        for (const [p] of ADMIN_PRICE_PLANS) {
-          const raw = s['plan_price_' + g + '_' + pl + '_' + p] ?? '';
+        for (const p of adminPricePlans) {
+          const raw = adminPriceState['plan_price_' + g + '_' + pl + '_' + p] ?? '';
           if (String(raw).trim() !== '') hasOverride = true;
-          pv[p] = raw;
-          const gv = s['plan_price_' + g + '_' + p];
-          pp[p] = (gv !== undefined && gv !== null && String(gv) !== '') ? gv : (s['plan_price_' + p] ?? '');
         }
-        return '<div class="gp-price-row gp-sub-row"><div class="gp-price-name">' + esc(plLabel) + '</div><div class="gp-price-inputs">' + adminPriceInputs('gpprice_' + g + '_' + pl, { val: pv, ph: pp }) + '</div></div>';
+        return '<div class="gp-price-row gp-sub-row"><div class="gp-price-name">' + esc(plLabel) + '</div><div class="gp-price-inputs">' + adminPriceInputs('gpprice_' + g + '_' + pl, 'plan_price_' + g + '_' + pl + '_') + '</div></div>';
       }).join('');
       return '<div class="gp-game-block">' + gameRow + '<details class="gp-plat-details"' + (hasOverride ? ' open' : '') + '><summary>ตั้งราคาแยกตามแพลตฟอร์มของ ' + esc(GAMES[g].label) + ' (ไม่บังคับ · เว้นว่าง = ใช้ราคาเกม)</summary>' + platRows + '</details></div>';
     }).join('');
+  }
+  function adminLoadPricing(s = {}) {
+    adminPricePlans = adminParsePlanCatalog(s.plan_catalog);
+    adminPriceState = {};
+    for (const k of Object.keys(s || {})) {
+      if (String(k).startsWith('plan_price_')) adminPriceState[k] = s[k] ?? '';
+    }
+    renderAdminPriceRows();
+    renderGamePriceGrid();
+  }
+  function adminAddPlanKey(key) {
+    if (!key) return;
+    adminCapturePriceState();
+    if (adminPricePlans.includes(key)) { showToast('มีแพ็กเกจ ' + adminPlanLabel(key) + ' อยู่แล้ว', true); return; }
+    adminPricePlans.push(key);
+    adminPricePlans.sort(adminPlanCompare);
+    renderAdminPriceRows();
+    renderGamePriceGrid();
+    showToast('เพิ่มแพ็กเกจ ' + adminPlanLabel(key) + ' แล้ว — กรอกราคาและกดบันทึก');
   }
   async function loadOrders() {
     try {
@@ -5139,12 +5209,7 @@ img, svg, video, canvas { max-width: 100%; }
         const saleRaw = String(s.sale_games ?? '').trim();
         const saleSet = new Set((saleRaw === 'none' ? '' : (saleRaw || Object.keys(GAMES).join(','))).split(',').map((g) => g.trim()).filter(Boolean));
         Object.keys(GAMES).forEach((g) => { const el = $('saleGame_' + g); if (el) el.checked = saleSet.has(g); });
-        $('price1d').value = s.plan_price_1d ?? '25';
-        $('price7d').value = s.plan_price_7d ?? '150';
-        $('price14d').value = s.plan_price_14d ?? '0';
-        $('price30d').value = s.plan_price_30d ?? '550';
-        $('pricelifetime').value = s.plan_price_lifetime ?? '0';
-        renderGamePriceGrid(s);
+        adminLoadPricing(s);
         $('payTmnPhone').value = s.pay_tmn_phone || '';
         $('payBank').value = s.pay_bank || '';
         $('payAccount').value = s.pay_account || '';
@@ -5169,7 +5234,7 @@ img, svg, video, canvas { max-width: 100%; }
         return `<tr>
           <td class="mono">${esc(o.order_code)}<div class="sub">${fmtTs(o.created_at)}</div></td>
           <td><button type="button" class="cust-btn" data-order-detail="${esc(o.order_code)}" title="คลิกดูรายละเอียดลูกค้า / คำสั่งซื้อ">${avatarHtml}<span><span class="cust-name">${esc(custName)}</span><span class="sub mono">${esc(custSub)}</span></span></button></td>
-          <td class="mono">${esc(PLAN_LABEL_ADMIN[o.plan] || o.plan)}<div class="sub">${esc(games)}</div>${o.platform ? `<div class="sub">${esc(platText(o.platform))}</div>` : ''}${o.pay_method ? `<div class="sub">${esc(ORDER_CHANNEL_TH[o.pay_method] || o.pay_method)}</div>` : ''}</td>
+          <td class="mono">${esc(adminPlanLabel(o.plan))}<div class="sub">${esc(games)}</div>${o.platform ? `<div class="sub">${esc(platText(o.platform))}</div>` : ''}${o.pay_method ? `<div class="sub">${esc(ORDER_CHANNEL_TH[o.pay_method] || o.pay_method)}</div>` : ''}</td>
           <td class="mono">${esc(String(o.price))} ฿</td>
           <td>${ORDER_STATUS_TH[o.status] || esc(o.status)}${o.note ? `<div class="sub">${esc(o.note)}</div>` : ''}</td>
           <td class="mono">${o.key_code ? esc(o.key_code) : '-'}${o.slip_ref ? `<div class="sub">${esc(o.slip_ref)}</div>` : ''}${o.slip_amount != null ? `<div class="sub">${esc(String(o.slip_amount))} ฿</div>` : ''}</td>
@@ -5369,7 +5434,7 @@ img, svg, video, canvas { max-width: 100%; }
       ['สถานะ', ORDER_STATUS_TH[o.status] || o.status],
       ['ช่องทางชำระเงิน', ORDER_CHANNEL_TH[o.pay_method] || o.pay_method || '-'],
       ['ประเภท', o.type === 'new' ? 'ซื้อคีย์ใหม่' : (o.type || '-')],
-      ['แพ็กเกจ', `${PLAN_LABEL_ADMIN[o.plan] || o.plan || '-'} (${o.plan || '-'})`],
+      ['แพ็กเกจ', `${adminPlanLabel(o.plan) || '-'} (${o.plan || '-'})`],
       ['ราคา', `${o.price ?? '-'} บาท`],
       ['เกม', games || o.game || '-'],
       ['แพลตฟอร์ม', o.platform ? platText(o.platform) : 'ทุกแพลตฟอร์ม'],
@@ -5408,13 +5473,33 @@ img, svg, video, canvas { max-width: 100%; }
   $('orderDetailModal').addEventListener('click', (e) => { if (e.target === $('orderDetailModal')) closeOrderDetail(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOrderDetail(); });
   $('btnOrdersReload').addEventListener('click', () => { loadOrders(); showToast('อัปเดตออเดอร์แล้ว'); });
+  $('btnAddPricePlan').addEventListener('click', () => {
+    const days = Math.floor(Number($('newPlanDays').value) || 0);
+    const key = adminPlanKeyFromDays(days);
+    if (!key) { showToast('กรุณากรอกจำนวนวัน 1-36500', true); return; }
+    adminAddPlanKey(key);
+    $('newPlanDays').value = '';
+  });
+  $('btnAddLifetimePlan').addEventListener('click', () => adminAddPlanKey('lifetime'));
+  document.addEventListener('click', (e) => {
+    const rm = e.target.closest('[data-remove-plan]');
+    if (!rm) return;
+    adminCapturePriceState();
+    adminPricePlans = adminPricePlans.filter((p) => p !== rm.dataset.removePlan);
+    renderAdminPriceRows();
+    renderGamePriceGrid();
+  });
   $('btnSavePay').addEventListener('click', async () => {
     setLoading(true, 'กำลังบันทึกตั้งค่าการขาย...');
     try {
-      const pricePayload = {};
-      for (const g of Object.keys(GAMES)) {
-        for (const [p] of ADMIN_PRICE_PLANS) pricePayload['plan_price_' + g + '_' + p] = $('gprice_' + g + '_' + p)?.value ?? '';
-        for (const [pl] of ADMIN_PRICE_PLATFORMS) for (const [p] of ADMIN_PRICE_PLANS) pricePayload['plan_price_' + g + '_' + pl + '_' + p] = $('gpprice_' + g + '_' + pl + '_' + p)?.value ?? '';
+      adminCapturePriceState();
+      const pricePayload = { plan_catalog: JSON.stringify(adminPricePlans) };
+      for (const p of adminPricePlans) {
+        pricePayload['plan_price_' + p] = adminPriceState['plan_price_' + p] ?? '';
+        for (const g of Object.keys(GAMES)) {
+          pricePayload['plan_price_' + g + '_' + p] = adminPriceState['plan_price_' + g + '_' + p] ?? '';
+          for (const [pl] of ADMIN_PRICE_PLATFORMS) pricePayload['plan_price_' + g + '_' + pl + '_' + p] = adminPriceState['plan_price_' + g + '_' + pl + '_' + p] ?? '';
+        }
       }
       const saved = await api('/api/admin/orders/settings', { method: 'POST', body: JSON.stringify({
         ...pricePayload,
@@ -5424,11 +5509,6 @@ img, svg, video, canvas { max-width: 100%; }
         pay_wallet_enabled: $('payWalletEnabled').value,
         pay_voucher_enabled: $('payVoucherEnabled').value,
         sale_games: Object.keys(GAMES).filter((g) => $('saleGame_' + g)?.checked).join(',') || 'none',
-        plan_price_1d: $('price1d').value,
-        plan_price_7d: $('price7d').value,
-        plan_price_14d: $('price14d').value,
-        plan_price_30d: $('price30d').value,
-        plan_price_lifetime: $('pricelifetime').value,
         pay_tmn_phone: $('payTmnPhone').value,
         pay_bank: $('payBank').value,
         pay_account: $('payAccount').value,
