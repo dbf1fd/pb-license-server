@@ -2814,13 +2814,18 @@ async function handleDiscordInteraction(request, env, ctx) {
         return ephemeral("⛔ ปิดรับชำระเงินชั่วคราวใน Discord\nหากมีคำสั่งซื้อค้างอยู่ กรุณาติดต่อทีมงานผ่านปุ่ม **แจ้งปัญหา**");
       }
       if (String(ps.pay_enabled) !== "0" && env.DB) {
+        const ppPhoneTb = normalizeThaiMobile(ps.pay_promptpay_phone) || String(ps.pay_promptpay_phone || "").replace(/\D/g, "").slice(0, 12);
         const slipCh = String(ps.pay_bank_enabled || "1") !== "0" || String(ps.pay_wallet_enabled || "1") !== "0";
+        const promptpayCh = String(ps.pay_promptpay_enabled || "0") === "1" && !!ppPhoneTb;
         const voucherCh = String(ps.pay_voucher_enabled || "0") === "1";
-        if (!slipCh && !voucherCh) return ephemeral("❌ ไม่มีช่องทางชำระเงินที่เปิดใช้งาน กรุณาติดต่อแอดมิน");
+        if (!slipCh && !voucherCh && !promptpayCh) return ephemeral("❌ ไม่มีช่องทางชำระเงินที่เปิดใช้งาน กรุณาติดต่อแอดมิน");
         const lines = [];
         lines.push("⚠️ **กรุณาอ่านและกด ✅ รับทราบ ก่อนเลือกแพ็กเกจ**");
         if (slipCh) {
           lines.push("**💳 โอนเงิน + อัปโหลดสลิป (กรุงไทย / TrueMoney Wallet)**\n• ต้องโอนยอด **ตรงตามราคาออเดอร์เป๊ะ** ระบบตรวจสลิปอัตโนมัติ\n• ยอดขาด/เกิน → **ไม่ออกคีย์อัตโนมัติ** ต้องรอแอดมินตรวจ\n• สลิปซ้ำ / ปลอม / บัญชีผู้รับไม่ตรง → ใช้ไม่ได้");
+        }
+        if (promptpayCh) {
+          lines.push("**💳 พร้อมเพย์ (PromptPay)**\n• สแกน QR โอนยอด **ตรงตามราคาออเดอร์เป๊ะ** แล้วอัปโหลดสลิป ระบบตรวจอัตโนมัติ\n• ยอดขาด/เกิน / สลิปซ้ำ / ปลอม → ใช้ไม่ได้");
         }
         if (voucherCh) {
           lines.push("**🎁 TrueMoney ซองอั่งเปา**\n• ซองมูลค่า **≥ ราคา** → ออกคีย์อัตโนมัติ (ไม่คืนส่วนต่าง)\n• ซองมูลค่า **น้อยกว่าราคา** → ไม่ออกคีย์ ต้องรอแอดมินตรวจ\n• ซองใช้แล้ว / หมดอายุ / ซ้ำ → ใช้ไม่ได้");
