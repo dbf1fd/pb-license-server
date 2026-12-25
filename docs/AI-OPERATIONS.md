@@ -1,41 +1,41 @@
-# AI Operations Handoff — discoard / PB-LICENSE
+﻿# AI Operations Handoff â€” discoard / PB-LICENSE
 
-เอกสารนี้สำหรับ AI/ผู้พัฒนาคนถัดไปที่เข้ามาทำงานในโปรเจกต์นี้ เพื่อไม่ต้องถามหา **Discord bot token** หรือ **Cloudflare token/key** จากเจ้าของซ้ำอีก
+à¹€à¸­à¸à¸ªà¸²à¸£à¸™à¸µà¹‰à¸ªà¸³à¸«à¸£à¸±à¸š AI/à¸œà¸¹à¹‰à¸žà¸±à¸’à¸™à¸²à¸„à¸™à¸–à¸±à¸”à¹„à¸›à¸—à¸µà¹ˆà¹€à¸‚à¹‰à¸²à¸¡à¸²à¸—à¸³à¸‡à¸²à¸™à¹ƒà¸™à¹‚à¸›à¸£à¹€à¸ˆà¸à¸•à¹Œà¸™à¸µà¹‰ à¹€à¸žà¸·à¹ˆà¸­à¹„à¸¡à¹ˆà¸•à¹‰à¸­à¸‡à¸–à¸²à¸¡à¸«à¸² **Discord bot token** à¸«à¸£à¸·à¸­ **Cloudflare token/key** à¸ˆà¸²à¸à¹€à¸ˆà¹‰à¸²à¸‚à¸­à¸‡à¸‹à¹‰à¸³à¸­à¸µà¸
 
-> กฎเหล็ก: ห้ามพิมพ์ค่า secret/token/private key ลงแชท ไฟล์ หรือ git และห้าม hardcode ลง source
+> à¸à¸Žà¹€à¸«à¸¥à¹‡à¸: à¸«à¹‰à¸²à¸¡à¸žà¸´à¸¡à¸žà¹Œà¸„à¹ˆà¸² secret/token/private key à¸¥à¸‡à¹à¸Šà¸— à¹„à¸Ÿà¸¥à¹Œ à¸«à¸£à¸·à¸­ git à¹à¸¥à¸°à¸«à¹‰à¸²à¸¡ hardcode à¸¥à¸‡ source
 
-## 1. พิกัดโปรเจกต์
+## 1. à¸žà¸´à¸à¸±à¸”à¹‚à¸›à¸£à¹€à¸ˆà¸à¸•à¹Œ
 
 - Root: `C:\Users\YoruDekD\Documents\discoard`
 - Live Worker source: `license-server/live-download/worker.js` (bundled single-file worker)
 - Wrangler config: `license-server/live-download/wrangler.toml`
-- Admin UI source: `admin.html` → sync เข้า `worker.js` ด้วย `node sync-ui.js`
-- Customer page source: `get.html` → sync ด้วย `node sync-ui.js`
-- Deploy script: `powershell -File deploy.ps1` (sync-ui แล้ว wrangler deploy)
+- Admin UI source: `admin.html` â†’ sync à¹€à¸‚à¹‰à¸² `worker.js` à¸”à¹‰à¸§à¸¢ `node sync-ui.js`
+- Customer page source: `get.html` â†’ sync à¸”à¹‰à¸§à¸¢ `node sync-ui.js`
+- Deploy script: `powershell -File deploy.ps1` (sync-ui à¹à¸¥à¹‰à¸§ wrangler deploy)
 - Live base URL: `https://pb-license-server.l41nzxgen1c3.workers.dev`
 - Worker name: `pb-license-server`
 - GitHub repo: `rlrclt/pb-license-server` (branch `main`, remote `origin`)
-- Release repo: `rlrclt/pb-native-releases` (ใช้ `gh releases`, ต้องมี gh CLI login)
+- Release repo: `rlrclt/pb-native-releases` (à¹ƒà¸Šà¹‰ `gh releases`, à¸•à¹‰à¸­à¸‡à¸¡à¸µ gh CLI login)
 
-## 2. Cloudflare — ใช้ wrangler ที่ login ไว้แล้ว ไม่ต้องขอ token จากผู้ใช้
+## 2. Cloudflare â€” à¹ƒà¸Šà¹‰ wrangler à¸—à¸µà¹ˆ login à¹„à¸§à¹‰à¹à¸¥à¹‰à¸§ à¹„à¸¡à¹ˆà¸•à¹‰à¸­à¸‡à¸‚à¸­ token à¸ˆà¸²à¸à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰
 
-เครื่องนี้ login Wrangler ไว้แล้ว (OAuth token ใน credential store ของ Windows user):
+à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸™à¸µà¹‰ login Wrangler à¹„à¸§à¹‰à¹à¸¥à¹‰à¸§ (OAuth token à¹ƒà¸™ credential store à¸‚à¸­à¸‡ Windows user):
 
 ```powershell
 cd C:\Users\YoruDekD\Documents\discoard\license-server\live-download
 npx wrangler whoami
-# คาดหวัง: logged in ด้วย email l41nzxgen1c3@gmail.com
+# à¸„à¸²à¸”à¸«à¸§à¸±à¸‡: logged in à¸”à¹‰à¸§à¸¢ email l41nzxgen1c3@gmail.com
 ```
 
 **Deploy worker**
 
 ```powershell
 cd C:\Users\YoruDekD\Documents\discoard\license-server\live-download
-node ..\..\..\sync-ui.js   # ถ้าแก้ admin.html/get.html (หรือใช้ deploy.ps1)
+node ..\..\..\sync-ui.js   # à¸–à¹‰à¸²à¹à¸à¹‰ admin.html/get.html (à¸«à¸£à¸·à¸­à¹ƒà¸Šà¹‰ deploy.ps1)
 npx wrangler deploy
 ```
 
-Deploy จะ preserve Worker secrets เดิมอัตโนมัติ ไม่ต้องส่ง secret ใหม่
+Deploy à¸ˆà¸° preserve Worker secrets à¹€à¸”à¸´à¸¡à¸­à¸±à¸•à¹‚à¸™à¸¡à¸±à¸•à¸´ à¹„à¸¡à¹ˆà¸•à¹‰à¸­à¸‡à¸ªà¹ˆà¸‡ secret à¹ƒà¸«à¸¡à¹ˆ
 
 **D1 database**
 
@@ -47,41 +47,41 @@ npx wrangler d1 execute pb-licenses --remote --json --command "SELECT ..."
 - D1 binding: `DB`, database name: `pb-licenses`, id: `f6f49ed1-95b1-43ce-a860-717df2be0461`
 - KV binding: `EMERGENCY_KV`, id: `1f2ad1961e594716b8d6b4a9abf41284`
 
-**ตรวจหลัง deploy**
+**à¸•à¸£à¸§à¸ˆà¸«à¸¥à¸±à¸‡ deploy**
 
 ```powershell
 Invoke-RestMethod https://pb-license-server.l41nzxgen1c3.workers.dev/api/health
-# ต้องได้ { ok = true; runtime = cloudflare-workers }
+# à¸•à¹‰à¸­à¸‡à¹„à¸”à¹‰ { ok = true; runtime = cloudflare-workers }
 ```
 
-ถ้า `wrangler whoami` หมดอายุ/ฟ้อง login ให้ใช้ `npx wrangler login` (ต้องมี browser) ก่อน; อย่าขอ token ดิบจากผู้ใช้เป็นอย่างแรก
+à¸–à¹‰à¸² `wrangler whoami` à¸«à¸¡à¸”à¸­à¸²à¸¢à¸¸/à¸Ÿà¹‰à¸­à¸‡ login à¹ƒà¸«à¹‰à¹ƒà¸Šà¹‰ `npx wrangler login` (à¸•à¹‰à¸­à¸‡à¸¡à¸µ browser) à¸à¹ˆà¸­à¸™; à¸­à¸¢à¹ˆà¸²à¸‚à¸­ token à¸”à¸´à¸šà¸ˆà¸²à¸à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰à¹€à¸›à¹‡à¸™à¸­à¸¢à¹ˆà¸²à¸‡à¹à¸£à¸
 
-## 3. Worker secrets (อยู่บน Cloudflare ไม่ได้เก็บในเครื่อง)
+## 3. Worker secrets (à¸­à¸¢à¸¹à¹ˆà¸šà¸™ Cloudflare à¹„à¸¡à¹ˆà¹„à¸”à¹‰à¹€à¸à¹‡à¸šà¹ƒà¸™à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡)
 
-Secrets ที่ Worker มีให้ใช้ผ่าน `env.*` ใน runtime:
+Secrets à¸—à¸µà¹ˆ Worker à¸¡à¸µà¹ƒà¸«à¹‰à¹ƒà¸Šà¹‰à¸œà¹ˆà¸²à¸™ `env.*` à¹ƒà¸™ runtime:
 
 - Discord: `DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY`, `DISCORD_GUILD_ID`, `DISCORD_GUARD_WEBHOOK`, `DISCORD_GUARD_CHANGE_WEBHOOK`, `DISCORD_GUARD_ALERT_WEBHOOK`, `DISCORD_LOG_WEBHOOK`
 - Cloudflare/Worker app: `PB_ADMIN_KEY`, `GUARD_WATCH_TOKEN`, `DOWNLOAD_TICKET_SECRET`, `ED25519_PRIVATE_KEY_PEM`
-- อื่นๆ: `GITHUB_TOKEN`, `SUPABASE_SERVICE_KEY`, `SUPABASE_URL`, `THUNDER_API_KEY` (ตรวจสลิป Thunder v2)
+- à¸­à¸·à¹ˆà¸™à¹†: `GITHUB_TOKEN`, `SUPABASE_SERVICE_KEY`, `SUPABASE_URL`, `THUNDER_API_KEY` (à¸•à¸£à¸§à¸ˆà¸ªà¸¥à¸´à¸› Thunder v2)
 
-**อย่าถามผู้ใช้หา Discord bot token / Cloudflare token** — ใช้ 방법ข้างล่างนี้แทน
+**à¸­à¸¢à¹ˆà¸²à¸–à¸²à¸¡à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰à¸«à¸² Discord bot token / Cloudflare token** â€” à¹ƒà¸Šà¹‰ ë°©ë²•à¸‚à¹‰à¸²à¸‡à¸¥à¹ˆà¸²à¸‡à¸™à¸µà¹‰à¹à¸—à¸™
 
-### วิธีเรียก Discord API โดยไม่ต้องรู้ token
+### à¸§à¸´à¸˜à¸µà¹€à¸£à¸µà¸¢à¸ Discord API à¹‚à¸”à¸¢à¹„à¸¡à¹ˆà¸•à¹‰à¸­à¸‡à¸£à¸¹à¹‰ token
 
-Worker มี helper `discordApi(botToken, path, method, body)` อยู่ใน `worker.js` และมี token ใน `env.DISCORD_BOT_TOKEN`
+Worker à¸¡à¸µ helper `discordApi(botToken, path, method, body)` à¸­à¸¢à¸¹à¹ˆà¹ƒà¸™ `worker.js` à¹à¸¥à¸°à¸¡à¸µ token à¹ƒà¸™ `env.DISCORD_BOT_TOKEN`
 
-ถ้าต้อง inspect/create channel/message/role:
+à¸–à¹‰à¸²à¸•à¹‰à¸­à¸‡ inspect/create channel/message/role:
 
-1. Backup `worker.js` ไป temp:
+1. Backup `worker.js` à¹„à¸› temp:
    ```powershell
    Copy-Item license-server/live-download/worker.js "$env:TEMP\opencode\worker.backup.js" -Force
    ```
-2. เพิ่ม route ชั่วคราวใน `worker.js` หลังบรรทัดนี้:
+2. à¹€à¸žà¸´à¹ˆà¸¡ route à¸Šà¸±à¹ˆà¸§à¸„à¸£à¸²à¸§à¹ƒà¸™ `worker.js` à¸«à¸¥à¸±à¸‡à¸šà¸£à¸£à¸—à¸±à¸”à¸™à¸µà¹‰:
    ```js
    env = withDualDb(env);
    const url = new URL(request.url);
    ```
-   ตัวอย่าง:
+   à¸•à¸±à¸§à¸­à¸¢à¹ˆà¸²à¸‡:
    ```js
    if (request.method === "POST" && url.pathname === "/__tmp_probe_<random>") {
      const channels = await discordApi(env.DISCORD_BOT_TOKEN, `/guilds/${env.DISCORD_GUILD_ID}/channels`);
@@ -89,88 +89,88 @@ Worker มี helper `discordApi(botToken, path, method, body)` อยู่ใ�
    }
    ```
 3. `node --check` + `npx wrangler deploy`
-4. เรียก route ด้วย `curl.exe`/`Invoke-RestMethod`
-5. Restore backup แล้ว deploy กลับทันที
-6. ตรวจว่า route ชั่วคราวตอบ **404** และ `/api/health` = 200
+4. à¹€à¸£à¸µà¸¢à¸ route à¸”à¹‰à¸§à¸¢ `curl.exe`/`Invoke-RestMethod`
+5. Restore backup à¹à¸¥à¹‰à¸§ deploy à¸à¸¥à¸±à¸šà¸—à¸±à¸™à¸—à¸µ
+6. à¸•à¸£à¸§à¸ˆà¸§à¹ˆà¸² route à¸Šà¸±à¹ˆà¸§à¸„à¸£à¸²à¸§à¸•à¸­à¸š **404** à¹à¸¥à¸° `/api/health` = 200
 
-**ห้าม commit route ชั่วคราว** และห้ามทิ้ง route ที่ไม่มี auth ไว้บน production
+**à¸«à¹‰à¸²à¸¡ commit route à¸Šà¸±à¹ˆà¸§à¸„à¸£à¸²à¸§** à¹à¸¥à¸°à¸«à¹‰à¸²à¸¡à¸—à¸´à¹‰à¸‡ route à¸—à¸µà¹ˆà¹„à¸¡à¹ˆà¸¡à¸µ auth à¹„à¸§à¹‰à¸šà¸™ production
 
 ### Admin API
 
-`/api/admin/*` ต้องใช้ `PB_ADMIN_KEY` ซึ่งไม่ได้เก็บในเครื่อง này ถ้าต้องทำงานกับ panel/keys โดยไม่ต้องรู้ key ให้แก้ผ่าน Worker/D1 โดยตรง หรือใช้ route ชั่วคราวตามวิธีข้างบน; อย่าขอ key จากผู้ใช้เว้นแต่จำเป็นจริงๆ
+`/api/admin/*` à¸•à¹‰à¸­à¸‡à¹ƒà¸Šà¹‰ `PB_ADMIN_KEY` à¸‹à¸¶à¹ˆà¸‡à¹„à¸¡à¹ˆà¹„à¸”à¹‰à¹€à¸à¹‡à¸šà¹ƒà¸™à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡ nÃ y à¸–à¹‰à¸²à¸•à¹‰à¸­à¸‡à¸—à¸³à¸‡à¸²à¸™à¸à¸±à¸š panel/keys à¹‚à¸”à¸¢à¹„à¸¡à¹ˆà¸•à¹‰à¸­à¸‡à¸£à¸¹à¹‰ key à¹ƒà¸«à¹‰à¹à¸à¹‰à¸œà¹ˆà¸²à¸™ Worker/D1 à¹‚à¸”à¸¢à¸•à¸£à¸‡ à¸«à¸£à¸·à¸­à¹ƒà¸Šà¹‰ route à¸Šà¸±à¹ˆà¸§à¸„à¸£à¸²à¸§à¸•à¸²à¸¡à¸§à¸´à¸˜à¸µà¸‚à¹‰à¸²à¸‡à¸šà¸™; à¸­à¸¢à¹ˆà¸²à¸‚à¸­ key à¸ˆà¸²à¸à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰à¹€à¸§à¹‰à¸™à¹à¸•à¹ˆà¸ˆà¸³à¹€à¸›à¹‡à¸™à¸ˆà¸£à¸´à¸‡à¹†
 
 ## 4. Discord server / channel IDs
 
 - Guild ID: `1577283604252200990`
-- Bot: `Nexus_Bot` (token อยู่ใน Worker secret)
+- Bot: `Nexus_Bot` (token à¸­à¸¢à¸¹à¹ˆà¹ƒà¸™ Worker secret)
 
-**Categories / channels สำคัญ**
-- `📢・announcements`: `1577797539304972428`
-  - เวลาโพสต์แผงประกาศใหม่ผ่าน `/api/admin/panel/post` เข้าห้องนี้ ระบบจะเติม `@everyone` อัตโนมัติ (ถ้ายังไม่มี), เปิด allowed_mentions, และปักหมุดให้
-  - Templates `update`, `announce`, `maintenance` ขึ้นต้นด้วย `@everyone`
-- `🎫 SUPPORT` category: `1577797578869969016`
-  - `📌・ครบจบที่เดียว` (panel เดิม): `1577797581109461012`
-  - `🐛・bug-report`: `1577797583483703508`
-  - แยกห้องใหม่ต่อปุ่ม (สร้างแล้ว):
-    - `📥・รับโปรแกรม`: `1583776084791660676`
-    - `⏱・เช็คสถานะคีย์`: `1583776086188359772`
-    - `🔑・คีย์ที่ใช้งานได้`: `1583776087811432518`
-    - `🔄・รีเซ็ต-hwid`: `1583776089975554048`
-    - `🛠・แจ้งปัญหา`: `1583776091460341870`
-    - `🛒・ซื้อ-ต่ออายุ`: `1583776092811165737`
-- `🔒 STAFF & LOGS` category: `1577798081909358683`
-  - `🔑・key-admin`: `1577798089324896346`
-  - `📋・ticket-logs`: `1577798083901915250`
-  - `📊・usage-logs`: `1577799380428394596`
-  - `🛡️・guard-alerts`: `1581773389352144930`
+**Categories / channels à¸ªà¸³à¸„à¸±à¸**
+- `ðŸ“¢ãƒ»announcements`: `1577797539304972428`
+  - à¹€à¸§à¸¥à¸²à¹‚à¸žà¸ªà¸•à¹Œà¹à¸œà¸‡à¸›à¸£à¸°à¸à¸²à¸¨à¹ƒà¸«à¸¡à¹ˆà¸œà¹ˆà¸²à¸™ `/api/admin/panel/post` à¹€à¸‚à¹‰à¸²à¸«à¹‰à¸­à¸‡à¸™à¸µà¹‰ à¸£à¸°à¸šà¸šà¸ˆà¸°à¹€à¸•à¸´à¸¡ `@everyone` à¸­à¸±à¸•à¹‚à¸™à¸¡à¸±à¸•à¸´ (à¸–à¹‰à¸²à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸¡à¸µ), à¹€à¸›à¸´à¸” allowed_mentions, à¹à¸¥à¸°à¸›à¸±à¸à¸«à¸¡à¸¸à¸”à¹ƒà¸«à¹‰
+  - Templates `update`, `announce`, `maintenance` à¸‚à¸¶à¹‰à¸™à¸•à¹‰à¸™à¸”à¹‰à¸§à¸¢ `@everyone`
+- `ðŸŽ« SUPPORT` category: `1577797578869969016`
+  - `ðŸ“Œãƒ»à¸„à¸£à¸šà¸ˆà¸šà¸—à¸µà¹ˆà¹€à¸”à¸µà¸¢à¸§` (panel à¹€à¸”à¸´à¸¡): `1577797581109461012`
+  - `ðŸ›ãƒ»bug-report`: `1577797583483703508`
+  - à¹à¸¢à¸à¸«à¹‰à¸­à¸‡à¹ƒà¸«à¸¡à¹ˆà¸•à¹ˆà¸­à¸›à¸¸à¹ˆà¸¡ (à¸ªà¸£à¹‰à¸²à¸‡à¹à¸¥à¹‰à¸§):
+    - `ðŸ“¥ãƒ»à¸£à¸±à¸šà¹‚à¸›à¸£à¹à¸à¸£à¸¡`: `1583776084791660676`
+    - `â±ãƒ»à¹€à¸Šà¹‡à¸„à¸ªà¸–à¸²à¸™à¸°à¸„à¸µà¸¢à¹Œ`: `1583776086188359772`
+    - `ðŸ”‘ãƒ»à¸„à¸µà¸¢à¹Œà¸—à¸µà¹ˆà¹ƒà¸Šà¹‰à¸‡à¸²à¸™à¹„à¸”à¹‰`: `1583776087811432518`
+    - `ðŸ”„ãƒ»à¸£à¸µà¹€à¸‹à¹‡à¸•-hwid`: `1583776089975554048`
+    - `ðŸ› ãƒ»à¹à¸ˆà¹‰à¸‡à¸›à¸±à¸à¸«à¸²`: `1583776091460341870`
+    - `ðŸ›’ãƒ»à¸‹à¸·à¹‰à¸­-à¸•à¹ˆà¸­à¸­à¸²à¸¢à¸¸`: `1583776092811165737`
+- `ðŸ”’ STAFF & LOGS` category: `1577798081909358683`
+  - `ðŸ”‘ãƒ»key-admin`: `1577798089324896346`
+  - `ðŸ“‹ãƒ»ticket-logs`: `1577798083901915250`
+  - `ðŸ“Šãƒ»usage-logs`: `1577799380428394596`
+  - `ðŸ›¡ï¸ãƒ»guard-alerts`: `1581773389352144930`
   - `order-nykk`: `1583487899637252256`
 - `#guard-change-report`: `1583235081286328380`
-- `⛑️announce-stop-play`: `1583235087120474253`
+- `â›‘ï¸announce-stop-play`: `1583235087120474253`
 
-## 5. Discord bot behavior ที่แก้ล่าสุด
+## 5. Discord bot behavior à¸—à¸µà¹ˆà¹à¸à¹‰à¸¥à¹ˆà¸²à¸ªà¸¸à¸”
 
 - Panel buttons: `ticket_hwid`, `key_check_btn`, `rental_download_btn`, `my_keys_btn`, `ticket_support`, `ticket_buy`
-- `ticket_hwid` (ปุ่มรีเซ็ต HWID): ตอนกดจะตอบเป็น select menu `hwid_pick_key` ให้เลือกคีย์ของตัวเอง (เฉพาะคีย์ที่ผูก `discord_id` และล็อกเครื่องอยู่) จากนั้น **auto reset `hwid = NULL` ทันที** ไม่เปิด ticket รอแอดมิน; บันทึก `audit_logs.action = 'hwid_self_reset'` และปิด `hwid_requests` pending ของคีย์นั้น
-- `hwid_reset_modal` เดิมยังอยู่ในโค้ดเป็น dead path; flow หลักคือ select menu
-- `bot_panels` เก็บ panel แต่ละห้อง (id 20-25 คือห้องใหม่ทั้ง 6)
-- ประกาศ:`POST /api/admin/panel/post` เข้า channel `1577797539304972428` → auto `@everyone` + pin; `POST /api/admin/panel` (แก้ panel) และ `/api/admin/panel/sync` ส่ง `allowed_mentions` ให้ everyone ถ้าเนื้อหามี `@everyone`/`@here`
-- ทดสอบประกาศล่าสุด: message id `1583778752213549073` ถูกปักหมุดใน announcements (ถ้าต้องลบ ให้ใช้ Discord API ผ่าน temp route)
+- `ticket_hwid` (à¸›à¸¸à¹ˆà¸¡à¸£à¸µà¹€à¸‹à¹‡à¸• HWID): à¸•à¸­à¸™à¸à¸”à¸ˆà¸°à¸•à¸­à¸šà¹€à¸›à¹‡à¸™ select menu `hwid_pick_key` à¹ƒà¸«à¹‰à¹€à¸¥à¸·à¸­à¸à¸„à¸µà¸¢à¹Œà¸‚à¸­à¸‡à¸•à¸±à¸§à¹€à¸­à¸‡ (à¹€à¸‰à¸žà¸²à¸°à¸„à¸µà¸¢à¹Œà¸—à¸µà¹ˆà¸œà¸¹à¸ `discord_id` à¹à¸¥à¸°à¸¥à¹‡à¸­à¸à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸­à¸¢à¸¹à¹ˆ) à¸ˆà¸²à¸à¸™à¸±à¹‰à¸™ **auto reset `hwid = NULL` à¸—à¸±à¸™à¸—à¸µ** à¹„à¸¡à¹ˆà¹€à¸›à¸´à¸” ticket à¸£à¸­à¹à¸­à¸”à¸¡à¸´à¸™; à¸šà¸±à¸™à¸—à¸¶à¸ `audit_logs.action = 'hwid_self_reset'` à¹à¸¥à¸°à¸›à¸´à¸” `hwid_requests` pending à¸‚à¸­à¸‡à¸„à¸µà¸¢à¹Œà¸™à¸±à¹‰à¸™
+- `hwid_reset_modal` à¹€à¸”à¸´à¸¡à¸¢à¸±à¸‡à¸­à¸¢à¸¹à¹ˆà¹ƒà¸™à¹‚à¸„à¹‰à¸”à¹€à¸›à¹‡à¸™ dead path; flow à¸«à¸¥à¸±à¸à¸„à¸·à¸­ select menu
+- `bot_panels` à¹€à¸à¹‡à¸š panel à¹à¸•à¹ˆà¸¥à¸°à¸«à¹‰à¸­à¸‡ (id 20-25 à¸„à¸·à¸­à¸«à¹‰à¸­à¸‡à¹ƒà¸«à¸¡à¹ˆà¸—à¸±à¹‰à¸‡ 6)
+- à¸›à¸£à¸°à¸à¸²à¸¨:`POST /api/admin/panel/post` à¹€à¸‚à¹‰à¸² channel `1577797539304972428` â†’ auto `@everyone` + pin; `POST /api/admin/panel` (à¹à¸à¹‰ panel) à¹à¸¥à¸° `/api/admin/panel/sync` à¸ªà¹ˆà¸‡ `allowed_mentions` à¹ƒà¸«à¹‰ everyone à¸–à¹‰à¸²à¹€à¸™à¸·à¹‰à¸­à¸«à¸²à¸¡à¸µ `@everyone`/`@here`
+- à¸—à¸”à¸ªà¸­à¸šà¸›à¸£à¸°à¸à¸²à¸¨à¸¥à¹ˆà¸²à¸ªà¸¸à¸”: message id `1583778752213549073` à¸–à¸¹à¸à¸›à¸±à¸à¸«à¸¡à¸¸à¸”à¹ƒà¸™ announcements (à¸–à¹‰à¸²à¸•à¹‰à¸­à¸‡à¸¥à¸š à¹ƒà¸«à¹‰à¹ƒà¸Šà¹‰ Discord API à¸œà¹ˆà¸²à¸™ temp route)
 
 ## 6. Release / auto-update (PC + Android)
 
-- Signing key (ห้ามพิมพ์เนื้อหา): `C:\Users\YoruDekD\AppData\Local\PBStealth\update-private.pem`
+- Signing key (à¸«à¹‰à¸²à¸¡à¸žà¸´à¸¡à¸žà¹Œà¹€à¸™à¸·à¹‰à¸­à¸«à¸²): `C:\Users\YoruDekD\AppData\Local\PBStealth\update-private.pem`
 - APK manifest script: `C:\Users\YoruDekD\Documents\PB-old-checkpoint1\PBStealthMobile\scripts\make-apk-update-manifest.mjs`
 - Release repo: `rlrclt/pb-native-releases`
 - Manifest endpoints:
-  - PC: `/api/v1/pc-update/manifest` (ล่าสุด 0.8.26)
+  - PC: `/api/v1/pc-update/manifest` (à¸¥à¹ˆà¸²à¸ªà¸¸à¸” 0.8.26)
   - APK: `/api/v1/apk-update/manifest`
-- **สถานะชั่วคราวที่ต้องรู้**: ตอนนี้ `android-v4.9.0` ถูกแทน `apk-update.json` ด้วย manifest `versionCode: 1` เพื่อปิด auto-update ชั่วคราวระหว่างเทส APK เก่า — เมื่อเทสเสร็จต้องคืน manifest vc38 (versionName 4.9.0, sha `fe9199097e1841962831dd300b7f9444f6664bdb495701c4a2e5903974e6078b`) ด้วย `make-apk-update-manifest.mjs` + `gh release upload android-v4.9.0 apk-update.json -R rlrclt/pb-native-releases --clobber`
+- **à¸ªà¸–à¸²à¸™à¸°à¸Šà¸±à¹ˆà¸§à¸„à¸£à¸²à¸§à¸—à¸µà¹ˆà¸•à¹‰à¸­à¸‡à¸£à¸¹à¹‰**: à¸•à¸­à¸™à¸™à¸µà¹‰ `android-v4.9.0` à¸–à¸¹à¸à¹à¸—à¸™ `apk-update.json` à¸”à¹‰à¸§à¸¢ manifest `versionCode: 1` à¹€à¸žà¸·à¹ˆà¸­à¸›à¸´à¸” auto-update à¸Šà¸±à¹ˆà¸§à¸„à¸£à¸²à¸§à¸£à¸°à¸«à¸§à¹ˆà¸²à¸‡à¹€à¸—à¸ª APK à¹€à¸à¹ˆà¸² â€” à¹€à¸¡à¸·à¹ˆà¸­à¹€à¸—à¸ªà¹€à¸ªà¸£à¹‡à¸ˆà¸•à¹‰à¸­à¸‡à¸„à¸·à¸™ manifest vc38 (versionName 4.9.0, sha `fe9199097e1841962831dd300b7f9444f6664bdb495701c4a2e5903974e6078b`) à¸”à¹‰à¸§à¸¢ `make-apk-update-manifest.mjs` + `gh release upload android-v4.9.0 apk-update.json -R rlrclt/pb-native-releases --clobber`
 
-## 7. Workflow แนะนำ
+## 7. Workflow à¹à¸™à¸°à¸™à¸³
 
-1. อ่าน `README.md` และ source ที่เกี่ยวข้องก่อนแก้
-2. แก้ `admin.html`/`get.html` → `node sync-ui.js`; แก้ `worker.js` โดยตรงได้
-3. ตรวจ syntax: copy เป็น `.mjs` แล้ว `node --check`
-4. `npx wrangler deploy` → verify `/api/health` = 200
-5. ถ้าใช้ temp route: backup → deploy → call → restore → deploy → verify route 404
-6. Commit/push เฉพาะไฟล์ที่แก้ (ระวังอย่า add `artifacts/` หรือ temp files)
-7. อย่าแตะ APK artifact หรือ source `PB-old-checkpoint1` ระหว่าง publish release
+1. à¸­à¹ˆà¸²à¸™ `README.md` à¹à¸¥à¸° source à¸—à¸µà¹ˆà¹€à¸à¸µà¹ˆà¸¢à¸§à¸‚à¹‰à¸­à¸‡à¸à¹ˆà¸­à¸™à¹à¸à¹‰
+2. à¹à¸à¹‰ `admin.html`/`get.html` â†’ `node sync-ui.js`; à¹à¸à¹‰ `worker.js` à¹‚à¸”à¸¢à¸•à¸£à¸‡à¹„à¸”à¹‰
+3. à¸•à¸£à¸§à¸ˆ syntax: copy à¹€à¸›à¹‡à¸™ `.mjs` à¹à¸¥à¹‰à¸§ `node --check`
+4. `npx wrangler deploy` â†’ verify `/api/health` = 200
+5. à¸–à¹‰à¸²à¹ƒà¸Šà¹‰ temp route: backup â†’ deploy â†’ call â†’ restore â†’ deploy â†’ verify route 404
+6. Commit/push à¹€à¸‰à¸žà¸²à¸°à¹„à¸Ÿà¸¥à¹Œà¸—à¸µà¹ˆà¹à¸à¹‰ (à¸£à¸°à¸§à¸±à¸‡à¸­à¸¢à¹ˆà¸² add `artifacts/` à¸«à¸£à¸·à¸­ temp files)
+7. à¸­à¸¢à¹ˆà¸²à¹à¸•à¸° APK artifact à¸«à¸£à¸·à¸­ source `PB-old-checkpoint1` à¸£à¸°à¸«à¸§à¹ˆà¸²à¸‡ publish release
 
-## 8. แผงลูก (Reseller / Child panel)
+## 8. à¹à¸œà¸‡à¸¥à¸¹à¸ (Reseller / Child panel)
 
-- หน้าเว็บลูก: `/reseller` — Login with Discord OAuth2 PKCE (scope `identify`); app id ดึงจาก bot token ผ่าน `/applications/@me` อัตโนมัติ
-- **ต้องเพิ่ม Redirect URI ใน Discord Developer Portal ของแอป Nexus_Bot (id `1555970692812505099`) → OAuth2 → Redirects**: `https://pb-license-server.l41nzxgen1c3.workers.dev/reseller/auth/callback` — ถ้าไม่เพิ่ม Discord จะตอบ invalid redirect_uri
-- แผงแม่: `/admin` → เครื่องมือ → 🏪 แผงลูก (สร้าง/แก้ชื่อร้าน, Discord ID เจ้าของร้าน, โควตาคีย์ราย เกม × แพลตฟอร์ม PC/APK/iOS, ระงับร้าน, ดูคีย์, ระงับ/ปลดระงับคีย์ทั้งร้าน)
-- ตาราง: `resellers` (PK `discord_id`), `reseller_quotas` (PK `reseller_id, game, platform`, เก็บ `quota` + `used`), และคอลัมน์ `reseller_id` ใน `keys` + `audit_logs`
-- Schema: `license-server/live-download/schema.reseller.sql`; apply ทั้ง D1 + Supabase `pb` schema (dual backend)
-- โควตา: นับทันทีตอนสร้างคีย์ ไม่คืนเมื่อลบคีย์; ลดโควตาได้แต่ไม่ลบ used; ร้านที่ถูกระงับ login ได้แค่หน้าแจ้งระงับ (me) แต่ API คีย์/สร้างคีย์ตอบ 403; คีย์เดิมยังใช้ได้จนกว่าแม่จะกด "ระงับคีย์ทั้งหมด"
-- Login cookie: `pb_reseller_session` HMAC-SHA256 HttpOnly อายุ 7 วัน; PKCE state/verifier เก็บ cookie อายุ 10 นาที; routes: `GET /reseller/auth/start`, `GET /reseller/auth/callback`, `POST /reseller/auth/logout`
-- โควตาต่อเกม/แพลตฟอร์ม: `shootingpoint`, `sfgo`, `pbmobile`, `sdplus` × `pc`, `mobile` (APK), `ios`
-- iOS เป็นแพลตฟอร์มที่ 3 แยกจาก mobile แล้ว (normalizePlatform: ios/ipa -> ios, mobile/android/apk -> mobile); auto-update PC/APK ไม่ให้กับคีย์ iOS
+- à¸«à¸™à¹‰à¸²à¹€à¸§à¹‡à¸šà¸¥à¸¹à¸: `/reseller` â€” Login with Discord OAuth2 PKCE (scope `identify`); app id à¸”à¸¶à¸‡à¸ˆà¸²à¸ bot token à¸œà¹ˆà¸²à¸™ `/applications/@me` à¸­à¸±à¸•à¹‚à¸™à¸¡à¸±à¸•à¸´
+- **à¸•à¹‰à¸­à¸‡à¹€à¸žà¸´à¹ˆà¸¡ Redirect URI à¹ƒà¸™ Discord Developer Portal à¸‚à¸­à¸‡à¹à¸­à¸› Nexus_Bot (id `1555970692812505099`) â†’ OAuth2 â†’ Redirects**: `https://pb-license-server.l41nzxgen1c3.workers.dev/reseller/auth/callback` â€” à¸–à¹‰à¸²à¹„à¸¡à¹ˆà¹€à¸žà¸´à¹ˆà¸¡ Discord à¸ˆà¸°à¸•à¸­à¸š invalid redirect_uri
+- à¹à¸œà¸‡à¹à¸¡à¹ˆ: `/admin` â†’ à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸¡à¸·à¸­ â†’ ðŸª à¹à¸œà¸‡à¸¥à¸¹à¸ (à¸ªà¸£à¹‰à¸²à¸‡/à¹à¸à¹‰à¸Šà¸·à¹ˆà¸­à¸£à¹‰à¸²à¸™, Discord ID à¹€à¸ˆà¹‰à¸²à¸‚à¸­à¸‡à¸£à¹‰à¸²à¸™, à¹‚à¸„à¸§à¸•à¸²à¸„à¸µà¸¢à¹Œà¸£à¸²à¸¢ à¹€à¸à¸¡ Ã— à¹à¸žà¸¥à¸•à¸Ÿà¸­à¸£à¹Œà¸¡ PC/APK/iOS, à¸£à¸°à¸‡à¸±à¸šà¸£à¹‰à¸²à¸™, à¸”à¸¹à¸„à¸µà¸¢à¹Œ, à¸£à¸°à¸‡à¸±à¸š/à¸›à¸¥à¸”à¸£à¸°à¸‡à¸±à¸šà¸„à¸µà¸¢à¹Œà¸—à¸±à¹‰à¸‡à¸£à¹‰à¸²à¸™)
+- à¸•à¸²à¸£à¸²à¸‡: `resellers` (PK `discord_id`), `reseller_quotas` (PK `reseller_id, game, platform`, à¹€à¸à¹‡à¸š `quota` + `used`), à¹à¸¥à¸°à¸„à¸­à¸¥à¸±à¸¡à¸™à¹Œ `reseller_id` à¹ƒà¸™ `keys` + `audit_logs`
+- Schema: `license-server/live-download/schema.reseller.sql`; apply à¸—à¸±à¹‰à¸‡ D1 + Supabase `pb` schema (dual backend)
+- à¹‚à¸„à¸§à¸•à¸²: à¸™à¸±à¸šà¸—à¸±à¸™à¸—à¸µà¸•à¸­à¸™à¸ªà¸£à¹‰à¸²à¸‡à¸„à¸µà¸¢à¹Œ à¹„à¸¡à¹ˆà¸„à¸·à¸™à¹€à¸¡à¸·à¹ˆà¸­à¸¥à¸šà¸„à¸µà¸¢à¹Œ; à¸¥à¸”à¹‚à¸„à¸§à¸•à¸²à¹„à¸”à¹‰à¹à¸•à¹ˆà¹„à¸¡à¹ˆà¸¥à¸š used; à¸£à¹‰à¸²à¸™à¸—à¸µà¹ˆà¸–à¸¹à¸à¸£à¸°à¸‡à¸±à¸š login à¹„à¸”à¹‰à¹à¸„à¹ˆà¸«à¸™à¹‰à¸²à¹à¸ˆà¹‰à¸‡à¸£à¸°à¸‡à¸±à¸š (me) à¹à¸•à¹ˆ API à¸„à¸µà¸¢à¹Œ/à¸ªà¸£à¹‰à¸²à¸‡à¸„à¸µà¸¢à¹Œà¸•à¸­à¸š 403; à¸„à¸µà¸¢à¹Œà¹€à¸”à¸´à¸¡à¸¢à¸±à¸‡à¹ƒà¸Šà¹‰à¹„à¸”à¹‰à¸ˆà¸™à¸à¸§à¹ˆà¸²à¹à¸¡à¹ˆà¸ˆà¸°à¸à¸” "à¸£à¸°à¸‡à¸±à¸šà¸„à¸µà¸¢à¹Œà¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”"
+- Login cookie: `pb_reseller_session` HMAC-SHA256 HttpOnly à¸­à¸²à¸¢à¸¸ 7 à¸§à¸±à¸™; PKCE state/verifier à¹€à¸à¹‡à¸š cookie à¸­à¸²à¸¢à¸¸ 10 à¸™à¸²à¸—à¸µ; routes: `GET /reseller/auth/start`, `GET /reseller/auth/callback`, `POST /reseller/auth/logout`
+- à¹‚à¸„à¸§à¸•à¸²à¸•à¹ˆà¸­à¹€à¸à¸¡/à¹à¸žà¸¥à¸•à¸Ÿà¸­à¸£à¹Œà¸¡: `shootingpoint`, `sfgo`, `pbmobile`, `sdplus` Ã— `pc`, `mobile` (APK), `ios`
+- iOS à¹€à¸›à¹‡à¸™à¹à¸žà¸¥à¸•à¸Ÿà¸­à¸£à¹Œà¸¡à¸—à¸µà¹ˆ 3 à¹à¸¢à¸à¸ˆà¸²à¸ mobile à¹à¸¥à¹‰à¸§ (normalizePlatform: ios/ipa -> ios, mobile/android/apk -> mobile); auto-update PC/APK à¹„à¸¡à¹ˆà¹ƒà¸«à¹‰à¸à¸±à¸šà¸„à¸µà¸¢à¹Œ iOS
 
-## 9. หมายเหตุเครื่องมือ (2026-12-22)
+## 9. à¸«à¸¡à¸²à¸¢à¹€à¸«à¸•à¸¸à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸¡à¸·à¸­ (2026-12-22)
 
-- `tools.shell` (PowerShell) มีปัญหา spawn error 740 "requires elevation" ในเซสชันนี้ — ใช้ Cloudflare API ผ่าน OAuth token ใน `%APPDATA%\xdg.config\.wrangler\config\default.toml` (refresh ผ่าน `https://dash.cloudflare.com/oauth2/token` client_id `54d11594-84e4-41aa-b438-e81b8fa78ee7`) อัปโหลด Worker แบบ multipart `PUT /client/v4/accounts/{acc}/workers/scripts/pb-license-server` และ D1 query ผ่าน `POST /client/v4/accounts/{acc}/d1/database/{db}/query`; Supabase DDL ผ่าน Supabase MCP project `rivufpvxrfjfhsyamiet`
+- `tools.shell` (PowerShell) à¸¡à¸µà¸›à¸±à¸à¸«à¸² spawn error 740 "requires elevation" à¹ƒà¸™à¹€à¸‹à¸ªà¸Šà¸±à¸™à¸™à¸µà¹‰ â€” à¹ƒà¸Šà¹‰ Cloudflare API à¸œà¹ˆà¸²à¸™ OAuth token à¹ƒà¸™ `%APPDATA%\xdg.config\.wrangler\config\default.toml` (refresh à¸œà¹ˆà¸²à¸™ `https://dash.cloudflare.com/oauth2/token` client_id `54d11594-84e4-41aa-b438-e81b8fa78ee7`) à¸­à¸±à¸›à¹‚à¸«à¸¥à¸” Worker à¹à¸šà¸š multipart `PUT /client/v4/accounts/{acc}/workers/scripts/pb-license-server` à¹à¸¥à¸° D1 query à¸œà¹ˆà¸²à¸™ `POST /client/v4/accounts/{acc}/d1/database/{db}/query`; Supabase DDL à¸œà¹ˆà¸²à¸™ Supabase MCP project `rivufpvxrfjfhsyamiet`
 
 
 
@@ -205,7 +205,7 @@ it live with no rebuild).
   updated to policy-driven `*bundle/*.js*` + generic FileRe; v0.8.54 tested
   live (slotCore-BR0xPf0R, 6 patches, no block). NoRecoil/NoSpread restored
   full 100% in PC v0.8.55 (guard `recoil-tamper` reads weapon `recV` via
-  `onRecoil`; `AssistJs` leaves `recV`/`kick` natural — only camera look,
+  `onRecoil`; `AssistJs` leaves `recV`/`kick` natural â€” only camera look,
   `recoilPitch` shadow and `xhPrev` spread scaled); live recoil test pending.
   `ReaderPayload`/`--inject` stay compiled out of LEGACY_DEFAULT customer builds
   (`PBStealth/README.md` Guard safety changes). `payload:pc:latest` uploaded
@@ -222,7 +222,7 @@ it live with no rebuild).
   `admin.html` via `node sync-ui.js`; dashboard recent activity also carries
   platform badge + game badge). Previous `12c2b12a-...` added lockdown/live/logs.
 - Lockdown: KV `lockdown:state` = `{locked,message,updated_at,updated_by}`.
-  Admin UI dashboard card (🔒 ควบคุมระบบ) -> `GET/POST /api/admin/lockdown`
+  Admin UI dashboard card (ðŸ”’ à¸„à¸§à¸šà¸„à¸¸à¸¡à¸£à¸°à¸šà¸š) -> `GET/POST /api/admin/lockdown`
   (x-admin-key). Public `GET /api/v1/lockdown` returns current state.
   While locked: `/api/v1/activate`, `/api/v1/heartbeat`, `/api/v1/payload`
   return HTTP 423 `{ok:false,reason:"lockdown",message}`. Clients show message
@@ -230,7 +230,7 @@ it live with no rebuild).
   exits on mid-play heartbeat; Host/CLI launcher shows server message on 423.
 - Live users: KV `live:<KEY>` TTL 240s written by activate/heartbeat/payload
   with key, hwid, platform, game, client, app_version, ip, action, last_seen.
-  Admin dashboard card `👥 ผู้ใช้ที่กำลังใช้งานตอนนี้ (Live)` polls
+  Admin dashboard card `ðŸ‘¥ à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰à¸—à¸µà¹ˆà¸à¸³à¸¥à¸±à¸‡à¹ƒà¸Šà¹‰à¸‡à¸²à¸™à¸•à¸­à¸™à¸™à¸µà¹‰ (Live)` polls
   `GET /api/admin/live` every 15s.
 - Platform logs: activate/heartbeat/payload platform is taken from the incoming
   client request (`body.platform`, client, UA fallback), not the key's bound
@@ -243,6 +243,13 @@ auto guard, lockdown 423 message, platform/version reporting, offensive
 defaults off + one-time `guardSafeDefaults` migration, `pb.remotes` fallback
 removed, neutral assist-drag DOM ids; payload `payload:android:latest` sha
 `8d9feef2...ffaec6`).
+- Done source: iOS pro `PBStealthIOS` guard policy/prelude/GameViewController
+generic `slotCore-*`, signed auto guard on rename/mismatch, 60s heartbeat +
+lockdown kick with server message, AssetVault 423 message + client/app_version;
+`payload:ios:latest` updated SHA `61b42123...c5443` (105,870 B, read-back
+verified).
 - Pending: Android marcro APK rebuild (`payload:android_macro:latest` already
-  updated source); iOS pro/marcro IPA rebuilds (macOS/Xcode required); live
-  admin toggle + live list smoke test still to verify in browser.
+  updated source); iOS pro IPA rebuild on macOS/Xcode (Swift changes need
+  rebuild); iOS marcro IPA rebuild; live admin toggle + live list smoke test
+  still to verify in browser.
+
