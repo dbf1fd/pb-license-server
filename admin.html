@@ -2098,6 +2098,28 @@ img, svg, video, canvas { max-width: 100%; }
             <button id="btnBulkClear" class="btn ghost xs">ล้างที่เลือก</button>
             <span class="sub">จะแจ้งเตือนเจ้าของแต่ละคีย์ทาง Discord DM</span>
           </div>
+          <div id="extendTargetBar" style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap">
+            <span class="sub">⏱ เพิ่มเวลาตามเกม &amp; แพลตฟอร์มที่ผูกกับคีย์:</span>
+            <select id="extTargetGame" aria-label="เกมเป้าหมาย">
+              <option value="all">ทุกเกม</option>
+              <option value="shootingpoint">ShootingPoint</option>
+              <option value="sfgo">Special Force GO</option>
+              <option value="pbmobile">PBMobile</option>
+              <option value="sdplus">SDPLUS (SF Plus)</option>
+            </select>
+            <select id="extTargetPlatform" aria-label="แพลตฟอร์มเป้าหมาย">
+              <option value="all">ทุกแพลตฟอร์ม</option>
+              <option value="pc">PC (Windows)</option>
+              <option value="mobile">Mobile (Android APK)</option>
+              <option value="ios">iOS (IPA)</option>
+              <option value="android_macro">APK มาโคร</option>
+              <option value="ios_macro">iOS มาโคร</option>
+            </select>
+            <input id="extTargetTime" value="3h" placeholder="3h / 1d" style="width:84px" aria-label="เวลาเพิ่ม" />
+            <label class="sub" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="extTargetNotify" /> แจ้งเตือน DM เจ้าของ</label>
+            <button id="btnExtendTarget" class="btn primary xs">⏱ เพิ่มเวลาตามเงื่อนไข</button>
+            <span class="sub">รวมคีย์หมดอายุ/ยังไม่หมด · คีย์ไม่ระบุแพลตฟอร์ม = ทุกแพลตฟอร์ม</span>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -3777,20 +3799,45 @@ img, svg, video, canvas { max-width: 100%; }
     document.querySelectorAll('#keysBody .key-sel').forEach((cb) => { cb.checked = false; });
     syncBulkKeyBar();
   });
+  function parseAddDuration(raw) {
+    const s = String(raw || '').trim().toLowerCase();
+    let days = 0, hours = 0;
+    if (s.endsWith('h')) hours = Number(s.slice(0, -1));
+    else if (s.endsWith('d')) days = Number(s.slice(0, -1));
+    else days = Number(s);
+    if ((!days && !hours) || days < 0 || hours < 0 || !Number.isFinite(days) || !Number.isFinite(hours)) return null;
+    return { days, hours };
+  }
+  $('btnExtendTarget').addEventListener('click', async () => {
+    const game = $('extTargetGame').value;
+    const platform = $('extTargetPlatform').value;
+    const dur = parseAddDuration($('extTargetTime').value);
+    if (!dur) { showToast('รูปแบบเวลาไม่ถูกต้อง (ตัวอย่าง: 3h, 12h, 7d)', true); return; }
+    const gameTxt = game === 'all' ? 'ทุกเกม' : gameMeta(game).label;
+    const platTxt = platform === 'all' ? 'ทุกแพลตฟอร์ม' : platText(platform);
+    const notify = !!$('extTargetNotify').checked;
+    const deltaTxt = (dur.days ? dur.days + ' วัน ' : '') + (dur.hours ? dur.hours + ' ชม.' : '');
+    if (!confirm('เพิ่มเวลา +' + deltaTxt.trim() + ' ให้คีย์ที่ผูก ' + gameTxt + ' · ' + platTxt + '\nรวมคีย์ที่หมดอายุแล้วและยังไม่หมด' + (notify ? '\nส่ง DM แจ้งเจ้าของคีย์ด้วย' : '') + ' ?')) return;
+    setLoading(true, 'กำลังเพิ่มเวลาตามเงื่อนไข...');
+    try {
+      const r = await api('/api/admin/keys/extend-by-filter', { method: 'POST', body: JSON.stringify({ game, platform, days: dur.days, hours: dur.hours, notify }) });
+      await Promise.all([loadKeys(), loadLogs()]);
+      showToast('เพิ่มเวลาแล้ว ' + (r.changed || 0) + ' คีย์ (' + gameTxt + ' · ' + platTxt + ')' + (notify ? ' · แจ้งเตือน ' + (r.notified || 0) : ''));
+    } catch (e) {
+      showToast('เพิ่มเวลาไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  });
   $('btnBulkExtend').addEventListener('click', async () => {
     const keys = [...selectedKeys];
     if (!keys.length) return;
     const raw = prompt('เพิ่มเวลาให้ ' + keys.length + ' คีย์ที่เลือก (เช่น 3h, 12h, 7d, 30):', '3h');
     if (!raw) return;
-    const s = raw.trim().toLowerCase();
-    let days = 0, hours = 0;
-    if (s.endsWith('h')) hours = Number(s.slice(0, -1));
-    else if (s.endsWith('d')) days = Number(s.slice(0, -1));
-    else days = Number(s);
-    if ((!days && !hours) || days < 0 || hours < 0 || !Number.isFinite(days) || !Number.isFinite(hours)) {
+    const dur = parseAddDuration(raw);
+    if (!dur) {
       showToast('รูปแบบไม่ถูกต้อง (ตัวอย่าง: 3h, 12h, 7d, 30)', true);
       return;
     }
+    const days = dur.days, hours = dur.hours;
     if (keys.length > 10 && !confirm('เลือกไว้ ' + keys.length + ' คีย์ จะส่งเป็นชุดละ 5 คีย์ — ดำเนินการต่อ?')) return;
     const chunks = [];
     for (let i = 0; i < keys.length; i += 5) chunks.push(keys.slice(i, i + 5));
