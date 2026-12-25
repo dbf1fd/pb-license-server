@@ -1866,6 +1866,32 @@ img, svg, video, canvas { max-width: 100%; }
           <button type="button" class="quick-btn" data-quick-tab="logs">บันทึก</button>
         </div>
         <div class="dash">
+          <div class="card c12" id="lockdownCard">
+            <div class="card-head">
+              <h2>🔒 ควบคุมระบบ (Lockdown)</h2>
+              <span class="hint" id="lockdownStateHint">-</span>
+            </div>
+            <div class="card-body">
+              <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
+                <span id="lockdownBadge" class="badge">-</span>
+                <input id="lockdownMsg" placeholder="ข้อความแจ้งลูกค้า เช่น เกมอัปเดต ระบบปิดชั่วคราว" style="flex:1;min-width:240px" />
+                <button id="btnLockdownOn" class="btn xs" type="button" style="background:#dc2626;border-color:#dc2626;color:#fff">ปิดระบบ</button>
+                <button id="btnLockdownOff" class="btn primary xs" type="button">เปิดระบบให้เล่น</button>
+                <button id="btnLockdownReload" class="btn ghost xs" type="button">รีเฟรช</button>
+              </div>
+              <div id="lockdownMeta" class="sub" style="margin-top:6px"></div>
+            </div>
+          </div>
+          <div class="card c12" id="liveUsersCard">
+            <div class="card-head">
+              <h2>👥 ผู้ใช้ที่กำลังใช้งานตอนนี้ (Live)</h2>
+              <div class="row">
+                <span class="hint" id="liveUsersHint">-</span>
+                <button id="btnLiveReload" class="btn ghost xs" type="button">โหลดใหม่</button>
+              </div>
+            </div>
+            <div class="card-body"><div id="liveUsersList" class="dash-list"></div></div>
+          </div>
           <div class="card c5">
             <div class="card-head"><h2>คีย์ที่ใช้งานอยู่ตอนนี้</h2><span class="hint" id="dashUpdated">-</span></div>
             <div class="card-body">
@@ -2156,7 +2182,7 @@ img, svg, video, canvas { max-width: 100%; }
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>เวลา</th><th>โปรแกรม</th><th>การกระทำ</th><th>คีย์</th><th>ลูกค้า</th><th>HWID</th><th>IP</th><th>รายละเอียด</th></tr></thead>
+              <thead><tr><th>เวลา</th><th>โปรแกรม</th><th>แพลตฟอร์ม</th><th>การกระทำ</th><th>คีย์</th><th>ลูกค้า</th><th>HWID</th><th>IP</th><th>รายละเอียด</th></tr></thead>
               <tbody id="logsBody"></tbody>
             </table>
           </div>
@@ -2986,6 +3012,7 @@ img, svg, video, canvas { max-width: 100%; }
   // ---------- auth ----------
   function lockDashboard(errMsg = '') {
     clearInterval(dashTimer);
+    clearInterval(liveTimer);
     activeKey = '';
     allKeys = [];
     sessionStorage.removeItem('pb_admin_key');
@@ -3006,14 +3033,16 @@ img, svg, video, canvas { max-width: 100%; }
     $('loginErr').textContent = '';
     setLoading(true, 'กำลังตรวจสอบ Admin Key...');
     try {
-      await Promise.all([loadKeys(), loadLogs(), loadReleases(), loadDownloadLinks(), loadPanelConfig(), loadTexts()]);
+      await Promise.all([loadKeys(), loadLogs(), loadReleases(), loadDownloadLinks(), loadPanelConfig(), loadTexts(), loadLockdown(), loadLiveUsers()]);
       loadHwidRequests();
       sessionStorage.setItem('pb_admin_key', activeKey);
       $('loginGate').classList.add('hidden');
       $('dashboard').classList.remove('hidden');
       loadDashboard();
       clearInterval(dashTimer);
-      dashTimer = setInterval(() => { if (!$('viewDash').classList.contains('hidden') && !document.hidden) loadDashboard(); }, 60000);
+      clearInterval(liveTimer);
+      dashTimer = setInterval(() => { if (!$('viewDash').classList.contains('hidden') && !document.hidden) { loadDashboard(); loadLockdown(); } }, 60000);
+      liveTimer = setInterval(() => { if (!$('viewDash').classList.contains('hidden') && !document.hidden) loadLiveUsers(); }, 15000);
     } catch (e) {
       if (e.message !== 'unauthorized') lockDashboard('[ERR] เชื่อมต่อไม่สำเร็จ: ' + e.message);
     } finally {
@@ -3061,6 +3090,60 @@ img, svg, video, canvas { max-width: 100%; }
     } finally { setLoading(false); }
   });
 
+  async function loadLockdown() {
+    try {
+      const data = await api('/api/admin/lockdown');
+      const l = data.lockdown || {};
+      const locked = !!l.locked;
+      const badge = $('lockdownBadge');
+      if (badge) {
+        badge.textContent = locked ? 'ปิดระบบอยู่' : 'เปิดให้เล่นปกติ';
+        badge.className = 'badge ' + (locked ? 'revoked' : 'active');
+        badge.style.background = locked ? '#dc2626' : '#16a34a';
+        badge.style.color = '#fff';
+        badge.style.borderColor = 'transparent';
+      }
+      const msgEl = $('lockdownMsg');
+      if (msgEl && document.activeElement !== msgEl) msgEl.value = l.message || '';
+      if ($('lockdownStateHint')) $('lockdownStateHint').textContent = locked ? 'LOCKDOWN · ปิดรับการใช้งาน' : 'OPEN · เปิดใช้งานปกติ';
+      if ($('lockdownMeta')) $('lockdownMeta').textContent = l.updated_at ? ('แก้ไขล่าสุด ' + fmtTs(l.updated_at) + (l.updated_by ? ' โดย ' + l.updated_by : '')) : 'ยังไม่มีการตั้งค่า lockdown';
+    } catch (e) {
+      if ($('lockdownMeta')) $('lockdownMeta').textContent = 'โหลดสถานะไม่สำเร็จ: ' + e.message;
+    }
+  }
+  async function saveLockdown(locked) {
+    const msg = (($('lockdownMsg') && $('lockdownMsg').value) || '').trim();
+    if (locked && !confirm('ยืนยันปิดระบบทั้งหมด?\nลูกค้าทุกคนจะถูกตัดการใช้งานทันที (heartbeat ถัดไป) จนกว่าจะกดเปิดระบบ')) return;
+    setLoading(true, locked ? 'กำลังปิดระบบ...' : 'กำลังเปิดระบบ...');
+    try {
+      const r = await api('/api/admin/lockdown', { method: 'POST', body: JSON.stringify({ locked, message: msg }) });
+      await loadLockdown();
+      showToast(r.lockdown && r.lockdown.locked ? 'ปิดระบบแล้ว (LOCKDOWN)' : 'เปิดระบบให้เล่นแล้ว');
+    } catch (e) {
+      showToast('เปลี่ยนสถานะไม่สำเร็จ: ' + (REASON_TH[e.message] || e.message), true);
+    } finally { setLoading(false); }
+  }
+  async function loadLiveUsers() {
+    try {
+      const data = await api('/api/admin/live');
+      const list = data.sessions || [];
+      if ($('liveUsersHint')) $('liveUsersHint').textContent = list.length ? (list.length + ' คนกำลังใช้งาน · อัปเดต ' + fmtTs(data.now || Math.floor(Date.now() / 1000))) : 'ไม่มีผู้ใช้ที่กำลังใช้งานตอนนี้';
+      const el = $('liveUsersList');
+      if (!el) return;
+      el.innerHTML = list.length ? list.map((r) => `
+        <div class="dash-row">
+          <div class="dr-main">
+            <span class="mono">${esc(r.key || '-')}</span>
+            <span class="badge" style="margin-left:6px">${r.platform ? esc(platText(r.platform)) : 'ไม่ระบุ'}</span>
+            <div class="dr-sub">${esc(gameMeta(r.game || 'shootingpoint').label)} · ${esc(r.client || 'unknown')}${r.app_version ? ' v' + esc(r.app_version) : ''} · ${esc(r.action || 'heartbeat')}</div>
+          </div>
+          <div class="dr-val">${esc(r.ip || '-')}<div class="dr-sub">${fmtTs(r.last_seen)}</div></div>
+        </div>`).join('') : '<div class="sub">ยังไม่มีผู้ใช้ที่กำลังใช้งาน</div>';
+    } catch (e) {
+      if ($('liveUsersHint')) $('liveUsersHint').textContent = 'โหลดรายชื่อไม่สำเร็จ: ' + e.message;
+    }
+  }
+
   async function loadLogs() {
     const data = await api('/api/admin/logs?limit=50');
     const logs = data.logs || [];
@@ -3069,6 +3152,7 @@ img, svg, video, canvas { max-width: 100%; }
         <tr>
           <td class="muted">${fmtTs(l.ts)}</td>
           <td>${l.game ? gameBadge(l.game) + ' <span class="muted">' + esc(gameMeta(l.game).label) + '</span>' : '<span class="muted">-</span>'}</td>
+          <td>${l.platform ? '<span class="badge">' + esc(platText(l.platform)) + '</span>' : '<span class="muted">-</span>'}</td>
           <td>${ACTION_TH[l.action] || esc(l.action)}</td>
           <td class="mono">${esc(l.key_code || '-')}</td>
           <td>${l.discord_id ? customerChip({ discord_id: l.discord_id, discord_username: l.discord_username, discord_display_name: l.discord_display_name, discord_avatar: l.discord_avatar }, true) : '<span class="muted">-</span>'}</td>
@@ -3076,7 +3160,7 @@ img, svg, video, canvas { max-width: 100%; }
           <td class="mono muted">${esc(l.ip || '-')}</td>
           <td class="muted">${esc(logDetailText(l.detail || '-'))}</td>
         </tr>`).join('')
-      : '<tr><td colspan="8" class="empty">-- ยังไม่มีประวัติการใช้งาน --</td></tr>';
+      : '<tr><td colspan="9" class="empty">-- ยังไม่มีประวัติการใช้งาน --</td></tr>';
   }
 
   async function loadReleases() { /* removed old pb-native version UI */ }
@@ -4071,6 +4155,7 @@ img, svg, video, canvas { max-width: 100%; }
 
   // ---------- dashboard ----------
   let dashTimer = null;
+  let liveTimer = null;
   let dashRange = 7;
   function barChart(el, data, labelFn) {
     const max = Math.max(1, ...data.map((d) => d.c));
@@ -4394,7 +4479,7 @@ img, svg, video, canvas { max-width: 100%; }
     }
   }
 
-  $('btnDashReload').addEventListener('click', () => { loadDashboard(); showToast('อัปเดตแดชบอร์ดแล้ว'); });
+  $('btnDashReload').addEventListener('click', () => { loadDashboard(); loadLockdown(); loadLiveUsers(); showToast('อัปเดตแดชบอร์ดแล้ว'); });
 
   $('dashRange').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-days]');
@@ -5717,7 +5802,7 @@ img, svg, video, canvas { max-width: 100%; }
   $('btnRefreshAll').addEventListener('click', async () => {
     setLoading(true, 'กำลังรีเฟรชข้อมูลทั้งหมด...');
     try {
-      await Promise.all([loadKeys(), loadLogs(), loadReleases(), loadDownloadLinks(), loadPanelConfig(), loadTexts(currentTextKey), loadDashboard(), loadBoard()]);
+      await Promise.all([loadKeys(), loadLogs(), loadReleases(), loadDownloadLinks(), loadPanelConfig(), loadTexts(currentTextKey), loadDashboard(), loadBoard(), loadLockdown(), loadLiveUsers()]);
       showToast('อัปเดตข้อมูลแล้ว');
     } finally { setLoading(false); }
   });
@@ -5725,6 +5810,18 @@ img, svg, video, canvas { max-width: 100%; }
   $('btnReloadLogs').addEventListener('click', async () => {
     setLoading(true, 'กำลังโหลดบันทึก...');
     try { await loadLogs(); showToast('โหลดบันทึกใหม่แล้ว'); }
+    finally { setLoading(false); }
+  });
+  $('btnLockdownOn').addEventListener('click', () => saveLockdown(true));
+  $('btnLockdownOff').addEventListener('click', () => saveLockdown(false));
+  $('btnLockdownReload').addEventListener('click', async () => {
+    setLoading(true, 'กำลังโหลดสถานะ lockdown...');
+    try { await loadLockdown(); showToast('โหลดสถานะ lockdown แล้ว'); }
+    finally { setLoading(false); }
+  });
+  $('btnLiveReload').addEventListener('click', async () => {
+    setLoading(true, 'กำลังโหลดผู้ใช้ที่กำลังใช้งาน...');
+    try { await loadLiveUsers(); showToast('โหลดรายชื่อผู้ใช้แล้ว'); }
     finally { setLoading(false); }
   });
 

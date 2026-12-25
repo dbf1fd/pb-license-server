@@ -208,10 +208,35 @@ it live with no rebuild).
   `onRecoil`; `AssistJs` leaves `recV`/`kick` natural — only camera look,
   `recoilPitch` shadow and `xhPrev` spread scaled); live recoil test pending.
   `ReaderPayload`/`--inject` stay compiled out of LEGACY_DEFAULT customer builds
-  (`PBStealth/README.md` Guard safety changes). `payload:pc:latest` not uploaded
-  yet.
+  (`PBStealth/README.md` Guard safety changes). `payload:pc:latest` uploaded
+  2026-12-25: v0.8.55 then v0.8.56 (`4712b5c4...b04fbbc`, read-back verified).
 - Live payload note: `payload-macro` default pin `slotCore-CugpYYeR.js` is
   fallback only; intercepts active policy file (current live `slotCore-BR0xPf0R.js`)
   so the existing KV payload already follows rotations. Update the default pin
   on the next payload rebuild.
 - Full runbook: `C:\Users\YoruDekD\Documents\PB-old-checkpoint1\docs\GUARD_UPDATE_2026-12-25.md`.
+
+## 11. Admin lockdown / live users / platform logs (2026-12-25)
+
+- Worker deploy `12c2b12a-4c7a-4638-bd10-1333b6d5a9cb` (UI synced from
+  `admin.html` via `node sync-ui.js`).
+- Lockdown: KV `lockdown:state` = `{locked,message,updated_at,updated_by}`.
+  Admin UI dashboard card (🔒 ควบคุมระบบ) -> `GET/POST /api/admin/lockdown`
+  (x-admin-key). Public `GET /api/v1/lockdown` returns current state.
+  While locked: `/api/v1/activate`, `/api/v1/heartbeat`, `/api/v1/payload`
+  return HTTP 423 `{ok:false,reason:"lockdown",message}`. Clients show message
+  and cannot enter/continue; PC v0.8.56 shows NoticeForm + closes browser +
+  exits on mid-play heartbeat; Host/CLI launcher shows server message on 423.
+- Live users: KV `live:<KEY>` TTL 240s written by activate/heartbeat/payload
+  with key, hwid, platform, game, client, app_version, ip, action, last_seen.
+  Admin dashboard card `👥 ผู้ใช้ที่กำลังใช้งานตอนนี้ (Live)` polls
+  `GET /api/admin/live` every 15s.
+- Platform logs: activate/heartbeat/payload platform is taken from the incoming
+  client request (`body.platform`, client, UA fallback), not the key's bound
+  platform. `/api/admin/logs` returns `platform`; Logs table has platform column.
+- PC v0.8.56 artifacts + payload: `PBStealth/README.md` build section;
+  `payload:pc:latest` = `4712b5c4de107a4afe66b719af1f8f1ef8252fbfe66e18afb9fee0b23104fbbc`
+  (read-back verified).
+- Pending: Android pro/marcro + iOS pro/marcro source updated for platform
+  reporting/lockdown message; APK/IPA rebuilds pending. Live smoke test admin
+  toggle + live list still to verify in browser.
