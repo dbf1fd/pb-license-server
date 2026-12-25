@@ -238,9 +238,11 @@ it live with no rebuild).
 - PC v0.8.56 artifacts + payload: `PBStealth/README.md` build section;
   `payload:pc:latest` = `4712b5c4de107a4afe66b719af1f8f1ef8252fbfe66e18afb9fee0b23104fbbc`
   (read-back verified).
-- Done: Android pro `PBStealthGecko` v0.3.40 rebuilt (prefix-agnostic slotCore
-auto guard, lockdown 423 message in payload fetch, platform/version reporting,
-payload `payload:android:latest` sha `5a10c9c7...0db7ad`).
+- Done: Android pro `PBStealthGecko` v0.3.41 rebuilt (prefix-agnostic slotCore
+auto guard, lockdown 423 message, platform/version reporting, offensive
+defaults off + one-time `guardSafeDefaults` migration, `pb.remotes` fallback
+removed, neutral assist-drag DOM ids; payload `payload:android:latest` sha
+`8d9feef2...ffaec6`).
 - Pending: Android marcro APK rebuild (`payload:android_macro:latest` already
   updated source); iOS pro/marcro IPA rebuilds (macOS/Xcode required); live
   admin toggle + live list smoke test still to verify in browser.
