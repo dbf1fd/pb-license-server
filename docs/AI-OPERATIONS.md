@@ -218,8 +218,9 @@ it live with no rebuild).
 
 ## 11. Admin lockdown / live users / platform logs (2026-12-25)
 
-- Worker deploy `12c2b12a-4c7a-4638-bd10-1333b6d5a9cb` (UI synced from
-  `admin.html` via `node sync-ui.js`).
+- Worker deploy `1da72a65-0c96-4c2e-a485-07bbbfa99911` (UI synced from
+  `admin.html` via `node sync-ui.js`; dashboard recent activity also carries
+  platform badge + game badge). Previous `12c2b12a-...` added lockdown/live/logs.
 - Lockdown: KV `lockdown:state` = `{locked,message,updated_at,updated_by}`.
   Admin UI dashboard card (🔒 ควบคุมระบบ) -> `GET/POST /api/admin/lockdown`
   (x-admin-key). Public `GET /api/v1/lockdown` returns current state.
@@ -237,6 +238,9 @@ it live with no rebuild).
 - PC v0.8.56 artifacts + payload: `PBStealth/README.md` build section;
   `payload:pc:latest` = `4712b5c4de107a4afe66b719af1f8f1ef8252fbfe66e18afb9fee0b23104fbbc`
   (read-back verified).
-- Pending: Android pro/marcro + iOS pro/marcro source updated for platform
-  reporting/lockdown message; APK/IPA rebuilds pending. Live smoke test admin
-  toggle + live list still to verify in browser.
+- Done: Android pro `PBStealthGecko` v0.3.40 rebuilt (prefix-agnostic slotCore
+auto guard, lockdown 423 message in payload fetch, platform/version reporting,
+payload `payload:android:latest` sha `5a10c9c7...0db7ad`).
+- Pending: Android marcro APK rebuild (`payload:android_macro:latest` already
+  updated source); iOS pro/marcro IPA rebuilds (macOS/Xcode required); live
+  admin toggle + live list smoke test still to verify in browser.

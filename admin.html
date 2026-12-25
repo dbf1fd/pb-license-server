@@ -4470,7 +4470,7 @@ img, svg, video, canvas { max-width: 100%; }
       $('dashRecent').innerHTML = recent.length
         ? recent.map((r) => `
           <div class="dash-row">
-            <div class="dr-main"><span class="mono">${esc(r.key_code || '-')}</span> · ${esc(ACTION_TH[r.action] || r.action)}<div class="dr-sub">${esc(r.detail || '')}</div></div>
+            <div class="dr-main"><span class="mono">${esc(r.key_code || '-')}</span> · ${esc(ACTION_TH[r.action] || r.action)} ${r.game ? gameBadge(r.game) : ''} <span class="badge" style="margin-left:4px">${r.platform ? esc(platText(r.platform)) : 'ไม่ระบุ'}</span><div class="dr-sub">${esc(r.detail || '')}</div></div>
             <div class="dr-val sub">${fmtTs(r.ts)}</div>
           </div>`).join('')
         : '<div class="sub">ยังไม่มีบันทึก</div>';
