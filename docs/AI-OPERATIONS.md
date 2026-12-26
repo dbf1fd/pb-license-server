@@ -243,6 +243,15 @@ auto guard, lockdown 423 message, platform/version reporting, offensive
 defaults off + one-time `guardSafeDefaults` migration, `pb.remotes` fallback
 removed, neutral assist-drag DOM ids; payload `payload:android:latest` sha
 `8d9feef2...ffaec6`).
+- Done: Android pro `PBStealthGecko` **v0.3.42** (2026-12-25) — guard-load race
+  fixed (unknown `/bundle/*.js` held max 1500 ms for signed policy before patch
+  or passthrough), blocked guard gate reloads once per policy seq, Toast for
+  `guardSafeDefaults` migration, Chrome-Android UA override on main + Discord
+  overlay sessions; APK ARM `versionCode 110` SHA-256 `a50cc9de...57a87ff4`,
+  emu `111` SHA-256 `c6473fc3...43f7b6` (`dist\PBStealthGecko-v0.3.42*-*.apk`,
+  v2+v3, zipalign `-P 16`); payload `payload:android:latest` updated 97,668 B
+  sha256 `fb9d88ae1d68c1ae48e81ce89341765a2c87323afe010169b8473f5f436740cb`
+  (read-back verified). Not device-tested.
 - Done source: iOS pro `PBStealthIOS` guard policy/prelude/GameViewController
 generic `slotCore-*`, signed auto guard on rename/mismatch, 60s heartbeat +
 lockdown kick with server message, AssetVault 423 message + client/app_version;

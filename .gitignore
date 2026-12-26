@@ -21,3 +21,4 @@ admin-app/publish/
 # payload-macro build cache
 payload-macro/build/
 
+.wrangler-check/

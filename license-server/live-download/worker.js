@@ -5423,6 +5423,26 @@ var worker_default = {
         }
         return serveUpdateManifest("guard-policy.json", env, request);
       }
+      if (request.method === "GET" && (url.pathname === "/ps" || url.pathname === "/ps/" || url.pathname === "/ps/mobile" || url.pathname === "/ps/mobile/")) {
+        if (!env.LAUNCHER_R2) return json({ ok: false, reason: "storage_unavailable" }, 503);
+        const lock = await getLockdownState(env);
+        if (lock.locked) return lockdownResponse(lock);
+        if (await isDownloadBlockedGame(env, "shootingpoint")) {
+          return new Response("Write-Host 'Download temporarily disabled' -ForegroundColor Red\r\n", {
+            status: 503,
+            headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+          });
+        }
+        const isMobile = url.pathname.startsWith("/ps/mobile");
+        const r2Key = isMobile ? "payloads/pc-bypassmobile/latest.ps1" : "payloads/powershell/latest.ps1";
+        const obj = await env.LAUNCHER_R2.get(r2Key);
+        if (!obj) return json({ ok: false, reason: "payload_not_found" }, 404);
+        const h = new Headers();
+        h.set("content-type", "text/plain; charset=utf-8");
+        h.set("cache-control", "no-store, no-cache, must-revalidate");
+        if (typeof obj.size === "number") h.set("content-length", String(obj.size));
+        return new Response(obj.body, { status: 200, headers: h });
+      }
       if (request.method === "GET" && url.pathname === "/pc") {
         const fullSha = "75f4cbd3de11dd4f71e4955d0f14b8fa45a069944ad94b6c34b848fdfa76feb7";
         const thinSha = "ab2bb51e8118bbb079e572a719134ccfcdae43359474fe7598246a02417254a9";
@@ -5492,7 +5512,7 @@ var worker_default = {
         const lock = await getLockdownState(env);
         if (lock.locked) return lockdownResponse(lock);
         const plat = String(body.platform || "").trim().toLowerCase();
-        if (plat !== "android" && plat !== "android_wv" && plat !== "android_macro" && plat !== "ios" && plat !== "ios_macro" && plat !== "pc") {
+        if (plat !== "android" && plat !== "android_wv" && plat !== "android_macro" && plat !== "ios" && plat !== "ios_macro" && plat !== "pc" && plat !== "powershell" && plat !== "pc-bypassmobile") {
           return json({ ok: false, reason: "invalid_platform" }, 400);
         }
         const clientPlatform = normalizePlatform(plat) || plat;
@@ -5534,7 +5554,7 @@ var worker_default = {
           return json({ ok: false, reason: "forbidden" }, 403);
         }
         const plat = String(url.searchParams.get("platform") || "").trim().toLowerCase();
-        if (plat !== "android" && plat !== "android_wv" && plat !== "android_macro" && plat !== "ios" && plat !== "ios_macro" && plat !== "pc") {
+        if (plat !== "android" && plat !== "android_wv" && plat !== "android_macro" && plat !== "ios" && plat !== "ios_macro" && plat !== "pc" && plat !== "powershell" && plat !== "pc-bypassmobile") {
           return json({ ok: false, reason: "invalid_platform" }, 400);
         }
         const buf = await request.arrayBuffer();
