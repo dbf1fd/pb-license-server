@@ -716,7 +716,7 @@ function fpsUnlockStep(opts) {
         targetMs: 0, displayHz: 60, adaptMs: 0, nextAt: 0, lastCost: 0,
         fps: 0, fpsCount: 0, fpsStart: 0,
         nativeFps: 0, nativeCount: 0, nativeStart: 0, nativeLoop: false, boost: true,
-        vsyncMap: new Map(), vsyncNextAt: 0, nativeMax: 0
+        vsyncMap: new Map(), vsyncNextAt: 0, nativeMax: 0, nativeMap: new Map()
       };
       st.isGameFrame = function () {
         try { return !!window.__pb; } catch (eGF) { return false; }
@@ -726,14 +726,18 @@ function fpsUnlockStep(opts) {
         st.nativeLoop = true;
         var loop = function (ts) {
           try {
-            if (st.nativeCount === 0) st.nativeStart = ts;
-            st.nativeCount++;
-            var span = ts - st.nativeStart;
-            if (span >= 500) {
-              st.nativeFps = Math.round(st.nativeCount * 1000 / span);
-              if (st.nativeFps > st.nativeMax) st.nativeMax = st.nativeFps;
-              st.nativeCount = 0;
+            if (st.nativeCount === 0) {
               st.nativeStart = ts;
+              st.nativeCount = 1;
+            } else {
+              st.nativeCount++;
+              var span = ts - st.nativeStart;
+              if (span >= 500) {
+                st.nativeFps = Math.round((st.nativeCount - 1) * 1000 / span);
+                if (st.nativeFps > st.nativeMax) st.nativeMax = st.nativeFps;
+                st.nativeCount = 0;
+                st.nativeStart = ts;
+              }
             }
           } catch (eNM) {}
           try { st.nativeRaf.call(window, loop); } catch (eNM2) { st.nativeLoop = false; }
@@ -750,14 +754,36 @@ function fpsUnlockStep(opts) {
         st.timer = setTimeout(st.flush, wait);
       };
       st.tickFps = function (now) {
+        if (st.fpsStart === 0) { st.fpsStart = now; st.fpsCount = 0; return; }
         st.fpsCount++;
-        if (st.fpsStart === 0) { st.fpsStart = now; return; }
         var span = now - st.fpsStart;
         if (span >= 500) {
           st.fps = Math.round(st.fpsCount * 1000 / span);
           st.fpsCount = 0;
           st.fpsStart = now;
         }
+      };
+      // All window.rAF ids are synthetic and tracked so cancelAnimationFrame works in every mode.
+      // Native rAF callbacks (menu, native, skip fallback) are cancelled through nativeCaf.
+      st.scheduleNative = function (cb, countTick) {
+        var sid = st.nextId++;
+        var nid;
+        try {
+          nid = st.nativeRaf.call(window, function (ts) {
+            st.nativeMap.delete(sid);
+            if (countTick && st.active) st.tickFps(performance.now());
+            try { cb(ts); } catch (eNS) {}
+          });
+        } catch (eRN) {
+          st.nativeMap.delete(sid);
+          setTimeout(function () {
+            if (countTick && st.active) st.tickFps(performance.now());
+            try { cb(performance.now()); } catch (eNS2) {}
+          }, 0);
+          return sid;
+        }
+        st.nativeMap.set(sid, nid);
+        return sid;
       };
       // Native rAF is only trusted for vsync pacing when it has been observed near the
       // panel refresh rate. If Gecko caps native rAF (e.g. 60 on a 120Hz panel), keep the
@@ -767,12 +793,14 @@ function fpsUnlockStep(opts) {
         return (st.nativeMax || 0) >= Math.max(45, hz * 0.85);
       };
       st.vsyncMode = function () {
-        if (!st.nativeUsable()) return "timer";
+        if (typeof st.nativeRaf !== "function") return "timer";
         if (st.targetMs <= 0) return "native";
         var hz = st.displayHz > 0 ? st.displayHz : 60;
         var floorMs = 1000 / hz;
-        if (st.targetMs <= floorMs * 1.05) return "native";
-        return "skip";
+        // Only skip vsyncs when native rAF actually runs near the panel rate. A target above
+        // native rAF stays on native vsync (smooth, real FPS) instead of free-running timers.
+        if (st.targetMs > floorMs * 1.05 && st.nativeUsable()) return "skip";
+        return "native";
       };
       // Vsync-aligned frame skipping for fixed targets below display refresh (e.g. 60 on 120Hz):
       // delivers exactly every Nth vsync instead of free-running setTimeout jitter.
@@ -782,11 +810,7 @@ function fpsUnlockStep(opts) {
             if (!rec.active || !st.active) return;
             if (!st.isGameFrame() || st.vsyncMode() !== "skip") {
               st.vsyncMap.delete(id);
-              st.nativeRaf.call(window, function (ts2) {
-                if (!rec.active || !st.active) return;
-                st.tickFps(performance.now());
-                try { rec.cb(ts2); } catch (e) {}
-              });
+              st.scheduleNative(rec.cb, true);
               return;
             }
             var target = st.targetMs > 0 ? st.targetMs : (1000 / Math.max(30, st.displayHz || 60));
@@ -837,9 +861,9 @@ function fpsUnlockStep(opts) {
             if (cost * guardF > paced) paced = cost * guardF;
           }
           st.nextAt = start + paced;
-          st.fpsCount++;
-          if (st.fpsStart === 0) st.fpsStart = end;
+          if (st.fpsStart === 0) { st.fpsStart = end; st.fpsCount = 0; }
           else {
+            st.fpsCount++;
             var span = end - st.fpsStart;
             if (span >= 500) {
               st.fps = Math.round(st.fpsCount * 1000 / span);
@@ -855,16 +879,11 @@ function fpsUnlockStep(opts) {
         // Menu/lobby frames stay on native vsync rAF (no timer jitter); only the match
         // frame (has __pb) is paced by the unlock scheduler.
         if (!st.isGameFrame()) {
-          try { return st.nativeRaf.call(window, cb); } catch (eGF1) { return 0; }
+          return st.scheduleNative(cb, false);
         }
         var mode = st.vsyncMode();
         if (mode === "native") {
-          try {
-            return st.nativeRaf.call(window, function (ts) {
-              if (st.active) st.tickFps(performance.now());
-              try { cb(ts); } catch (e) {}
-            });
-          } catch (eNV) { return 0; }
+          return st.scheduleNative(cb, true);
         }
         if (mode === "skip") {
           var vid = st.nextId++;
@@ -880,6 +899,12 @@ function fpsUnlockStep(opts) {
       }.bind(null);
       st.caf = function (id) {
         try {
+          var nid = st.nativeMap.get(id);
+          if (nid !== undefined) {
+            st.nativeMap.delete(id);
+            try { st.nativeCaf.call(window, nid); } catch (eNC) {}
+            return;
+          }
           var rec = st.vsyncMap.get(id);
           if (rec) { rec.active = false; st.vsyncMap.delete(id); return; }
           st.queue.delete(id);
@@ -946,7 +971,7 @@ function fpsUnlockStep(opts) {
         }
       }
     }
-    return JSON.stringify({ ok: true, active: st.active, adaptive: st.targetMs === 0, targetMs: st.targetMs, displayHz: st.displayHz, boost: st.boost, costMs: Math.round(st.lastCost * 100) / 100, fps: (st.fps > 0 ? st.fps : st.nativeFps), gameFps: st.fps, nativeFps: st.nativeFps, queued: st.queue.size });
+    return JSON.stringify({ ok: true, active: st.active, adaptive: st.targetMs === 0, targetMs: st.targetMs, displayHz: st.displayHz, boost: st.boost, costMs: Math.round(st.lastCost * 100) / 100, fps: (st.fps > 0 ? st.fps : st.nativeFps), gameFps: st.fps, nativeFps: st.nativeFps, nativeMax: st.nativeMax, mode: st.vsyncMode(), queued: st.queue.size, nativePend: st.nativeMap.size });
   } catch (e) {
     return JSON.stringify({ ok: false, why: String((e && e.message) || e) });
   }

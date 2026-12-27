@@ -15,9 +15,9 @@ and decrypted in RAM by `PayloadVault.java`.
 
 ## Current build (2026-12-27)
 
-- `dist/bg.js`: 151,242 B, SHA-256 `9aca970e89bc87c3c485b8fa65101a72df2bc9215001e70317f6781da5130e75`.
-- `dist/content.js`: 1,823 B, SHA-256 `9c7c05de53c05fcabeba607aaffa37962279ce994aeb375639bad786bbaa4584`.
-- Live KV: binding `EMERGENCY_KV`, key `payload:android-fulloption:latest` (uploaded and read-back hash verified).
+- `dist/bg.js`: 157,790 B, SHA-256 `09ac4a2abef3db429bb7f0ed7a05e8ca45c4201e427e782709529275881ad22a` (includes `mouseMode` pointer bridge branch and FPS scheduler smoothness/cancel/counter fix).
+- `dist/content.js`: 3,132 B, SHA-256 `46ba002d48ba79193e6477cb2419af0f0afa32dfcbf4ecc228ddddc81ced3aa9` (pointer relay).
+- Live KV: binding `EMERGENCY_KV`, key `payload:android-fulloption:latest` — 157,790 B, SHA-256 `09ac4a2abef3db429bb7f0ed7a05e8ca45c4201e427e782709529275881ad22a` (uploaded and read-back hash verified).
 
 ```powershell
 cd C:\Users\YoruDekD\Documents\PB-old-checkpoint1\serverlicens+discoard\payload-android-fulloption
@@ -49,7 +49,8 @@ npx --no-install wrangler kv key put --binding EMERGENCY_KV "payload:android-ful
 
 - `node --check src-readable/background.js` and `dist/bg.js`: PASS.
 - VM tests (source + obfuscated dist): 38 unique coherent profiles, brand/tier weights, deterministic same-HWID after storage clear, native profileId priority, legacy fallback, tier mapping, bypass/wire/acStep/appendWireShield: PASS.
-- KV read-back: 151,242 B hash matches.
+- FPS scheduler VM harness (2026-12-27): 60Hz native with stale maxHz 120 target 120 -> native 60fps, 0 timer callbacks; 120Hz target 60 -> skip every 2nd vsync 16.67ms; 120Hz AUTO/120 -> native 120fps; cancelAnimationFrame native+menu cancel pass; disable restores native rAF/cAF: PASS.
+- KV read-back: 157,790 B, SHA-256 `09ac4a2abef3db429bb7f0ed7a05e8ca45c4201e427e782709529275881ad22a` matches `dist/bg.js`.
 
 ## Known limits
 
