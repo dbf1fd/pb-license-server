@@ -264,3 +264,45 @@ guard, lockdown heartbeat, platform reporting, rAF FPS unlock; payload
 updated); IPA rebuilds on macOS for iOS pro + iOS marcro; live admin toggle +
 live list smoke test still to verify in browser.
 
+
+## Discord AI free-model presets (2026-12-27)
+- Admin UI `ui-src/admin/js/view-discord.js`: replaced single free preset
+  with 9 free-model buttons (data-aifree): `deepseek-v4.1-flash-free`
+  ("DeepSeek V4.1 Flash 1214 Free"), `flint-v1.1-free` (Flint 1.1 Free),
+  `hy4-flash-free` (Hy4.1 flash Free), `iceman-free` (Iceman Free),
+  `jev-1.13-free` (Jev 1.13 Free), `mimo-v2.6-flash-free`
+  (MiMo-V2.6-Flash Free), `muse-ember-1.1-free` (Muse Ember 1.1 Free),
+  `nemotron-3.5-lightning-free` (Nemotron 3.5 Lightning Free),
+  `nemotron-3.5-super-vl-free` (Nemotron 3.5 Super VL Free). All set
+  base URL `https://opencode.ai/zen/v1`; Go buttons stay
+  `https://opencode.ai/zen/go/v1`. Form default fallback updated to free.
+- Worker `DISCORD_AI_DEFAULTS` changed to `base_url:
+  "https://opencode.ai/zen/v1"`, `model: "deepseek-v4.1-flash-free"`.
+  Built via `node sync-ui.js` (admin.html 367,678 B), `node --check`
+  exit 0, deployed `pb-license-server` version
+  `1f159299-0fc1-4fa6-99b6-445772c36e9e`. Live `/admin` verified 9
+  `data-aifree` buttons + `opencode.ai/zen/v1`.
+- D1 `bot_settings.discord_ai_config` updated in place (api_key kept, 51
+  chars): `base_url = https://opencode.ai/zen/v1`, `model =
+  deepseek-v4.1-flash-free`, enabled=true, allow_self_bind=true,
+  max_tokens=550, memory_turns=12, updated_at 1798380337.
+- Live probe via `/zen/v1/chat/completions` with stored key: all 9 free
+  model IDs return HTTP 429 `FreeUsageLimitError` ("Free usage limit
+  reached"), `retry-after: 3906` (~65 min) on the probe. Paid models:
+  `deepseek-v4.1-flash` on `/inference/openai/v1` -> 402 (balance
+  empty); on `/zen/go/v1` (team key) -> 403 (team key cannot call Go
+  models).
+- Free limit is tracked per API key/account; after retry-after window the
+  preset works without more code changes. For paid Go models the key must
+  be a personal Go subscription key (not team key, balance not empty).
+- `callOpenCodeAi` appends `/chat/completions` to base_url unless already
+  present (worker.js ~2910), so `/zen/v1` is valid.
+- 2026-12-27 follow-up: Base URL now auto-switches from Model in admin UI
+  (`view-discord.js`): preset buttons call `setAiModel()`; `#aiModel`
+  `input`/`change` calls `syncAiBaseFromModel()`; free set / any `-free`
+  suffix -> `https://opencode.ai/zen/v1`, Go set (`deepseek-v4.1-flash`,
+  `glm-5.3-flash`, `kimi-k3.2-flash`) -> `https://opencode.ai/zen/go/v1`,
+  unknown model leaves URL unchanged. Mapping self-check 13/13 OK. Rebuilt
+  via `node sync-ui.js`, redeployed worker version
+  `b91f9098-794f-4dbd-9f29-8b9cdb5b6efa`; live `/admin` 368,709 B contains
+  helper + listeners.

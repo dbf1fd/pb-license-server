@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>YORUR5R5XHIGHTBLACK · Admin Console</title>
+  <link rel="icon" type="image/png" sizes="36x36" href="/ui-assets/logo_36.png?v=1" />
+  <link rel="apple-touch-icon" href="/ui-assets/logo_256.png?v=1" />
+  <meta name="theme-color" content="#8b5cf6" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="YORUR5R5XHIGHTBLACK · Admin Console" />
+  <meta property="og:description" content="ศูนย์ควบคุมระบบคีย์ ออเดอร์ แผงลูก ดาวน์โหลด และบอท Discord" />
+  <meta property="og:image" content="https://pb-license-server.l41nzxgen1c3.workers.dev/ui-assets/discord_og.png?v=1" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" />
+  <!--__STYLE__-->
+</head>
+<body data-mode="dark">
+  <!--__SVG_SPRITE__-->
+
+  <!-- LOGIN GATE -->
+  <div id="loginGate" class="login-gate">
+    <form id="loginForm" class="login-card" autocomplete="off">
+      <div class="login-banner">
+        <img src="/ui-assets/login_header.webp?v=1" alt="YORUR5R5XHIGHTBLACK" decoding="async" />
+      </div>
+      <div class="login-body">
+        <div class="row">
+          <img class="brand-logo-img" src="/ui-assets/logo_256.png?v=1" alt="YORUR5R5" decoding="async" />
+          <div><strong style="font-size:14px">YORUR5R5 × HIGHTBLACK</strong><span class="sub">Obsidian Admin Console</span></div>
+        </div>
+        <h1>เข้าสู่ระบบจัดการ</h1>
+        <p>จัดการคีย์ ออเดอร์ แผงลูก ดาวน์โหลด และบอท Discord ในที่เดียว</p>
+        <input id="adminKey" type="password" placeholder="ใส่ Admin Key" required />
+        <button id="btnLogin" class="btn primary" type="submit">เข้าสู่ระบบ</button>
+        <div id="loginErr" class="login-err"></div>
+      </div>
+    </form>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="dashboard" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-brand" title="YORUR5R5XHIGHTBLACK Admin Console">
+        <img class="sb-wordmark" src="/ui-assets/sidebar_logo.png?v=1" alt="YORUR5R5XHIGHTBLACK" decoding="async" />
+        <img class="sb-emblem" src="/ui-assets/logo_512.webp?v=1" alt="YORUR5R5" decoding="async" />
+      </div>
+      <nav class="sb-nav" id="sbNav">
+        <div class="nav-grp">ภาพรวม</div>
+        <button class="nav-btn active" data-view="dash" title="แดชบอร์ด"><svg class="ico"><use href="#i-dash"/></svg><span class="nav-label">แดชบอร์ด</span></button>
+        <button class="nav-btn" data-view="live" title="จอคุมเครื่อง (Live Wall)"><svg class="ico"><use href="#i-monitor"/></svg><span class="nav-label">จอคุมเครื่อง (Live)</span><span class="nav-cnt live" id="cntLive"></span></button>
+        <button class="nav-btn" data-view="analytics" title="วิเคราะห์เกม & ปฏิทิน"><svg class="ico"><use href="#i-chart"/></svg><span class="nav-label">วิเคราะห์ & ปฏิทิน</span></button>
+
+        <div class="nav-grp">ขาย & ลูกค้า</div>
+        <button class="nav-btn" data-view="keys" title="คีย์"><svg class="ico"><use href="#i-key"/></svg><span class="nav-label">คีย์</span><span class="nav-cnt" id="cntKeys"></span></button>
+        <button class="nav-btn" data-view="orders" title="ออเดอร์ & ราคา"><svg class="ico"><use href="#i-cart"/></svg><span class="nav-label">ออเดอร์ & ราคา</span><span class="nav-cnt alert" id="cntOrders"></span></button>
+        <button class="nav-btn" data-view="hwid" title="คำขอ HWID"><svg class="ico"><use href="#i-cpu"/></svg><span class="nav-label">คำขอ HWID</span><span class="nav-cnt alert" id="cntHwid"></span></button>
+        <button class="nav-btn" data-view="board" title="บอร์ดงาน"><svg class="ico"><use href="#i-board"/></svg><span class="nav-label">บอร์ดงาน</span><span class="nav-cnt" id="cntBoard"></span></button>
+
+        <div class="nav-grp">แผงลูก & ไฟล์</div>
+        <button class="nav-btn" data-view="resellers" title="แผงลูก & บอท"><svg class="ico"><use href="#i-store"/></svg><span class="nav-label">แผงลูก & บอท</span></button>
+        <button class="nav-btn" data-view="downloads" title="ลิงก์ดาวน์โหลด"><svg class="ico"><use href="#i-download"/></svg><span class="nav-label">ดาวน์โหลด</span></button>
+
+        <div class="nav-grp">Discord & ระบบ</div>
+        <button class="nav-btn" data-view="discord" title="Discord Bot"><svg class="ico"><use href="#i-bot"/></svg><span class="nav-label">Discord Bot</span></button>
+        <button class="nav-btn" data-view="system" title="ความปลอดภัย & บันทึก"><svg class="ico"><use href="#i-shield"/></svg><span class="nav-label">บันทึก & ระบบ</span></button>
+      </nav>
+      <div class="sb-foot">
+        <button id="btnTheme" class="btn ghost xs" type="button" title="สลับโหมดมืด/สว่าง"><svg class="ico sm"><use href="#i-sun"/></svg><span>ธีม</span></button>
+        <button id="btnLogout" class="btn ghost xs" type="button" title="ออกจากระบบ"><svg class="ico sm"><use href="#i-logout"/></svg><span>ออก</span></button>
+      </div>
+    </aside>
+    <div id="sbBackdrop" class="sb-backdrop"></div>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="tb-left">
+          <button id="btnSbToggle" class="btn ghost icon-only" type="button" title="ย่อ/ขยายเมนู" aria-label="ย่อ/ขยายเมนู"><svg class="ico"><use href="#i-sidebar"/></svg></button>
+          <div class="tb-title">
+            <div class="tb-crumb"><span>YORUR5R5</span><span>/</span><b id="pageTitle">แดชบอร์ด</b></div>
+            <p id="pageSub">ภาพรวมสถานะระบบ ผู้ใช้ออนไลน์ และคีย์ใกล้หมดอายุ</p>
+          </div>
+        </div>
+        <div class="tb-right">
+          <button id="tbStatusPill" class="live-pill" type="button" title="สถานะระบบ (คลิกเพื่อดูแดชบอร์ด)"><span class="live-dot"></span><span id="tbStatusTxt">ONLINE</span></button>
+          <button id="btnCmdk" class="cmdk-trigger" type="button" title="ค้นหาด่วน (Ctrl+K)">
+            <svg class="ico sm"><use href="#i-search"/></svg>
+            <span>ค้นหา...</span>
+            <kbd class="kbd">Ctrl+K</kbd>
+          </button>
+          <button id="btnNotif" class="btn ghost icon-only notif-btn" type="button" title="รายการรอดำเนินการ" aria-label="รายการรอดำเนินการ"><svg class="ico"><use href="#i-bell"/></svg><span id="notifDot" class="notif-dot"></span></button>
+          <button id="btnQuickCreate" class="btn primary sm" type="button" title="สร้างคีย์ใหม่ (N)"><svg class="ico sm"><use href="#i-plus"/></svg><span>สร้างคีย์</span></button>
+          <button id="btnRefreshView" class="btn ghost icon-only" type="button" title="รีเฟรชหน้านี้" aria-label="รีเฟรชหน้านี้"><svg class="ico"><use href="#i-refresh"/></svg></button>
+        </div>
+      </header>
+
+      <main class="main-scroll" id="mainScroll">
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dash"></section>
+        <!-- VIEW: LIVE WALL -->
+        <section id="view-live" class="hidden"></section>
+        <!-- VIEW: ANALYTICS -->
+        <section id="view-analytics" class="hidden"></section>
+        <!-- VIEW: KEYS -->
+        <section id="view-keys" class="hidden"></section>
+        <!-- VIEW: ORDERS -->
+        <section id="view-orders" class="hidden"></section>
+        <!-- VIEW: HWID -->
+        <section id="view-hwid" class="hidden"></section>
+        <!-- VIEW: BOARD -->
+        <section id="view-board" class="hidden"></section>
+        <!-- VIEW: RESELLERS -->
+        <section id="view-resellers" class="hidden"></section>
+        <!-- VIEW: DOWNLOADS -->
+        <section id="view-downloads" class="hidden"></section>
+        <!-- VIEW: DISCORD -->
+        <section id="view-discord" class="hidden"></section>
+        <!-- VIEW: APP -->
+        <section id="view-app" class="hidden"></section>
+        <!-- VIEW: SYSTEM -->
+        <section id="view-system" class="hidden"></section>
+      </main>
+    </div>
+  </div>
+
+  <!--__SCRIPT__-->
+</body>
+</html>

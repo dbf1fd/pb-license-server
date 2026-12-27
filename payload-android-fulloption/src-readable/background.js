@@ -270,7 +270,7 @@ function loadDeviceProfile() {
 
 // Runs in the page MAIN world before pb-base. Fully self-contained so it can be
 // serialized into the response body; all values come from the persisted profile.
-function mobileBypassRuntime(P) {
+function mobileBypassRuntime(P, mouseMode) {
   try {
     if (/challenges\.cloudflare\.com|cdn-cgi\/challenge-platform/.test(String(location.href || ""))) return;
   } catch (e) {}
@@ -359,13 +359,40 @@ function mobileBypassRuntime(P) {
     try { sessionStorage.removeItem("pb.room.pcInput.v1"); } catch (e) {}
     try { localStorage.removeItem("pb.room.pcInput.v2"); } catch (e) {}
 
-    // Use the game's desktop-control override independently of device identity.
-    // The game owns pointer lock, menus, mouse look, and keyboard controls.
+    // Mobile APK: touch controls. Mouse APK (mouseMode): desktop controls like PC-BYPASSMOBILE.
     try {
       const url = new URL(location.href);
-      url.searchParams.set("touch", "1");
+      url.searchParams.set("touch", mouseMode ? "0" : "1");
       history.replaceState(history.state, "", url.href);
     } catch (error) {}
+
+    // Mouse variant: expose the game's own iOS/native pointer bridge so physicalInput installs
+    // its virtual pointer lock. Commands come from the native GeckoView pointer-capture bridge
+    // through the extension content script; nothing else is patched on the page.
+    if (mouseMode) {
+      try {
+        const ptrObj = {
+          postMessage: function (msg) {
+            try { window.postMessage("__pbptr_out:" + String(msg == null ? "" : msg), "*"); } catch (eP0) {}
+          }
+        };
+        const defVal = function (o, k, v) {
+          try { Object.defineProperty(o, k, { configurable: true, enumerable: false, writable: true, value: v }); }
+          catch (eD) { try { o[k] = v; } catch (eD2) {} }
+        };
+        if (!window.webkit) defVal(window, "webkit", {});
+        if (!window.webkit.messageHandlers) defVal(window.webkit, "messageHandlers", {});
+        defVal(window.webkit.messageHandlers, "pbPointer", ptrObj);
+        window.addEventListener("message", function (ev) {
+          try {
+            if (!ev || typeof ev.data !== "string" || ev.data.indexOf("__pbptr_in:") !== 0) return;
+            const arr = JSON.parse(ev.data.slice(11));
+            const cmds = Array.isArray(arr) ? arr : [arr];
+            if (typeof window.__pbIosIn === "function") window.__pbIosIn(cmds);
+          } catch (ePI) {}
+        }, false);
+      } catch (ePTR) {}
+    }
 
     /* The room detector also checks key, code, and trusted mouse pointer events. */
     // Preserve native keyboard and mouse events: rewriting them also breaks game controls.
@@ -387,8 +414,8 @@ function mobileBypassRuntime(P) {
   } catch (e) {}
 }
 
-function buildMobileBypassSrc(profile) {
-  return "(" + mobileBypassRuntime.toString() + ")(" + JSON.stringify(profile) + ");";
+function buildMobileBypassSrc(profile, mouseMode) {
+  return "(" + mobileBypassRuntime.toString() + ")(" + JSON.stringify(profile) + "," + (mouseMode ? "true" : "false") + ");";
 }
 
 // Wire-level shield appended to pb-base; instance-only wrapper around the game
@@ -482,6 +509,7 @@ let lastExecErrAt = 0;
 let lastPortFailAt = 0;
 let guardPassed = false;
 let activePageId = null;
+const pointerPorts = new Set();
 
 const PENDING_TIMER = {};
 const PORT_RETRY_MS = 1500;
@@ -504,6 +532,19 @@ let acPlatformHint = "";      // "", "ios", "android", "pc"
 let acLastAt = 0;
 let acLastSig = "";
 
+function sendPointerCmds(cmds) {
+  if (!Array.isArray(cmds) || !cmds.length) return;
+  const out = [];
+  for (let i = 0; i < cmds.length; i++) {
+    const c = cmds[i];
+    if (typeof c === "string" && c.length > 0 && c.length < 64) out.push(c);
+  }
+  if (!out.length) return;
+  pointerPorts.forEach((port) => {
+    try { port.postMessage({ type: "pb-pointer-in", cmds: out }); } catch (e) {}
+  });
+}
+
 function ensurePort() {
   if (nativePort) return nativePort;
   const now = Date.now();
@@ -522,6 +563,7 @@ function ensurePort() {
       else if (m.type === "fps_config") applyFpsConfig(m);
       else if (m.type === "poll_config") applyPollConfig(m);
       else if (m.type === "browsing_data_clear") clearBrowsingData(m);
+      else if (m.type === "pointer_cmd") sendPointerCmds(m.cmds || (m.cmd ? [m.cmd] : []));
     });
     nativePort.onDisconnect.addListener(() => {
       nativePort = null;
@@ -673,7 +715,8 @@ function fpsUnlockStep(opts) {
         nativeRaf: window.requestAnimationFrame, nativeCaf: window.cancelAnimationFrame,
         targetMs: 0, displayHz: 60, adaptMs: 0, nextAt: 0, lastCost: 0,
         fps: 0, fpsCount: 0, fpsStart: 0,
-        nativeFps: 0, nativeCount: 0, nativeStart: 0, nativeLoop: false, boost: true
+        nativeFps: 0, nativeCount: 0, nativeStart: 0, nativeLoop: false, boost: true,
+        vsyncMap: new Map(), vsyncNextAt: 0, nativeMax: 0
       };
       st.isGameFrame = function () {
         try { return !!window.__pb; } catch (eGF) { return false; }
@@ -688,6 +731,7 @@ function fpsUnlockStep(opts) {
             var span = ts - st.nativeStart;
             if (span >= 500) {
               st.nativeFps = Math.round(st.nativeCount * 1000 / span);
+              if (st.nativeFps > st.nativeMax) st.nativeMax = st.nativeFps;
               st.nativeCount = 0;
               st.nativeStart = ts;
             }
@@ -704,6 +748,62 @@ function fpsUnlockStep(opts) {
           if (!(wait > 0)) wait = 0;
         }
         st.timer = setTimeout(st.flush, wait);
+      };
+      st.tickFps = function (now) {
+        st.fpsCount++;
+        if (st.fpsStart === 0) { st.fpsStart = now; return; }
+        var span = now - st.fpsStart;
+        if (span >= 500) {
+          st.fps = Math.round(st.fpsCount * 1000 / span);
+          st.fpsCount = 0;
+          st.fpsStart = now;
+        }
+      };
+      // Native rAF is only trusted for vsync pacing when it has been observed near the
+      // panel refresh rate. If Gecko caps native rAF (e.g. 60 on a 120Hz panel), keep the
+      // timer scheduler as the unlock path.
+      st.nativeUsable = function () {
+        var hz = st.displayHz > 0 ? st.displayHz : 60;
+        return (st.nativeMax || 0) >= Math.max(45, hz * 0.85);
+      };
+      st.vsyncMode = function () {
+        if (!st.nativeUsable()) return "timer";
+        if (st.targetMs <= 0) return "native";
+        var hz = st.displayHz > 0 ? st.displayHz : 60;
+        var floorMs = 1000 / hz;
+        if (st.targetMs <= floorMs * 1.05) return "native";
+        return "skip";
+      };
+      // Vsync-aligned frame skipping for fixed targets below display refresh (e.g. 60 on 120Hz):
+      // delivers exactly every Nth vsync instead of free-running setTimeout jitter.
+      st.skipPoll = function (rec, id) {
+        st.nativeRaf.call(window, function (ts) {
+          try {
+            if (!rec.active || !st.active) return;
+            if (!st.isGameFrame() || st.vsyncMode() !== "skip") {
+              st.vsyncMap.delete(id);
+              st.nativeRaf.call(window, function (ts2) {
+                if (!rec.active || !st.active) return;
+                st.tickFps(performance.now());
+                try { rec.cb(ts2); } catch (e) {}
+              });
+              return;
+            }
+            var target = st.targetMs > 0 ? st.targetMs : (1000 / Math.max(30, st.displayHz || 60));
+            if (st.vsyncNextAt <= 0 || Math.abs(ts - st.vsyncNextAt) > target * 4) st.vsyncNextAt = ts;
+            if (ts + 0.5 >= st.vsyncNextAt) {
+              st.vsyncNextAt += target;
+              if (st.vsyncNextAt < ts) st.vsyncNextAt = ts + target;
+              st.vsyncMap.delete(id);
+              st.tickFps(performance.now());
+              try { rec.cb(ts); } catch (e) {}
+            } else {
+              st.skipPoll(rec, id);
+            }
+          } catch (e) {
+            try { st.vsyncMap.delete(id); } catch (e2) {}
+          }
+        });
       };
       st.flush = function () {
         st.timer = null;
@@ -757,13 +857,33 @@ function fpsUnlockStep(opts) {
         if (!st.isGameFrame()) {
           try { return st.nativeRaf.call(window, cb); } catch (eGF1) { return 0; }
         }
+        var mode = st.vsyncMode();
+        if (mode === "native") {
+          try {
+            return st.nativeRaf.call(window, function (ts) {
+              if (st.active) st.tickFps(performance.now());
+              try { cb(ts); } catch (e) {}
+            });
+          } catch (eNV) { return 0; }
+        }
+        if (mode === "skip") {
+          var vid = st.nextId++;
+          var rec = { cb: cb, active: true };
+          st.vsyncMap.set(vid, rec);
+          try { st.skipPoll(rec, vid); } catch (eSK) { st.vsyncMap.delete(vid); }
+          return vid;
+        }
         var id = st.nextId++;
         st.queue.set(id, cb);
         st.schedule();
         return id;
       }.bind(null);
       st.caf = function (id) {
-        try { st.queue.delete(id); } catch (e) {}
+        try {
+          var rec = st.vsyncMap.get(id);
+          if (rec) { rec.active = false; st.vsyncMap.delete(id); return; }
+          st.queue.delete(id);
+        } catch (e) {}
       }.bind(null);
       try { Object.defineProperty(window, KEY, { value: st, enumerable: false, configurable: true, writable: true }); }
       catch (e0) { window[KEY] = st; }
@@ -781,6 +901,7 @@ function fpsUnlockStep(opts) {
       if (!st.active) {
         st.active = true;
         st.nextAt = 0; st.adaptMs = 0; st.lastCost = 0;
+        st.vsyncNextAt = 0;
         st.fps = 0; st.fpsCount = 0; st.fpsStart = 0;
         try {
           Object.defineProperty(window, "requestAnimationFrame", { configurable: true, writable: true, value: st.raf });
@@ -809,6 +930,19 @@ function fpsUnlockStep(opts) {
               else setTimeout(function () { try { cb(performance.now()); } catch (e6) {} }, 0);
             } catch (e7) {}
           })(pending[p]);
+        }
+      }
+      if (st.vsyncMap.size > 0) {
+        var vsPending = [];
+        st.vsyncMap.forEach(function (rec) { rec.active = false; vsPending.push(rec.cb); });
+        st.vsyncMap.clear();
+        for (var vp = 0; vp < vsPending.length; vp++) {
+          (function (cb) {
+            try {
+              if (st.nativeRaf) st.nativeRaf.call(window, function (ts) { try { cb(ts); } catch (e8) {} });
+              else setTimeout(function () { try { cb(performance.now()); } catch (e9) {} }, 0);
+            } catch (e10) {}
+          })(vsPending[vp]);
         }
       }
     }
@@ -943,9 +1077,11 @@ function onBeforeRequest(details) {
         try {
           const src = new TextDecoder("utf-8").decode(data);
           const profile = await loadDeviceProfile();
+          let mouseMode = false;
+          try { const bid = bootIdentity(); mouseMode = !!(bid && bid.mouseMode); } catch (eMM) {}
           const shield = appendWireShield(src, profile);
           const fpsBoot = fpsBootSource();
-          const outStr = fpsBoot + "\n" + buildMobileBypassSrc(profile) + "\n" + (shield.ok ? shield.src : src);
+          const outStr = fpsBoot + "\n" + buildMobileBypassSrc(profile, mouseMode) + "\n" + (shield.ok ? shield.src : src);
           if (shield.ok) {
             wireShieldActive = true;
             reportStatus("wire_shield_injected", { file: fileName, chatVar: shield.chatVar, bytes: outStr.length });
@@ -954,7 +1090,7 @@ function onBeforeRequest(details) {
           }
           const merged = new TextEncoder().encode(outStr);
           filter.write(merged); filter.close();
-          reportStatus("mobile_bypass_injected", { file: fileName, bytes: merged.length, wireShield: shield.ok, profileId: profile.id, profileModel: profile.model, profileTier: profile.tier });
+          reportStatus("mobile_bypass_injected", { file: fileName, bytes: merged.length, wireShield: shield.ok, mouseMode: mouseMode, profileId: profile.id, profileModel: profile.model, profileTier: profile.tier });
         } catch (eBase) {
           try { filter.write(data); filter.close(); } catch (eBase2) { }
         }
@@ -1434,6 +1570,19 @@ function resetPageState(stopConfig) {
     ctrlCfg = null;
   }
 }
+
+browser.runtime.onConnect.addListener((port) => {
+  if (!port || port.name !== "pb-pointer") return;
+  pointerPorts.add(port);
+  port.onDisconnect.addListener(() => { pointerPorts.delete(port); });
+  port.onMessage.addListener((msg) => {
+    if (!msg || typeof msg !== "object") return;
+    if (msg.type === "pb-pointer-out") {
+      const op = String(msg.msg == null ? "" : msg.msg).slice(0, 64);
+      if (op) report("pointer", { op: op });
+    }
+  });
+});
 
 browser.runtime.onMessage.addListener((message, sender) => {
   if (!message || typeof message !== "object") return;

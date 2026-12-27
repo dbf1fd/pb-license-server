@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>YORUR5R5XHIGHTBLACK · แผงลูก</title>
+  <link rel="icon" type="image/png" sizes="36x36" href="/ui-assets/logo_36.png?v=1" />
+  <link rel="apple-touch-icon" href="/ui-assets/logo_256.png?v=1" />
+  <meta name="theme-color" content="#8b5cf6" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="YORUR5R5XHIGHTBLACK · แผงลูก" />
+  <meta property="og:description" content="ระบบจัดการคีย์ โควตา และลูกค้า Discord สำหรับร้านตัวแทน" />
+  <meta property="og:image" content="https://pb-license-server.l41nzxgen1c3.workers.dev/ui-assets/discord_og.png?v=1" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" />
+  <!--__STYLE__-->
+</head>
+<body data-mode="dark">
+  <!--__SVG_SPRITE__-->
+
+  <div id="loginView" class="center-page hidden">
+    <div class="auth-card">
+      <div class="auth-banner"><img src="/ui-assets/login_header.webp?v=1" alt="YORUR5R5XHIGHTBLACK" decoding="async" /></div>
+      <div class="auth-body">
+        <div class="row" style="gap:11px;margin-bottom:14px">
+          <img class="brand-logo-img" src="/ui-assets/logo_256.png?v=1" alt="YORUR5R5" decoding="async" />
+          <div><strong style="font-size:14px;display:block">YORUR5R5 × HIGHTBLACK</strong><span class="sub">Reseller Portal</span></div>
+        </div>
+        <h1>แผงลูก / ร้านตัวแทน</h1>
+        <p>เข้าสู่ระบบด้วย Discord เพื่อสร้างและจัดการคีย์ของร้านตามโควตาที่แผงแม่ตั้งไว้</p>
+        <div id="loginErr" class="notice err hidden" style="margin-bottom:12px"></div>
+        <a class="discord-btn" href="/reseller/auth/start"><svg class="ico"><use href="#i-discord"/></svg> Login with Discord</a>
+        <div class="sub" style="text-align:center;margin-top:12px">รองรับเฉพาะ Discord ID ที่แผงแม่ลงทะเบียนไว้เท่านั้น</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="suspendedView" class="center-page hidden">
+    <div class="auth-card">
+      <div class="auth-body">
+        <div class="auth-logo" style="background:var(--warn-soft);color:var(--warn)"><svg class="ico lg"><use href="#i-alert"/></svg></div>
+        <h1>ร้านถูกระงับ</h1>
+        <p>ร้านนี้ถูกระงับการใช้งานอยู่ กรุณาติดต่อแผงแม่เพื่อเปิดใช้งานอีกครั้ง — คีย์ที่สร้างไว้แล้วยังใช้งานได้ตามปกติ</p>
+        <button class="btn" id="btnLogout2" style="width:100%">ออกจากระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dashView" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-brand" title="YORUR5R5XHIGHTBLACK Reseller">
+        <img class="sb-wordmark" src="/ui-assets/sidebar_logo.png?v=1" alt="YORUR5R5XHIGHTBLACK" decoding="async" />
+      </div>
+      <div class="shop-box">
+        <div id="sbAvatarWrap"></div>
+        <div style="min-width:0"><div id="sbShopName" class="truncate" style="font-weight:700;font-size:13px">-</div><div id="sbShopSub" class="sub truncate">-</div></div>
+      </div>
+      <nav class="sb-nav" id="sidebarNav">
+        <button class="nav-item active" data-page="overview"><svg class="ico"><use href="#i-dash"/></svg> ภาพรวม</button>
+        <button class="nav-item" data-page="create"><svg class="ico"><use href="#i-plus"/></svg> สร้างคีย์</button>
+        <button class="nav-item" data-page="keys"><svg class="ico"><use href="#i-key"/></svg> คีย์ของร้าน <span class="badge-count" id="navKeysCount">0</span></button>
+        <button class="nav-item" data-page="analytics"><svg class="ico"><use href="#i-chart"/></svg> วิเคราะห์รายได้</button>
+        <button class="nav-item" data-page="downloads"><svg class="ico"><use href="#i-download"/></svg> ลิงก์ดาวน์โหลด</button>
+        <button class="nav-item" data-page="issues"><svg class="ico"><use href="#i-alert"/></svg> แจ้งปัญหา <span class="badge-count" id="navIssuesCount"></span></button>
+      </nav>
+      <div class="sb-foot">
+        <button class="btn ghost" id="btnLogout" style="width:100%;justify-content:flex-start"><svg class="ico"><use href="#i-logout"/></svg> ออกจากระบบ</button>
+      </div>
+    </aside>
+    <div id="sidebarOverlay" class="sb-backdrop"></div>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="row">
+          <button class="btn ghost icon-only menu-btn" id="btnMenu" aria-label="เปิดเมนู"><svg class="ico"><use href="#i-menu"/></svg></button>
+          <span class="sub" style="font-size:12px">แผงลูก / <strong id="pageTitle" style="color:var(--text)">ภาพรวม</strong></span>
+        </div>
+        <div class="row wrap" style="gap:6px">
+          <span id="impBadge" class="badge warn hidden">ดูในนามร้าน</span>
+          <a id="impBack" class="btn xs hidden" href="/admin">กลับ Admin</a>
+          <span id="meStatus" class="live-pill"><span class="live-dot"></span><span id="meStatusTxt">เปิดใช้งาน</span></span>
+          <button class="btn primary xs" id="btnTopCreate" type="button"><svg class="ico sm"><use href="#i-plus"/></svg> สร้างคีย์</button>
+          <button class="btn ghost xs" id="btnTheme"><svg class="ico sm"><use href="#i-palette"/></svg> ธีม</button>
+          <button class="btn ghost icon-only xs" id="btnRefresh" title="รีเฟรช"><svg class="ico sm"><use href="#i-refresh"/></svg></button>
+        </div>
+      </header>
+
+      <main class="main-scroll">
+        <section class="page" data-page="overview">
+          <div class="dash-hero">
+            <div class="hero-banner-stage" id="resHeroBannerStage">
+              <img class="hero-banner-img" src="/ui-assets/dashboard_hero.webp?v=1" alt="YORUR5R5XHIGHTBLACK Banner" decoding="async" />
+            </div>
+            <div class="hero-bar">
+              <div class="hero-left">
+                <div class="hero-kicker">
+                  <span class="badge accent"><img class="emblem-crown" src="/ui-assets/emblem_crown.webp?v=1" alt="" /> RESELLER CONSOLE</span>
+                  <span class="badge ok" id="heroShopTag"><svg class="ico sm"><use href="#i-store"/></svg> <span id="heroShopName">ร้านตัวแทน</span></span>
+                </div>
+                <h1 class="hero-title" id="heroHeading">ศูนย์จัดการแผงลูก</h1>
+                <p class="hero-sub">สร้างคีย์ ดูข้อมูลลูกค้า Discord เช็กโควตา และส่งลิงก์ดาวน์โหลดให้ลูกค้าได้ทันที</p>
+                <div class="hero-actions">
+                  <button type="button" class="btn primary" data-open-create="1"><svg class="ico sm"><use href="#i-plus"/></svg> สร้างคีย์ใหม่</button>
+                  <button type="button" class="btn" data-go="keys"><svg class="ico sm"><use href="#i-key"/></svg> ดูคีย์ของร้าน</button>
+                  <button type="button" class="btn ghost" data-go="downloads"><svg class="ico sm"><use href="#i-download"/></svg> ลิงก์ดาวน์โหลด</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-tiles">
+            <button type="button" class="q-tile t-blue" data-open-create="1"><div class="q-tile-ico"><svg class="ico"><use href="#i-plus"/></svg></div><div class="q-tile-txt"><strong>สร้างคีย์ใหม่</strong><span>เลือกเกม แพลตฟอร์ม และผูก Discord ID</span></div><span class="q-tile-arr"><svg class="ico sm"><use href="#i-arrow-right"/></svg></span></button>
+            <button type="button" class="q-tile t-violet" data-go="keys"><div class="q-tile-ico"><svg class="ico"><use href="#i-key"/></svg></div><div class="q-tile-txt"><strong>จัดการคีย์ลูกค้า</strong><span>เช็ก HWID วันหมดอายุ และชื่อ Discord</span></div><span class="q-tile-arr"><svg class="ico sm"><use href="#i-arrow-right"/></svg></span></button>
+            <button type="button" class="q-tile t-amber" data-go="analytics"><div class="q-tile-ico"><svg class="ico"><use href="#i-chart"/></svg></div><div class="q-tile-txt"><strong>วิเคราะห์รายได้</strong><span>ยอดขายแยกตามเกมและแพลตฟอร์ม</span></div><span class="q-tile-arr"><svg class="ico sm"><use href="#i-arrow-right"/></svg></span></button>
+            <button type="button" class="q-tile t-indigo" data-go="downloads"><div class="q-tile-ico"><svg class="ico"><use href="#i-download"/></svg></div><div class="q-tile-txt"><strong>ลิงก์ดาวน์โหลดร้าน</strong><span>คัดลอกลิงก์ส่งให้ลูกค้ากรอกคีย์</span></div><span class="q-tile-arr"><svg class="ico sm"><use href="#i-arrow-right"/></svg></span></button>
+          </div>
+
+          <div class="crystal-divider" aria-hidden="true"><img src="/ui-assets/div_crystal.webp?v=1" alt="" decoding="async" /></div>
+
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-body"><div class="stat-label">คีย์ทั้งหมด</div><div class="stat-val" id="stTotal">0</div><div class="stat-sub">ทุกสถานะ</div></div><div class="stat-ico"><svg class="ico"><use href="#i-key"/></svg></div></div>
+            <div class="stat-card ok"><div class="stat-body"><div class="stat-label">ใช้งานได้</div><div class="stat-val" id="stActive">0</div><div class="stat-sub">ไม่หมดอายุ / ไม่ถูกแบน</div></div><div class="stat-ico"><svg class="ico"><use href="#i-check"/></svg></div></div>
+            <div class="stat-card accent"><div class="stat-body"><div class="stat-label">โควตาคงเหลือรวม</div><div class="stat-val" id="stRemain">0</div><div class="stat-sub">ทุกเกม × แพลตฟอร์ม</div></div><div class="stat-ico"><svg class="ico"><use href="#i-zap"/></svg></div></div>
+            <div class="stat-card"><div class="stat-body"><div class="stat-label">เกมที่เปิดขาย</div><div class="stat-val" id="stSale">0</div><div class="stat-sub">ตามที่แผงแม่ตั้งค่า</div></div><div class="stat-ico"><svg class="ico"><use href="#i-gamepad"/></svg></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2><svg class="ico"><use href="#i-store"/></svg> โควตาคีย์ของร้าน</h2><span class="hint">ใช้แล้ว / โควตาทั้งหมด</span></div>
+            <div class="table-wrap">
+              <table class="data" style="min-width:740px">
+                <thead><tr><th>เกม</th><th>PC (Windows)</th><th>Mobile (APK)</th><th>iOS (IPA)</th><th>APK มาโคร</th><th>iOS มาโคร</th></tr></thead>
+                <tbody id="quotaBody"><tr><td colspan="6" class="empty">กำลังโหลด...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="page hidden" data-page="create">
+          <div class="page-head"><div><h1>สร้างคีย์</h1><p>เลือกเกม แพลตฟอร์ม แพ็กเกจ และผูก Discord ID ลูกค้าได้เหมือนแผงแม่ (ซิงก์ยศเกมให้อัตโนมัติ)</p></div></div>
+          <div class="card">
+            <div class="card-head"><h2>รายละเอียดคีย์ใหม่</h2><span class="hint" id="genHint">-</span></div>
+            <div class="card-body">
+              <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(195px,1fr))">
+                <label class="field"><span>เกม</span><select id="genGame"></select></label>
+                <label class="field"><span>แพลตฟอร์ม</span><select id="genPlatform"></select></label>
+                <label class="field"><span>แพ็กเกจ</span><select id="genPlan"></select></label>
+                <label class="field hidden" id="genCustomDaysWrap"><span>จำนวนวัน (1-36500)</span><input id="genCustomDays" type="number" min="1" max="36500" value="1" disabled /></label>
+                <label class="field"><span>จำนวนคีย์</span><input id="genCount" type="number" min="1" max="500" value="1" /></label>
+                <label class="field"><span>คีย์กำหนดเอง (เว้นว่าง = สุ่ม)</span><input id="genCustomKey" class="mono" maxlength="64" placeholder="VIP-2026" /></label>
+                <label class="field"><span>Discord ID ผู้ซื้อ (ซิงก์ยศเกมให้อัตโนมัติ)</span><input id="genDiscordId" class="mono" maxlength="32" placeholder="123456789012345678" /></label>
+                <label class="field span-all"><span>หมายเหตุ (ไม่บังคับ)</span><input id="genNote" maxlength="200" placeholder="เช่น ชื่อลูกค้า / ช่องทางขาย" /></label>
+              </div>
+              <label class="row" style="margin-top:12px;cursor:pointer"><input type="checkbox" id="genHwidLock" checked /> <span>ล็อก HWID กับเครื่องแรก</span></label>
+              <div class="row" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+                <button class="btn primary" id="btnGen" type="button"><svg class="ico sm"><use href="#i-plus"/></svg> สร้างคีย์</button>
+                <span class="sub">คีย์ที่สร้างจะอยู่ในแท็บ "คีย์ของร้าน" ทันที พร้อมซิงก์ยศเกม Discord หากกรอก ID</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page hidden" data-page="keys">
+          <div class="page-head">
+            <div><h1>คีย์ของร้าน</h1><p id="keysCount">0 คีย์</p></div>
+            <button class="btn primary xs" type="button" data-open-create="1"><svg class="ico sm"><use href="#i-plus"/></svg> สร้างคีย์</button>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="row wrap" style="flex:1;gap:6px">
+                <input id="keySearch" placeholder="ค้นหาคีย์ / หมายเหตุ / แพ็กเกจ / HWID / ชื่อ Discord..." style="flex:1;min-width:210px;max-width:360px" />
+                <select id="keyStatusFilter">
+                  <option value="all">ทุกสถานะ</option>
+                  <option value="active">ใช้งานอยู่</option>
+                  <option value="unused">ยังไม่ใช้</option>
+                  <option value="frozen">ถูกระงับ</option>
+                  <option value="revoked">ถูกแบน</option>
+                </select>
+                <select id="keyGameFilter"><option value="all">ทุกเกม</option></select>
+              </div>
+            </div>
+            <div id="rKeysWrap" class="vtable-wrap">
+              <table class="data" style="min-width:920px">
+                <thead><tr><th>คีย์</th><th>เกม & แพลตฟอร์ม</th><th>แพ็กเกจ</th><th>สถานะ</th><th>HWID</th><th>หมดอายุ</th><th>หมายเหตุ / ลูกค้า</th><th class="sticky-col" style="width:112px">จัดการ</th></tr></thead>
+                <tbody id="keysList"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="page hidden" data-page="analytics">
+          <div class="page-head">
+            <div><h1>วิเคราะห์รายได้</h1><p>ประเมินจากจำนวนคีย์ที่สร้าง × ราคาแพ็กเกจ</p></div>
+            <div class="row wrap" style="gap:6px">
+              <select id="anaRange">
+                <option value="7">7 วันล่าสุด</option><option value="30">30 วันล่าสุด</option>
+                <option value="90">90 วันล่าสุด</option><option value="180">180 วันล่าสุด</option>
+                <option value="0" selected>ทั้งหมด</option><option value="custom">กำหนดช่วงวันที่...</option>
+              </select>
+              <span id="anaCustomRange" class="row hidden" style="gap:6px">
+                <input type="date" id="anaFrom" /><span class="sub">ถึง</span><input type="date" id="anaTo" />
+                <button class="btn xs" id="btnAnaApply" type="button">ดู</button>
+              </span>
+              <button class="btn ghost xs" id="btnAnaRefresh" type="button"><svg class="ico sm"><use href="#i-refresh"/></svg></button>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card accent"><div class="stat-body"><div class="stat-label">รายได้รวม</div><div class="stat-val" id="stRev">0 ฿</div><div class="stat-sub" id="anaRangeLabel">ทั้งหมด</div></div><div class="stat-ico"><svg class="ico"><use href="#i-award"/></svg></div></div>
+            <div class="stat-card"><div class="stat-body"><div class="stat-label">คีย์ทั้งหมด</div><div class="stat-val" id="stAnaKeys">0</div><div class="stat-sub">ในช่วงที่เลือก</div></div><div class="stat-ico"><svg class="ico"><use href="#i-key"/></svg></div></div>
+            <div class="stat-card ok"><div class="stat-body"><div class="stat-label">คีย์ใช้งานได้</div><div class="stat-val" id="stAnaActive">0</div><div class="stat-sub">ไม่หมดอายุ / ไม่ถูกแบน</div></div><div class="stat-ico"><svg class="ico"><use href="#i-check"/></svg></div></div>
+            <div class="stat-card"><div class="stat-body"><div class="stat-label">เกมที่มียอดขาย</div><div class="stat-val" id="stAnaGames">0</div><div class="stat-sub">มีรายได้ในช่วงนี้</div></div><div class="stat-ico"><svg class="ico"><use href="#i-gamepad"/></svg></div></div>
+          </div>
+          <div class="ana-grid">
+            <div class="card">
+              <div class="card-head"><h2>สัดส่วนรายได้ตามเกม</h2></div>
+              <div class="card-body stack" style="align-items:center;gap:14px"><div id="anaDonut"></div><div id="anaLegend" class="stack" style="width:100%;gap:6px"></div></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>รายได้แยกตามเกม</h2><span class="hint" id="anaTotalLabel">รวม 0 ฿</span></div>
+              <div class="table-wrap"><table class="data" style="min-width:500px"><thead><tr><th>เกม</th><th>คีย์</th><th>ใช้งานได้</th><th>รายได้</th><th>สัดส่วน</th></tr></thead><tbody id="anaBody"></tbody></table></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>รายได้แยกตามเกมและแพลตฟอร์ม</h2><span class="hint" id="anaPlatTotalLabel">รวม 0 ฿</span></div>
+            <div class="table-wrap"><table class="data" style="min-width:600px"><thead><tr><th>เกม</th><th>แพลตฟอร์ม</th><th>คีย์</th><th>ใช้งานได้</th><th>รายได้</th><th>สัดส่วน</th></tr></thead><tbody id="anaPlatBody"></tbody></table></div>
+          </div>
+        </section>
+
+        <section class="page hidden" data-page="downloads">
+          <div class="page-head">
+            <div><h1>ส่งลิงก์ดาวน์โหลด</h1><p>ส่งลิงก์ร้านให้ลูกค้ากรอกคีย์เพื่อรับไฟล์โปรแกรม</p></div>
+            <button class="btn ghost xs" id="btnRdlRefresh" type="button"><svg class="ico sm"><use href="#i-refresh"/></svg> รีเฟรช</button>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>ลิงก์ร้านของฉัน</h2></div>
+            <div class="card-body">
+              <div class="row wrap" style="gap:8px">
+                <input id="rdlShareUrl" class="mono" readonly style="flex:1;min-width:240px" />
+                <button class="btn primary xs" id="btnCopyRdlShare" type="button"><svg class="ico sm"><use href="#i-copy"/></svg> คัดลอกลิงก์</button>
+                <a class="btn xs" id="rdlOpen" target="_blank" rel="noopener">เปิดดู</a>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>ลิงก์ที่ลูกค้าจะเห็น</h2><span class="hint" id="rdlMeta"></span></div>
+            <div class="card-body stack" id="rdlList" style="gap:10px"></div>
+          </div>
+        </section>
+
+        <section class="page hidden" data-page="issues">
+          <div class="page-head">
+            <div><h1>แจ้งปัญหา / ติดตามงาน</h1><p>ส่งเรื่องให้แผงแม่และติดตามสถานะได้ทันที</p></div>
+            <button class="btn ghost xs" id="btnIssuesRefresh" type="button"><svg class="ico sm"><use href="#i-refresh"/></svg> รีเฟรช</button>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head"><h2>แจ้งปัญหาใหม่</h2></div>
+              <div class="card-body stack" style="gap:10px">
+                <div class="two-col">
+                  <label class="field"><span>ประเภทปัญหา</span><select id="issCategory"><option value="key">ปัญหาคีย์</option><option value="download">ดาวน์โหลดไม่ได้</option><option value="hwid">รีเซ็ต HWID</option><option value="payment">ชำระเงิน / ออเดอร์</option><option value="other">อื่นๆ</option></select></label>
+                  <label class="field"><span>เกม (ไม่บังคับ)</span><select id="issGame"><option value="">-- ไม่ระบุ --</option></select></label>
+                  <label class="field"><span>แพลตฟอร์ม</span><select id="issPlatform"><option value="">-- ไม่ระบุ --</option><option value="pc">PC (Windows)</option><option value="mobile">Mobile (APK)</option><option value="ios">iOS (IPA)</option></select></label>
+                  <label class="field"><span>คีย์ (ไม่บังคับ)</span><input id="issKey" class="mono" maxlength="80" placeholder="YORU-..." /></label>
+                </div>
+                <label class="field"><span>หัวข้อ</span><input id="issTitle" maxlength="120" placeholder="สรุปปัญหาสั้นๆ" /></label>
+                <label class="field"><span>รายละเอียด</span><textarea id="issDetail" rows="4" maxlength="2000" placeholder="อธิบายอาการ / ขั้นตอนที่เกิดปัญหา"></textarea></label>
+                <div><button class="btn primary" id="btnIssueSubmit" type="button">ส่งเรื่องให้แผงแม่</button></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>ปัญหาของร้าน</h2><span class="hint" id="issMeta"></span></div>
+              <div class="card-body stack" id="issList" style="gap:8px"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!--__SCRIPT__-->
+</body>
+</html>

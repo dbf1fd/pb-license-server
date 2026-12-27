@@ -9,12 +9,12 @@ namespace PBAdmin;
 public sealed class MainForm : Form
 {
     private const string DefaultUrl = "https://pb-license-server.l41nzxgen1c3.workers.dev/admin";
-    private static readonly Color Bg = Color.FromArgb(7, 11, 19);
-    private static readonly Color BarBg = Color.FromArgb(11, 19, 34);
-    private static readonly Color BarBorder = Color.FromArgb(28, 42, 68);
-    private static readonly Color TextMain = Color.FromArgb(232, 238, 249);
-    private static readonly Color TextMuted = Color.FromArgb(139, 155, 181);
-    private static readonly Color Accent = Color.FromArgb(91, 150, 255);
+    private static readonly Color Bg = Color.FromArgb(12, 13, 16);
+    private static readonly Color BarBg = Color.FromArgb(17, 19, 24);
+    private static readonly Color BarBorder = Color.FromArgb(36, 40, 50);
+    private static readonly Color TextMain = Color.FromArgb(238, 241, 247);
+    private static readonly Color TextMuted = Color.FromArgb(127, 138, 159);
+    private static readonly Color Accent = Color.FromArgb(59, 130, 246);
 
     private readonly WebView2 _web = new();
     private readonly Button _btnBack = MakeButton("←", "ย้อนกลับ");
@@ -104,7 +104,7 @@ public sealed class MainForm : Form
             Width = 34,
             Height = 30,
             FlatStyle = FlatStyle.Flat,
-            BackColor = Color.FromArgb(18, 29, 51),
+            BackColor = Color.FromArgb(26, 30, 39),
             ForeColor = TextMain,
             Font = new Font("Segoe UI Symbol", 11f, FontStyle.Bold),
             Cursor = Cursors.Hand,
@@ -112,8 +112,8 @@ public sealed class MainForm : Form
         };
         b.FlatAppearance.BorderColor = BarBorder;
         b.FlatAppearance.BorderSize = 1;
-        b.FlatAppearance.MouseOverBackColor = Color.FromArgb(31, 48, 82);
-        b.FlatAppearance.MouseDownBackColor = Color.FromArgb(40, 64, 110);
+        b.FlatAppearance.MouseOverBackColor = Color.FromArgb(34, 39, 52);
+        b.FlatAppearance.MouseDownBackColor = Color.FromArgb(46, 54, 72);
         var tipHost = new ToolTip();
         tipHost.SetToolTip(b, tip);
         b.EnabledChanged += (_, _) => { b.ForeColor = b.Enabled ? TextMain : Color.FromArgb(80, 94, 118); };
@@ -128,7 +128,8 @@ public sealed class MainForm : Form
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "PBAdmin", "WebView2");
             Directory.CreateDirectory(userData);
-            var env = await CoreWebView2Environment.CreateAsync(null, userData);
+            var opts = new CoreWebView2EnvironmentOptions("--enable-gpu-rasterization --enable-zero-copy");
+            var env = await CoreWebView2Environment.CreateAsync(null, userData, opts);
             await _web.EnsureCoreWebView2Async(env);
 
             var core = _web.CoreWebView2;

@@ -8,6 +8,52 @@
   var REQUEST_TIMEOUT_MS = 1500;
   var MAX_RETRIES = 8;
   var pageId = "p" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+  var isTop = false;
+  try { isTop = (window.top === window); } catch (eTop) { isTop = false; }
+
+  // Mouse/desktop variant bridge: page MAIN world (pbPointer shim) <-> isolated content <-> background <-> native.
+  var PTR_PORT_NAME = "pb-pointer";
+  var PTR_OUT_PREFIX = "__pbptr_out:";
+  var PTR_IN_PREFIX = "__pbptr_in:";
+  var pointerPort = null;
+  function connectPointerPort() {
+    if (pointerPort) return;
+    try {
+      var p = browser.runtime.connect({ name: PTR_PORT_NAME });
+      pointerPort = p;
+      p.onMessage.addListener(function (m) {
+        try {
+          if (m && m.type === "pb-pointer-in" && Array.isArray(m.cmds)) {
+            window.postMessage(PTR_IN_PREFIX + JSON.stringify(m.cmds), "*");
+          }
+        } catch (ePin) {}
+      });
+      p.onDisconnect.addListener(function () {
+        if (pointerPort === p) pointerPort = null;
+        setTimeout(connectPointerPort, 500);
+      });
+    } catch (eP) {
+      pointerPort = null;
+      setTimeout(connectPointerPort, 1000);
+    }
+  }
+  try {
+    window.addEventListener("message", function (ev) {
+      try {
+        var d = ev && ev.data;
+        if (typeof d !== "string" || d.indexOf(PTR_OUT_PREFIX) !== 0) return;
+        var msg = d.slice(PTR_OUT_PREFIX.length);
+        if (pointerPort) {
+          pointerPort.postMessage({ type: "pb-pointer-out", msg: msg });
+        } else {
+          var pr = browser.runtime.sendMessage({ type: "pb-pointer-out", msg: msg });
+          if (pr && typeof pr.catch === "function") pr.catch(function () {});
+        }
+      } catch (ePOut) {}
+    }, false);
+  } catch (eListener) {}
+  connectPointerPort();
+
   var ready = false;
   var retries = 0;
   var retryTimer = null;
@@ -82,9 +128,11 @@
     }
   }
 
-  try {
-    window.addEventListener("pagehide", onPageHide, true);
-    window.addEventListener("pageshow", onPageShow, true);
-  } catch (e) {}
-  tryReady();
+  if (isTop) {
+    try {
+      window.addEventListener("pagehide", onPageHide, true);
+      window.addEventListener("pageshow", onPageShow, true);
+    } catch (e) {}
+    tryReady();
+  }
 })();
