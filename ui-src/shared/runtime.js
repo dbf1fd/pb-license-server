@@ -200,6 +200,16 @@ const UI = (() => {
       panel = root.querySelector('.drawer-panel');
       titleEl = root.querySelector('#__dTitle');
       subEl = root.querySelector('#__dSub');
+      subEl.classList.add('key-copy-pill');
+      subEl.style.marginTop = '4px';
+      subEl.title = 'คลิกเพื่อคัดลอก';
+      subEl.addEventListener('click', () => {
+        const v = (subEl.dataset.copyVal || subEl.textContent || '').trim();
+        if (!v) return;
+        copyText(v, 'คัดลอกแล้ว: ' + v);
+        subEl.classList.add('copied');
+        setTimeout(() => subEl.classList.remove('copied'), 700);
+      });
       bodyEl = root.querySelector('#__dBody');
       footEl = root.querySelector('#__dFoot');
       root.addEventListener('click', (e) => { if (e.target.closest('[data-dclose]')) close(); });
@@ -209,7 +219,8 @@ const UI = (() => {
       ensure();
       panel.classList.toggle('wide', !!wide);
       titleEl.textContent = title;
-      subEl.textContent = sub;
+      subEl.dataset.copyVal = sub || '';
+      subEl.innerHTML = sub ? esc(sub) + ' ' + ico('copy', 'sm') : '';
       subEl.classList.toggle('hidden', !sub);
       bodyEl.innerHTML = body;
       footEl.innerHTML = foot;

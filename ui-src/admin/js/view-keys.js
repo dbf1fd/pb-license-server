@@ -66,8 +66,8 @@
     return `<tr data-row-key="${esc(k.key_code)}">
       <td style="width:34px"><input type="checkbox" class="key-sel" data-key="${esc(k.key_code)}" ${checked} aria-label="เลือก ${esc(k.key_code)}" /></td>
       <td>
-        <div class="mono" style="font-weight:700;white-space:nowrap">${esc(k.key_code)}</div>
-        <span class="sub">${k.created_at ? fmtTs(k.created_at) : ''}${k.reseller_name || k.reseller_id ? ' · 🏪 ' + esc(k.reseller_name || k.reseller_id) : ''}</span>
+        <span class="key-copy-pill" data-copy-key="${esc(k.key_code)}" title="คลิกเพื่อคัดลอกคีย์">${esc(k.key_code)} ${ico('copy', 'sm')}</span>
+        <span class="sub" style="display:block;margin-top:3px">${k.created_at ? fmtTs(k.created_at) : ''}${k.reseller_name || k.reseller_id ? ' · 🏪 ' + esc(k.reseller_name || k.reseller_id) : ''}</span>
       </td>
       <td>
         <div class="row wrap" style="gap:4px">${gameBadges(k)}</div>
@@ -191,6 +191,13 @@
       syncBulkBar();
     });
     $('keysBody').addEventListener('click', (e) => {
+      const ck = e.target.closest('[data-copy-key]');
+      if (ck) {
+        copyText(ck.dataset.copyKey, 'คัดลอกคีย์แล้ว: ' + ck.dataset.copyKey);
+        ck.classList.add('copied');
+        setTimeout(() => ck.classList.remove('copied'), 700);
+        return;
+      }
       const b = e.target.closest('button[data-kact]');
       if (!b) return;
       const code = b.dataset.key;

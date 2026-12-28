@@ -179,3 +179,14 @@ body[data-mode="light"] .q-tile::after { opacity: .05; }
   .menu-btn { display: inline-flex; }
   .main-scroll { padding: 14px 12px 32px; }
 }
+
+/* Admin-parity Key Drawer & Games/Platform Picker */
+.action-section-title{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;margin:14px 0 7px}
+.gp-list{display:flex;flex-direction:column;gap:8px}
+.gp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 11px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface-2)}
+.gp-game{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:12.5px;cursor:pointer;min-width:165px}
+.gp-plats{display:flex;flex-wrap:wrap;gap:5px;flex:1;justify-content:flex-end}
+.plat-pill-btn{padding:4px 9px;border-radius:var(--r-pill);border:1px solid var(--border-2);background:var(--surface);color:var(--text-2);font-size:11.5px;font-weight:600;cursor:pointer;transition:all var(--t-fast)}
+.plat-pill-btn.active{background:var(--accent-soft);border-color:var(--accent-ring);color:var(--text)}
+.plat-pill-btn:disabled{opacity:.38;cursor:not-allowed}
+#keysList tr{cursor:pointer}

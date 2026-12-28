@@ -368,6 +368,27 @@ td.empty { text-align: center; color: var(--muted); padding: 30px 16px !importan
 .cust-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; background: var(--surface-3); }
 .cust-avatar.fallback { display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; color: var(--accent); background: var(--accent-soft); }
 .cust-name { display: block; font-size: 11.5px; font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.key-copy-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 7px; border-radius: var(--r-xs);
+  border: 1px dashed var(--accent-ring);
+  background: var(--accent-soft);
+  color: var(--text); font-family: var(--mono); font-weight: 700;
+  white-space: nowrap; cursor: pointer;
+  transition: background-color var(--t-fast), border-color var(--t-fast), transform 80ms var(--ease), color var(--t-fast);
+}
+.key-copy-pill .ico { width: 12px; height: 12px; opacity: .72; flex: 0 0 auto; transition: opacity var(--t-fast); }
+.key-copy-pill:hover {
+  border-style: solid; border-color: var(--accent);
+  background: rgba(139, 92, 246, .24);
+  box-shadow: 0 0 12px -3px var(--accent-glow);
+}
+.key-copy-pill:hover .ico { opacity: 1; color: var(--brand); }
+.key-copy-pill:active { transform: scale(.97); }
+.key-copy-pill.copied {
+  border-style: solid; border-color: var(--ok-border);
+  background: var(--ok-soft); color: var(--ok);
+}
 
 /* ---------- Centered Form Dialogs (Both Drawer & Modal pop up dead-center, 60fps GPU) ---------- */
 .drawer-root {

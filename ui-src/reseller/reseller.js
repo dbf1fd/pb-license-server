@@ -174,11 +174,11 @@
       const bSec = Number(k.bonus_seconds || 0);
       const bonus = (!k.activated_at && bSec !== 0) ? ` <span class="badge ${bSec > 0 ? 'ok' : 'warn'}">${bSec > 0 ? '+' : '-'}${esc(fmtBonus(Math.abs(bSec)))}</span>` : '';
       const socials = socialChips(k);
-      const shopTag = ME?.reseller?.name ? ' · ' + esc(ME.reseller.name) : '';
-      return `<tr>
+      const shopTag = ME?.reseller?.name ? ' · 🏪 ' + esc(ME.reseller.name) : '';
+      return `<tr data-rk="${esc(k.key_code)}">
         <td>
-          <div class="mono" style="font-weight:700;white-space:nowrap">${esc(k.key_code)}</div>
-          <span class="sub">${k.created_at ? fmtTs(k.created_at) : ''}${shopTag}</span>
+          <span class="key-copy-pill" data-copy-key="${esc(k.key_code)}" title="คลิกเพื่อคัดลอกคีย์">${esc(k.key_code)} ${ico('copy', 'sm')}</span>
+          <span class="sub" style="display:block;margin-top:3px">${k.created_at ? fmtTs(k.created_at) : ''}${shopTag}</span>
         </td>
         <td>
           <div class="row wrap" style="gap:4px">${gameBadges(k)}</div>
@@ -384,34 +384,114 @@
     });
   }
 
+  function openGamesModal(code) {
+    const k = KEYS.find((x) => x.key_code === code); if (!k) return;
+    const allGames = ME?.games || [];
+    const allPlats = ME?.platforms || [];
+    const cur = keyGames(k);
+    const renderPills = (selectedCsv, allowedList, disabled) => {
+      const sel = new Set(String(selectedCsv || '').split(',').map((s) => s.trim()).filter(Boolean));
+      const plats = (allowedList && allowedList.length) ? allPlats.filter((p) => allowedList.includes(p.key)) : allPlats;
+      const isAll = sel.size === 0;
+      return `<button type="button" class="plat-pill-btn${isAll ? ' active' : ''}" data-pv="" ${disabled ? 'disabled' : ''}>ทั้งหมด</button>` +
+        plats.map((p) => `<button type="button" class="plat-pill-btn${sel.has(p.key) ? ' active' : ''}" data-pv="${esc(p.key)}" ${disabled ? 'disabled' : ''}>${esc(p.short || p.label)}</button>`).join('');
+    };
+    const rows = allGames.map((m) => {
+      const on = cur.includes(m.key), pl = gamePlatOf(k, m.key);
+      return `<div class="gp-row" data-game="${esc(m.key)}">
+        <label class="gp-game"><input type="checkbox" class="gp-on" ${on ? 'checked' : ''} /> ${esc(m.label)}</label>
+        <div class="gp-plats">${renderPills(pl, m.platforms, !on)}</div>
+      </div>`;
+    }).join('');
+    modal.open({
+      title: 'แก้เกม & แพลตฟอร์ม · ' + code, wide: true,
+      body: `<div class="gp-list" id="__rgmList">${rows}</div><div class="sub" style="margin-top:8px">คลิกเลือกได้ทั้งแบบ 1 แพลตฟอร์ม, หลายแพลตฟอร์ม หรือทั้งหมด · ซิงก์ยศ Discord ให้อัตโนมัติ</div>`,
+      foot: '<button type="button" class="btn ghost" data-mclose="1">ยกเลิก</button><button type="button" class="btn primary" id="__rgmSave">บันทึก</button>',
+      onMount: ({ body, foot, close }) => {
+        const listEl = body.querySelector('#__rgmList');
+        const setOn = (row, on) => { row.querySelector('.gp-on').checked = on; row.querySelectorAll('.plat-pill-btn').forEach((b) => { b.disabled = !on; }); };
+        listEl.addEventListener('change', (e) => { const on = e.target.closest('.gp-on'); if (on) setOn(on.closest('.gp-row'), on.checked); });
+        listEl.addEventListener('click', (e) => {
+          const pb = e.target.closest('.plat-pill-btn'); if (!pb) return;
+          const row = pb.closest('.gp-row');
+          if (!row.querySelector('.gp-on').checked) setOn(row, true);
+          const wrap = row.querySelector('.gp-plats');
+          const pv = pb.dataset.pv || '';
+          const allBtn = wrap.querySelector('.plat-pill-btn[data-pv=""]');
+          if (!pv) {
+            wrap.querySelectorAll('.plat-pill-btn').forEach((b) => b.classList.toggle('active', b === allBtn));
+          } else {
+            pb.classList.toggle('active');
+            const anySpecific = [...wrap.querySelectorAll('.plat-pill-btn:not([data-pv=""])')].some((b) => b.classList.contains('active'));
+            if (allBtn) allBtn.classList.toggle('active', !anySpecific);
+          }
+        });
+        foot.querySelector('#__rgmSave').onclick = async () => {
+          const picked = [], gp = {};
+          for (const row of listEl.querySelectorAll('.gp-row')) {
+            if (!row.querySelector('.gp-on').checked) continue;
+            const g = row.dataset.game;
+            picked.push(g);
+            const act = [...row.querySelectorAll('.plat-pill-btn.active')].map((b) => b.dataset.pv).filter(Boolean);
+            gp[g] = act.join(',');
+          }
+          const games = !picked.length ? 'none' : (picked.length === allGames.length ? '*' : picked.join(','));
+          const uniqPlats = [...new Set(Object.values(gp))];
+          const singlePlat = uniqPlats.length === 1 ? uniqPlats[0] : '';
+          try {
+            await api('/api/reseller/keys/games', { method: 'POST', body: JSON.stringify({ key: code, games, game_platforms: gp }) });
+            await api('/api/reseller/keys/platform', { method: 'POST', body: JSON.stringify({ key: code, platform: singlePlat }) });
+            toast('บันทึกเกม & แพลตฟอร์มแล้ว');
+            await loadKeys();
+            close();
+            if (drawer.isOpen()) openKeyDrawer(code);
+          } catch (e) { toast('แก้ไม่สำเร็จ: ' + e.message, 'err'); }
+        };
+      }
+    });
+  }
+
   function openKeyDrawer(code) {
     const k = KEYS.find((x) => x.key_code === code); if (!k) return;
+    const st = keyStatusInfo(k);
     const frozen = Number(k.frozen) === 1, revoked = k.status === 'revoked', locked = Number(k.hwid_lock) !== 0;
     const bSec = Number(k.bonus_seconds || 0);
-    const exp = k.expires_at ? `${fmtTs(k.expires_at)} (${remainText(k.expires_at)})` : (k.plan === 'lifetime' ? 'ถาวร' : (bSec !== 0 ? `ยังไม่เริ่ม (${bSec > 0 ? '+' : '-'}${fmtBonus(Math.abs(bSec))})` : '-'));
+    const exp = k.expires_at ? `${fmtTs(k.expires_at)} (${remainText(k.expires_at)})` : (k.plan === 'lifetime' ? '- (ถาวร)' : (bSec !== 0 ? `ยังไม่เริ่ม (${bSec > 0 ? '+' : '-'}${fmtBonus(Math.abs(bSec))})` : '- (ยังไม่เริ่ม)'));
     drawer.open({
       title: 'จัดการคีย์', sub: k.key_code,
       body: `<div class="key-detail-box">
-          <div class="row between" style="margin-bottom:8px">${keyBadge(k)}<span class="badge accent">${esc(planLabel(k.plan))}</span></div>
-          <div class="kv-row"><span class="kv-k">เกม & แพลตฟอร์ม</span><span class="kv-v">${gameBadges(k)} <span class="sub">${esc(keyPlatformSummary(k))}</span></span></div>
+          <div class="row between" style="margin-bottom:8px">${keyBadge(k)}<span class="mono" style="font-weight:700">${esc(k.plan || '-')}</span></div>
+          <div class="kv-row"><span class="kv-k">เกม</span><span class="kv-v">${gameBadges(k)}</span></div>
+          <div class="kv-row"><span class="kv-k">แพลตฟอร์ม</span><span class="kv-v">${esc(keyPlatformSummary(k))}</span></div>
           <div class="kv-row"><span class="kv-k">หมดอายุ</span><span class="kv-v mono">${esc(exp)}</span></div>
           <div class="kv-row"><span class="kv-k">HWID (${locked ? 'ล็อก' : 'ไม่ล็อก'})</span><span class="kv-v mono">${esc(k.hwid || 'ยังไม่ผูก')}</span></div>
           <div class="kv-row"><span class="kv-k">รหัสรีเซ็ต HWID</span><span class="kv-v mono">${k.hwid_reset_code ? `<b>${esc(k.hwid_reset_code)}</b> <button type="button" class="btn ghost xs" data-ra="copyreset" style="margin-left:6px">คัดลอก</button>` : '-'}</span></div>
+          <div class="kv-row"><span class="kv-k">IP ล่าสุด</span><span class="kv-v mono">${esc(k.last_ip || '-')}${k.last_seen ? ' · ' + fmtTs(k.last_seen) : ''}</span></div>
+          <div class="kv-row"><span class="kv-k">หมายเหตุ</span><span class="kv-v">${esc(k.note || '-')}</span></div>
           <div class="kv-row"><span class="kv-k">ลูกค้า Discord</span><span class="kv-v">${k.discord_id ? customerChip(k) : '-'}</span></div>
           <div class="kv-row"><span class="kv-k">TikTok</span><span class="kv-v">${k.tiktok_id ? socialBadgeHtml('tiktok', k.tiktok_id, k.tiktok_name, k.tiktok_avatar) : '-'}</span></div>
           <div class="kv-row"><span class="kv-k">Facebook</span><span class="kv-v">${k.facebook_id ? socialBadgeHtml('facebook', k.facebook_id, k.facebook_name, k.facebook_avatar) : '-'}</span></div>
-          ${revoked && k.ban_reason ? `<div class="kv-row"><span class="kv-k">เหตุผลแบน</span><span class="kv-v" style="color:var(--crit)">${esc(k.ban_reason)}</span></div>` : ''}
-          <div class="kv-row"><span class="kv-k">หมายเหตุ</span><span class="kv-v">${esc(k.note || '-')}</span></div>
+          ${ME?.reseller?.name ? `<div class="kv-row"><span class="kv-k">แผงลูก</span><span class="kv-v">🏪 ${esc(ME.reseller.name)}</span></div>` : ''}
+          ${revoked && k.ban_reason ? `<div class="kv-row"><span class="kv-k" style="color:var(--crit)">เหตุผลแบน</span><span class="kv-v" style="color:var(--crit)">${esc(k.ban_reason)}</span></div>` : ''}
         </div>
+        <div class="action-section-title">การจัดการทั่วไป</div>
         <div class="action-grid">
           <button type="button" class="btn" data-ra="copy">${ico('copy', 'sm')} คัดลอกคีย์</button>
           <button type="button" class="btn primary" data-ra="extend">${ico('clock', 'sm')} ปรับเวลา (+/-)</button>
-          <button type="button" class="btn" data-ra="owner">${ico('user', 'sm')} ช่องทางลูกค้า (DC/TT/FB)</button>
+          <button type="button" class="btn" data-ra="games">${ico('gamepad', 'sm')} เกม & แพลตฟอร์ม</button>
           <button type="button" class="btn" data-ra="note">${ico('note', 'sm')} แก้หมายเหตุ</button>
+          <button type="button" class="btn" data-ra="owner">${ico('user', 'sm')} ช่องทางลูกค้า (DC/TT/FB)</button>
           <button type="button" class="btn" data-ra="resethwid">${ico('rotate', 'sm')} รีเซ็ต HWID</button>
-          <button type="button" class="btn" data-ra="hwidlock">${ico(locked ? 'unlock' : 'lock', 'sm')} ${locked ? 'ปลดล็อก HWID' : 'ล็อก HWID'}</button>
-          <button type="button" class="btn ${frozen ? 'ok' : 'warn'}" data-ra="${frozen ? 'unfreeze' : 'freeze'}">${ico(frozen ? 'play' : 'pause', 'sm')} ${frozen ? 'ปลดพักคีย์' : 'พักคีย์'}</button>
-          <button type="button" class="btn ${revoked ? 'ok' : 'danger'}" data-ra="${revoked ? 'unban' : 'revoke'}">${ico(revoked ? 'check' : 'ban', 'sm')} ${revoked ? 'ปลดแบน' : 'แบนคีย์'}</button>
+          <button type="button" class="btn ${locked ? 'warn' : 'ok'}" data-ra="hwidlock">${ico(locked ? 'unlock' : 'lock', 'sm')} ${locked ? 'ปลดล็อก HWID' : 'ล็อก HWID กลับ'}</button>
+        </div>
+        <div class="action-section-title" style="color:var(--crit)">การควบคุม / พื้นที่อันตราย</div>
+        <div class="action-grid">
+          ${st.isBanned
+            ? `<button type="button" class="btn ok" data-ra="unban">${ico('play', 'sm')} ปลดแบน</button>`
+            : frozen
+              ? `<button type="button" class="btn ok" data-ra="unfreeze">${ico('play', 'sm')} ปลดระงับ</button>`
+              : `<button type="button" class="btn warn" data-ra="freeze">${ico('pause', 'sm')} ระงับชั่วคราว</button>`}
+          ${st.isBanned ? '' : `<button type="button" class="btn danger" data-ra="revoke">${ico('ban', 'sm')} แบนคีย์</button>`}
           <button type="button" class="btn danger" data-ra="delete">${ico('trash', 'sm')} ลบคีย์ถาวร</button>
         </div>`,
       foot: '<button type="button" class="btn ghost" data-dclose="1">ปิด</button>',
@@ -424,6 +504,7 @@
           if (a === 'copy') return copyText(code, 'คัดลอกคีย์แล้ว');
           if (a === 'copyreset') return copyText(k.hwid_reset_code || '', 'คัดลอกรหัสรีเซ็ต HWID แล้ว');
           if (a === 'extend') return openExtendModal(code);
+          if (a === 'games') return openGamesModal(code);
           if (a === 'owner') return openOwnerModal(code);
           if (a === 'note') {
             const v = await modal.prompt({ title: 'แก้หมายเหตุ', value: k.note || '' });
@@ -440,11 +521,16 @@
             return;
           }
           if (a === 'freeze' || a === 'unfreeze') {
-            if (await runResellerAct('/api/reseller/keys/' + a, { key: code }, a === 'freeze' ? 'พักคีย์แล้ว' : 'ปลดพักแล้ว')) openKeyDrawer(code);
+            if (await runResellerAct('/api/reseller/keys/' + a, { key: code }, a === 'freeze' ? 'ระงับคีย์ชั่วคราวแล้ว' : 'ปลดระงับแล้ว')) openKeyDrawer(code);
             return;
           }
-          if (a === 'revoke' || a === 'unban') {
-            if (await modal.confirm({ title: a === 'revoke' ? 'แบนคีย์' : 'ปลดแบน', message: a === 'revoke' ? 'แบนคีย์นี้?' : 'ปลดแบนคีย์นี้?', detail: code, variant: a === 'revoke' ? 'danger-solid' : 'ok' }) && await runResellerAct('/api/reseller/keys/' + a, a === 'revoke' ? { key: code, reason: 'revoked_by_reseller' } : { key: code }, a === 'revoke' ? 'แบนคีย์แล้ว' : 'ปลดแบนแล้ว')) openKeyDrawer(code);
+          if (a === 'revoke') {
+            const reason = await modal.prompt({ title: 'แบนคีย์ ' + code, label: 'ระบุเหตุผลการแบน (ไม่บังคับ)', value: 'ละเมิดเงื่อนไข', okText: 'ยืนยันแบน' });
+            if (reason !== null && await runResellerAct('/api/reseller/keys/revoke', { key: code, reason: reason.trim() || 'revoked_by_reseller' }, 'แบนคีย์แล้ว')) openKeyDrawer(code);
+            return;
+          }
+          if (a === 'unban') {
+            if (await modal.confirm({ title: 'ปลดแบนคีย์', message: 'ปลดแบนคีย์นี้?', detail: code, variant: 'ok' }) && await runResellerAct('/api/reseller/keys/unban', { key: code }, 'ปลดแบนแล้ว')) openKeyDrawer(code);
             return;
           }
           if (a === 'delete') {
@@ -803,12 +889,25 @@
   };
 
   $('keysList').onclick = (e) => {
+    if (e.target.closest('a')) return;
+    const ck = e.target.closest('[data-copy-key]');
+    if (ck) {
+      copyText(ck.dataset.copyKey, 'คัดลอกคีย์แล้ว: ' + ck.dataset.copyKey);
+      ck.classList.add('copied');
+      setTimeout(() => ck.classList.remove('copied'), 700);
+      return;
+    }
     const didBtn = e.target.closest('[data-copy-did]');
     if (didBtn) { copyText(didBtn.dataset.copyDid, 'คัดลอก Discord ID แล้ว'); return; }
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.kc) copyText(b.dataset.kc, 'คัดลอกคีย์แล้ว');
-    else if (b.dataset.ke) openExtendModal(b.dataset.ke);
-    else if (b.dataset.km) openKeyDrawer(b.dataset.km);
+    const b = e.target.closest('button');
+    if (b) {
+      if (b.dataset.kc) copyText(b.dataset.kc, 'คัดลอกคีย์แล้ว');
+      else if (b.dataset.ke) openExtendModal(b.dataset.ke);
+      else if (b.dataset.km) openKeyDrawer(b.dataset.km);
+      return;
+    }
+    const tr = e.target.closest('tr[data-rk]');
+    if (tr) openKeyDrawer(tr.dataset.rk);
   };
   $('dashView').addEventListener('click', (e) => {
     if (e.target.closest('[data-open-create]')) { openCreateKeyDialog(); return; }
