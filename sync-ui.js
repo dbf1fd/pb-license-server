@@ -83,6 +83,7 @@ const TARGETS = [
       'admin/js/view-downloads.js',
       'admin/js/view-app.js',
       'admin/js/view-discord.js',
+      'admin/js/view-hvh.js',
       'admin/js/view-system.js',
       'admin/js/shell.js',
     ],
@@ -102,6 +103,30 @@ const TARGETS = [
     svg: 'shared/icons.svg',
     css: ['shared/tokens.css', 'shared/components.css', 'get/get.css'],
     js: ['shared/runtime.js', 'get/get.js'],
+  },
+  {
+    varName: 'HVH_HTML',
+    out: 'hvh.html',
+    template: 'hvh/index.html',
+    svg: 'shared/icons.svg',
+    css: ['shared/tokens.css', 'shared/components.css', 'hvh/hvh.css'],
+    js: ['shared/runtime.js', 'hvh/hvh.js'],
+  },
+  {
+    varName: 'RESET_HTML',
+    out: 'reset.html',
+    template: 'reset/index.html',
+    svg: 'shared/icons.svg',
+    css: ['shared/tokens.css', 'shared/components.css', 'reset/reset.css'],
+    js: ['reset/reset.js'],
+  },
+  {
+    varName: 'SHOP_HTML',
+    out: 'shop.html',
+    template: 'shop/index.html',
+    svg: 'shared/icons.svg',
+    css: ['shared/tokens.css', 'shared/components.css', 'shop/shop.css'],
+    js: ['shop/shop.js'],
   },
 ];
 

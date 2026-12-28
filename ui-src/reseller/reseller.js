@@ -80,9 +80,60 @@
       : `<span class="cust-avatar fallback">${esc(String(name).slice(0, 1).toUpperCase())}</span>`;
     return `<button type="button" class="cust-btn" data-copy-did="${esc(did)}" title="คลิกเพื่อคัดลอก Discord ID: ${esc(did)}">${av}<span class="cust-name">${esc(name)}</span></button>`;
   };
+  const socialHref = (kind, raw) => {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) return s;
+    if (kind === 'tiktok') return 'https://www.tiktok.com/@' + encodeURIComponent(s.replace(/^@+/, ''));
+    if (kind === 'facebook') return 'https://www.facebook.com/' + encodeURIComponent(s.replace(/^@+/, ''));
+    return '';
+  };
+  const socialBadgeHtml = (kind, rawId, name, avatar) => {
+    const id = String(rawId || '').trim();
+    if (!id) return '';
+    const href = socialHref(kind, id);
+    const shortId = kind === 'tiktok'
+      ? id.replace(/^https?:\/\/(www\.)?tiktok\.com\//i, '')
+      : id.replace(/^https?:\/\/(www\.|m\.|web\.)?facebook\.com\//i, '');
+    const label = String(name || '').trim() || shortId;
+    const tag = kind === 'tiktok' ? 'TT' : 'FB';
+    const av = avatar
+      ? `<img class="cust-avatar" src="${esc(avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />`
+      : `<span class="cust-avatar fallback" style="font-size:9px">${tag}</span>`;
+    const borderCol = kind === 'tiktok' ? 'rgba(236,72,153,.42)' : 'rgba(56,189,248,.42)';
+    return `<a class="cust-btn" style="border-color:${borderCol};text-decoration:none" href="${esc(href)}" target="_blank" rel="noopener" title="${tag}: ${esc(label)} (${esc(id)})">${av}<span class="cust-name">${esc(label.slice(0, 20))}</span></a>`;
+  };
+  const socialChips = (k) => [
+    socialBadgeHtml('tiktok', k?.tiktok_id, k?.tiktok_name, k?.tiktok_avatar),
+    socialBadgeHtml('facebook', k?.facebook_id, k?.facebook_name, k?.facebook_avatar),
+  ].filter(Boolean).join(' ');
+
+  async function lookupSocialPreview(platform, value, previewEl, btnEl) {
+    const val = String(value || '').trim();
+    if (!val) { if (previewEl) previewEl.innerHTML = ''; return; }
+    if (btnEl) { btnEl.disabled = true; btnEl.classList.add('busy'); }
+    if (previewEl) previewEl.innerHTML = '<span class="sub">กำลังดึงรูปและชื่อ...</span>';
+    try {
+      const r = await api('/api/reseller/social/lookup', { method: 'POST', body: JSON.stringify({ platform, value: val, force: true }) });
+      const p = r.profile || {};
+      if (!p.name && !p.avatar) {
+        previewEl.innerHTML = '<span class="sub" style="color:var(--warn)">ไม่พบรูป/ชื่อสาธารณะ (โปรไฟล์อาจตั้งส่วนตัว)</span>';
+      } else {
+        const av = p.avatar
+          ? `<img class="cust-avatar" src="${esc(p.avatar)}" alt="" referrerpolicy="no-referrer" style="width:28px;height:28px" onerror="this.style.display='none'" />`
+          : `<span class="cust-avatar fallback" style="width:28px;height:28px">${esc((p.name || '?').slice(0, 1).toUpperCase())}</span>`;
+        previewEl.innerHTML = `<div class="row" style="gap:8px;padding:6px 8px;margin-top:4px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface-2)">${av}<div style="min-width:0"><div style="font-weight:700;font-size:12px" class="truncate">${esc(p.name || p.username || val)}</div><div class="sub mono truncate">${esc(p.username || p.id || '')}</div></div></div>`;
+      }
+    } catch (e) {
+      if (previewEl) previewEl.innerHTML = `<span class="sub" style="color:var(--crit)">ดึงไม่สำเร็จ: ${esc(e.message)}</span>`;
+    } finally {
+      if (btnEl) { btnEl.disabled = false; btnEl.classList.remove('busy'); }
+    }
+  }
+
   const indexKey = (k) => {
     const gs = keyGames(k);
-    k._q = [k.key_code, k.note, k.plan, k.game, k.games, k.platform, k.game_platforms, k.hwid, k.discord_id, k.discord_username, k.discord_display_name, ...gs.map((g) => gameLabel(g)), keyPlatformSummary(k)].filter(Boolean).join(' ').toLowerCase();
+    k._q = [k.key_code, k.note, k.plan, k.game, k.games, k.platform, k.game_platforms, k.hwid, k.hwid_reset_code, k.discord_id, k.discord_username, k.discord_display_name, k.tiktok_id, k.tiktok_name, k.facebook_id, k.facebook_name, ...gs.map((g) => gameLabel(g)), keyPlatformSummary(k)].filter(Boolean).join(' ').toLowerCase();
     return k;
   };
 
@@ -120,7 +171,9 @@
     emptyHtml: '<tr><td colspan="8" class="empty">-- ไม่พบคีย์ --</td></tr>',
     renderRow: (k) => {
       const st = keyStatusInfo(k);
-      const bonus = (!k.activated_at && Number(k.bonus_seconds || 0) > 0) ? ` <span class="badge ok">+${esc(fmtBonus(k.bonus_seconds))}</span>` : '';
+      const bSec = Number(k.bonus_seconds || 0);
+      const bonus = (!k.activated_at && bSec !== 0) ? ` <span class="badge ${bSec > 0 ? 'ok' : 'warn'}">${bSec > 0 ? '+' : '-'}${esc(fmtBonus(Math.abs(bSec)))}</span>` : '';
+      const socials = socialChips(k);
       const shopTag = ME?.reseller?.name ? ' · ' + esc(ME.reseller.name) : '';
       return `<tr>
         <td>
@@ -140,11 +193,11 @@
         <td class="sub" ${st.isExpired ? 'style="color:var(--crit);font-weight:600"' : ''}>${k.expires_at ? fmtTs(k.expires_at) : (k.plan === 'lifetime' ? 'ถาวร' : '-')}<span class="sub">${k.expires_at ? remainText(k.expires_at) : (k.plan === 'lifetime' ? 'ถาวร' : 'ยังไม่เริ่ม')}</span></td>
         <td>
           <div class="truncate" style="max-width:170px" title="${esc(k.note || '')}">${esc(k.note || '-')}</div>
-          ${k.discord_id ? `<div style="margin-top:3px">${customerChip(k)}</div>` : ''}
+          ${(k.discord_id || socials) ? `<div class="row wrap" style="margin-top:3px;gap:4px">${k.discord_id ? customerChip(k) : ''}${socials}</div>` : ''}
         </td>
         <td class="sticky-col" style="white-space:nowrap"><div class="row" style="gap:4px">
           <button type="button" class="btn ghost icon-only xs" data-kc="${esc(k.key_code)}" title="คัดลอก">${ico('copy', 'sm')}</button>
-          <button type="button" class="btn ghost icon-only xs" data-ke="${esc(k.key_code)}" title="เพิ่มเวลา">${ico('clock', 'sm')}</button>
+          <button type="button" class="btn ghost icon-only xs" data-ke="${esc(k.key_code)}" title="ปรับเวลา (+/-)">${ico('clock', 'sm')}</button>
           <button type="button" class="btn primary icon-only xs" data-km="${esc(k.key_code)}" title="จัดการคีย์">${ico('sliders', 'sm')}</button>
         </div></td>
       </tr>`;
@@ -257,19 +310,75 @@
   function openExtendModal(code) {
     const k = KEYS.find((x) => x.key_code === code); if (!k) return;
     modal.open({
-      title: 'เพิ่มเวลา · ' + code,
-      body: `<div class="row wrap" style="gap:6px;margin-bottom:12px">${[1, 3, 7, 14, 30].map((d) => `<button type="button" class="btn xs" data-qd="${d}">+${d} วัน</button>`).join('')}</div>
+      title: 'ปรับเวลา (+/-) · ' + code,
+      body: `<div class="row wrap" style="gap:6px;margin-bottom:12px">
+          ${[-7, -1].map((d) => `<button type="button" class="btn warn xs" data-qd="${d}">${d} วัน</button>`).join('')}
+          <button type="button" class="btn warn xs" data-qh="-3">-3 ชม.</button>
+          <button type="button" class="btn xs" data-qh="3">+3 ชม.</button>
+          ${[1, 3, 7, 14, 30].map((d) => `<button type="button" class="btn xs" data-qd="${d}">+${d} วัน</button>`).join('')}
+        </div>
         <div class="two-col">
-          <label class="field"><span>เพิ่มวัน</span><input id="__reD" type="number" min="0" max="3650" value="1" /></label>
-          <label class="field"><span>เพิ่มชั่วโมง</span><input id="__reH" type="number" min="0" max="87600" value="0" /></label>
+          <label class="field"><span>วัน (+ เพิ่ม / - ลด)</span><input id="__reD" type="number" min="-3650" max="3650" value="1" /></label>
+          <label class="field"><span>ชั่วโมง (+ เพิ่ม / - ลด)</span><input id="__reH" type="number" min="-87600" max="87600" value="0" /></label>
         </div>`,
-      foot: '<button type="button" class="btn ghost" data-mclose="1">ยกเลิก</button><button type="button" class="btn primary" id="__reGo">ยืนยันเพิ่มเวลา</button>',
+      foot: '<button type="button" class="btn ghost" data-mclose="1">ยกเลิก</button><button type="button" class="btn primary" id="__reGo">ยืนยันปรับเวลา</button>',
       onMount: ({ body, foot, close }) => {
-        body.onclick = (e) => { const b = e.target.closest('[data-qd]'); if (b) { body.querySelector('#__reD').value = b.dataset.qd; body.querySelector('#__reH').value = '0'; } };
+        body.onclick = (e) => {
+          const bd = e.target.closest('[data-qd]');
+          if (bd) { body.querySelector('#__reD').value = bd.dataset.qd; body.querySelector('#__reH').value = '0'; return; }
+          const bh = e.target.closest('[data-qh]');
+          if (bh) { body.querySelector('#__reD').value = '0'; body.querySelector('#__reH').value = bh.dataset.qh; }
+        };
         foot.querySelector('#__reGo').onclick = async () => {
           const days = Number(body.querySelector('#__reD').value || 0), hours = Number(body.querySelector('#__reH').value || 0);
-          if (days * 86400 + hours * 3600 <= 0) { toast('ระยะเวลาต้องมากกว่า 0', 'err'); return; }
-          if (await runResellerAct('/api/reseller/keys/extend', { key: code, days, hours }, 'เพิ่มเวลาแล้ว', true)) { close(); if (drawer.isOpen()) openKeyDrawer(code); }
+          const total = days * 86400 + hours * 3600;
+          if (!Number.isFinite(total) || total === 0) { toast('กรุณาระบุวันหรือชั่วโมงที่ไม่ใช่ 0', 'err'); return; }
+          if (await runResellerAct('/api/reseller/keys/extend', { key: code, days, hours }, total < 0 ? 'ลดเวลาแล้ว' : 'เพิ่มเวลาแล้ว', true)) { close(); if (drawer.isOpen()) openKeyDrawer(code); }
+        };
+      }
+    });
+  }
+
+  function openOwnerModal(code) {
+    const k = KEYS.find((x) => x.key_code === code); if (!k) return;
+    modal.open({
+      title: 'ผูกช่องทางลูกค้า · ' + code,
+      body: `<div class="stack" style="gap:10px">
+        <div class="field">
+          <span>Discord ID (ซิงก์ยศเกมให้อัตโนมัติ)</span>
+          <div class="row" style="gap:4px"><input id="__roDid" class="mono" style="flex:1" value="${esc(k.discord_id || '')}" placeholder="123456789012345678" /><button type="button" class="btn ghost xs" id="__roDidLook">ดึงรูป/ชื่อ</button></div>
+          <div id="__roDidPrev">${k.discord_id ? customerChip(k) : ''}</div>
+        </div>
+        <div class="field">
+          <span>TikTok (@ชื่อ หรือ ลิงก์โปรไฟล์)</span>
+          <div class="row" style="gap:4px"><input id="__roTt" style="flex:1" value="${esc(k.tiktok_id || '')}" placeholder="@username หรือ https://tiktok.com/@..." /><button type="button" class="btn ghost xs" id="__roTtLook">ดึงรูป/ชื่อ</button></div>
+          <div id="__roTtPrev">${k.tiktok_id ? socialBadgeHtml('tiktok', k.tiktok_id, k.tiktok_name, k.tiktok_avatar) : ''}</div>
+        </div>
+        <div class="field">
+          <span>Facebook (ชื่อ หรือ ลิงก์โปรไฟล์)</span>
+          <div class="row" style="gap:4px"><input id="__roFb" style="flex:1" value="${esc(k.facebook_id || '')}" placeholder="ชื่อเฟซ หรือ https://facebook.com/..." /><button type="button" class="btn ghost xs" id="__roFbLook">ดึงรูป/ชื่อ</button></div>
+          <div id="__roFbPrev">${k.facebook_id ? socialBadgeHtml('facebook', k.facebook_id, k.facebook_name, k.facebook_avatar) : ''}</div>
+        </div>
+        <div class="sub">เว้นว่างช่องใดเพื่อยกเลิกการผูกช่องนั้น · ค้นหาได้ทั้งชื่อและไอดีจากหน้าคีย์ของร้าน</div>
+      </div>`,
+      foot: '<button type="button" class="btn ghost" data-mclose="1">ยกเลิก</button><button type="button" class="btn primary" id="__roSave">บันทึกช่องทางลูกค้า</button>',
+      onMount: ({ body, foot, close }) => {
+        const wire = (plat, iId, bId, pId) => {
+          const inp = body.querySelector(iId), btnL = body.querySelector(bId), prev = body.querySelector(pId);
+          btnL.onclick = () => lookupSocialPreview(plat, inp.value, prev, btnL);
+          inp.addEventListener('blur', () => { if (inp.value.trim()) lookupSocialPreview(plat, inp.value, prev, btnL); else prev.innerHTML = ''; });
+        };
+        wire('discord', '#__roDid', '#__roDidLook', '#__roDidPrev');
+        wire('tiktok', '#__roTt', '#__roTtLook', '#__roTtPrev');
+        wire('facebook', '#__roFb', '#__roFbLook', '#__roFbPrev');
+        foot.querySelector('#__roSave').onclick = async () => {
+          const r = await runResellerAct('/api/reseller/keys/owner', {
+            key: code,
+            discord_id: body.querySelector('#__roDid').value.trim(),
+            tiktok_id: body.querySelector('#__roTt').value.trim(),
+            facebook_id: body.querySelector('#__roFb').value.trim(),
+          }, 'บันทึกช่องทางลูกค้าแล้ว');
+          if (r) { close(); if (drawer.isOpen()) openKeyDrawer(code); }
         };
       }
     });
@@ -278,7 +387,8 @@
   function openKeyDrawer(code) {
     const k = KEYS.find((x) => x.key_code === code); if (!k) return;
     const frozen = Number(k.frozen) === 1, revoked = k.status === 'revoked', locked = Number(k.hwid_lock) !== 0;
-    const exp = k.expires_at ? `${fmtTs(k.expires_at)} (${remainText(k.expires_at)})` : (k.plan === 'lifetime' ? 'ถาวร' : (Number(k.bonus_seconds || 0) > 0 ? 'ยังไม่เริ่ม (+' + fmtBonus(k.bonus_seconds) + ')' : '-'));
+    const bSec = Number(k.bonus_seconds || 0);
+    const exp = k.expires_at ? `${fmtTs(k.expires_at)} (${remainText(k.expires_at)})` : (k.plan === 'lifetime' ? 'ถาวร' : (bSec !== 0 ? `ยังไม่เริ่ม (${bSec > 0 ? '+' : '-'}${fmtBonus(Math.abs(bSec))})` : '-'));
     drawer.open({
       title: 'จัดการคีย์', sub: k.key_code,
       body: `<div class="key-detail-box">
@@ -286,14 +396,17 @@
           <div class="kv-row"><span class="kv-k">เกม & แพลตฟอร์ม</span><span class="kv-v">${gameBadges(k)} <span class="sub">${esc(keyPlatformSummary(k))}</span></span></div>
           <div class="kv-row"><span class="kv-k">หมดอายุ</span><span class="kv-v mono">${esc(exp)}</span></div>
           <div class="kv-row"><span class="kv-k">HWID (${locked ? 'ล็อก' : 'ไม่ล็อก'})</span><span class="kv-v mono">${esc(k.hwid || 'ยังไม่ผูก')}</span></div>
-          ${k.discord_id ? `<div class="kv-row"><span class="kv-k">ลูกค้า Discord</span><span class="kv-v">${customerChip(k)}</span></div>` : ''}
+          <div class="kv-row"><span class="kv-k">รหัสรีเซ็ต HWID</span><span class="kv-v mono">${k.hwid_reset_code ? `<b>${esc(k.hwid_reset_code)}</b> <button type="button" class="btn ghost xs" data-ra="copyreset" style="margin-left:6px">คัดลอก</button>` : '-'}</span></div>
+          <div class="kv-row"><span class="kv-k">ลูกค้า Discord</span><span class="kv-v">${k.discord_id ? customerChip(k) : '-'}</span></div>
+          <div class="kv-row"><span class="kv-k">TikTok</span><span class="kv-v">${k.tiktok_id ? socialBadgeHtml('tiktok', k.tiktok_id, k.tiktok_name, k.tiktok_avatar) : '-'}</span></div>
+          <div class="kv-row"><span class="kv-k">Facebook</span><span class="kv-v">${k.facebook_id ? socialBadgeHtml('facebook', k.facebook_id, k.facebook_name, k.facebook_avatar) : '-'}</span></div>
           ${revoked && k.ban_reason ? `<div class="kv-row"><span class="kv-k">เหตุผลแบน</span><span class="kv-v" style="color:var(--crit)">${esc(k.ban_reason)}</span></div>` : ''}
           <div class="kv-row"><span class="kv-k">หมายเหตุ</span><span class="kv-v">${esc(k.note || '-')}</span></div>
         </div>
         <div class="action-grid">
           <button type="button" class="btn" data-ra="copy">${ico('copy', 'sm')} คัดลอกคีย์</button>
-          <button type="button" class="btn primary" data-ra="extend">${ico('clock', 'sm')} เพิ่มเวลา</button>
-          <button type="button" class="btn" data-ra="owner">${ico('user', 'sm')} ผูก / แก้ Discord ID</button>
+          <button type="button" class="btn primary" data-ra="extend">${ico('clock', 'sm')} ปรับเวลา (+/-)</button>
+          <button type="button" class="btn" data-ra="owner">${ico('user', 'sm')} ช่องทางลูกค้า (DC/TT/FB)</button>
           <button type="button" class="btn" data-ra="note">${ico('note', 'sm')} แก้หมายเหตุ</button>
           <button type="button" class="btn" data-ra="resethwid">${ico('rotate', 'sm')} รีเซ็ต HWID</button>
           <button type="button" class="btn" data-ra="hwidlock">${ico(locked ? 'unlock' : 'lock', 'sm')} ${locked ? 'ปลดล็อก HWID' : 'ล็อก HWID'}</button>
@@ -309,18 +422,9 @@
           const b = e.target.closest('[data-ra]'); if (!b) return;
           const a = b.dataset.ra;
           if (a === 'copy') return copyText(code, 'คัดลอกคีย์แล้ว');
+          if (a === 'copyreset') return copyText(k.hwid_reset_code || '', 'คัดลอกรหัสรีเซ็ต HWID แล้ว');
           if (a === 'extend') return openExtendModal(code);
-          if (a === 'owner') {
-            const v = await modal.prompt({
-              title: 'ผูก / เปลี่ยน Discord ID ผู้ซื้อ',
-              label: 'Discord ID ลูกค้า (เว้นว่างเพื่อยกเลิกการผูก)',
-              value: k.discord_id || '',
-              placeholder: '123456789012345678',
-              hint: 'ระบบจะซิงก์ยศเกมใน Discord ให้อัตโนมัติ'
-            });
-            if (v !== null && await runResellerAct('/api/reseller/keys/owner', { key: code, discord_id: v.trim() }, 'บันทึก Discord ID และซิงก์ยศแล้ว')) openKeyDrawer(code);
-            return;
-          }
+          if (a === 'owner') return openOwnerModal(code);
           if (a === 'note') {
             const v = await modal.prompt({ title: 'แก้หมายเหตุ', value: k.note || '' });
             if (v !== null && await runResellerAct('/api/reseller/keys/note', { key: code, note: v.trim() }, 'บันทึกหมายเหตุแล้ว')) openKeyDrawer(code);
@@ -535,7 +639,23 @@
         </div>
         <div class="two-col">
           <label class="field"><span>คีย์กำหนดเอง (เว้นว่าง = สุ่ม)</span><input id="__rcKey" class="mono" maxlength="64" placeholder="VIP-2026" /></label>
-          <label class="field"><span>Discord ID ผู้ซื้อ (ซิงก์ยศเกมให้อัตโนมัติ)</span><input id="__rcDid" class="mono" maxlength="32" placeholder="123456789012345678" /></label>
+          <div class="field">
+            <span>Discord ID ผู้ซื้อ (ซิงก์ยศเกมให้อัตโนมัติ)</span>
+            <div class="row" style="gap:4px"><input id="__rcDid" class="mono" style="flex:1" maxlength="32" placeholder="123456789012345678" /><button type="button" class="btn ghost xs" id="__rcDidLook">ดึงรูป</button></div>
+            <div id="__rcDidPrev"></div>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <span>TikTok ลูกค้า (@ชื่อ หรือ ลิงก์)</span>
+            <div class="row" style="gap:4px"><input id="__rcTt" style="flex:1" maxlength="120" placeholder="@username หรือ https://tiktok.com/@..." /><button type="button" class="btn ghost xs" id="__rcTtLook">ดึงรูป</button></div>
+            <div id="__rcTtPrev"></div>
+          </div>
+          <div class="field">
+            <span>Facebook ลูกค้า (ชื่อ หรือ ลิงก์)</span>
+            <div class="row" style="gap:4px"><input id="__rcFb" style="flex:1" maxlength="120" placeholder="ชื่อเฟซ หรือ https://facebook.com/..." /><button type="button" class="btn ghost xs" id="__rcFbLook">ดึงรูป</button></div>
+            <div id="__rcFbPrev"></div>
+          </div>
         </div>
         <label class="field"><span>หมายเหตุ</span><input id="__rcNote" maxlength="200" placeholder="ชื่อลูกค้า / ช่องทางขาย" /></label>
         <label class="row" style="cursor:pointer"><input type="checkbox" id="__rcLock" checked /> <span>ล็อก HWID กับเครื่องแรก</span></label>
@@ -578,8 +698,16 @@
         plEl.onchange = () => cw.classList.toggle('hidden', plEl.value !== '__custom');
         syncPlats(); syncHint();
 
-        let lastKeys = [];
-        body.querySelector('#__rcCopy').onclick = () => copyText(lastKeys.join('\n'), 'คัดลอกคีย์ทั้งหมดแล้ว');
+        let lastLines = [];
+        const wireRc = (plat, iId, bId, pId) => {
+          const inp = body.querySelector(iId), btnL = body.querySelector(bId), prev = body.querySelector(pId);
+          btnL.onclick = () => lookupSocialPreview(plat, inp.value, prev, btnL);
+          inp.addEventListener('blur', () => { if (inp.value.trim()) lookupSocialPreview(plat, inp.value, prev, btnL); else prev.innerHTML = ''; });
+        };
+        wireRc('discord', '#__rcDid', '#__rcDidLook', '#__rcDidPrev');
+        wireRc('tiktok', '#__rcTt', '#__rcTtLook', '#__rcTtPrev');
+        wireRc('facebook', '#__rcFb', '#__rcFbLook', '#__rcFbPrev');
+        body.querySelector('#__rcCopy').onclick = () => copyText(lastLines.join('\n'), 'คัดลอกคีย์ทั้งหมดแล้ว');
         btn.onclick = async () => {
           const plan = plEl.value;
           const payload = {
@@ -589,6 +717,8 @@
             count: Math.max(1, Math.floor(Number(body.querySelector('#__rcCount').value) || 1)),
             custom_key: body.querySelector('#__rcKey').value.trim(),
             discord_id: body.querySelector('#__rcDid').value.trim(),
+            tiktok_id: body.querySelector('#__rcTt').value.trim(),
+            facebook_id: body.querySelector('#__rcFb').value.trim(),
             note: body.querySelector('#__rcNote').value.trim(),
             hwid_lock: body.querySelector('#__rcLock').checked ? 1 : 0
           };
@@ -600,13 +730,16 @@
           btn.disabled = true;
           try {
             const r = await api('/api/reseller/keys/generate', { method: 'POST', body: JSON.stringify(payload) });
-            lastKeys = r.keys || [];
-            body.querySelector('#__rcOut').textContent = lastKeys.join('\n');
+            const detMap = Object.fromEntries((r.key_details || []).map((d) => [d.key_code, d.hwid_reset_code || '']));
+            lastLines = (r.keys || []).map((k) => detMap[k] ? `${k}  |  Reset HWID: ${detMap[k]}` : k);
+            body.querySelector('#__rcOut').textContent = lastLines.join('\n');
             body.querySelector('#__rcOutWrap').classList.remove('hidden');
             body.querySelector('#__rcKey').value = '';
             body.querySelector('#__rcDid').value = '';
+            body.querySelector('#__rcTt').value = '';
+            body.querySelector('#__rcFb').value = '';
             body.querySelector('#__rcNote').value = '';
-            toast(`สร้างคีย์สำเร็จ ${lastKeys.length} คีย์`);
+            toast(`สร้างคีย์สำเร็จ ${lastLines.length} คีย์`);
             await Promise.all([loadMe(), loadKeys()]);
             syncPlats(); syncHint();
           } catch (e) {
@@ -619,6 +752,16 @@
     });
   }
 
+  const wirePageLook = (plat, iId, bId, pId) => {
+    const inp = $(iId), btnL = $(bId), prev = $(pId);
+    if (!inp || !btnL || !prev) return;
+    btnL.onclick = () => lookupSocialPreview(plat, inp.value, prev, btnL);
+    inp.addEventListener('blur', () => { if (inp.value.trim()) lookupSocialPreview(plat, inp.value, prev, btnL); else prev.innerHTML = ''; });
+  };
+  wirePageLook('discord', 'genDiscordId', 'genDidLook', 'genDidPrev');
+  wirePageLook('tiktok', 'genTiktokId', 'genTtLook', 'genTtPrev');
+  wirePageLook('facebook', 'genFacebookId', 'genFbLook', 'genFbPrev');
+
   $('btnGen').onclick = async () => {
     const plan = $('genPlan').value;
     const payload = {
@@ -628,6 +771,8 @@
       count: Math.max(1, Math.floor(Number($('genCount').value) || 1)),
       custom_key: $('genCustomKey')?.value.trim() || '',
       discord_id: $('genDiscordId')?.value.trim() || '',
+      tiktok_id: $('genTiktokId')?.value.trim() || '',
+      facebook_id: $('genFacebookId')?.value.trim() || '',
       note: $('genNote').value.trim(),
       hwid_lock: $('genHwidLock')?.checked === false ? 0 : 1
     };
@@ -638,13 +783,17 @@
       $('genNote').value = '';
       if ($('genCustomKey')) $('genCustomKey').value = '';
       if ($('genDiscordId')) $('genDiscordId').value = '';
+      if ($('genTiktokId')) $('genTiktokId').value = '';
+      if ($('genFacebookId')) $('genFacebookId').value = '';
       await Promise.all([loadMe(), loadKeys()]);
+      const detMap = Object.fromEntries((r.key_details || []).map((d) => [d.key_code, d.hwid_reset_code || '']));
       const keys = r.keys || [];
+      const lines = keys.map((k) => detMap[k] ? `${k}  |  Reset HWID: ${detMap[k]}` : k);
       modal.open({
         title: `สร้างคีย์สำเร็จ ${keys.length} คีย์`,
-        body: `<pre class="code-box">${esc(keys.join('\n'))}</pre>`,
+        body: `<pre class="code-box">${esc(lines.join('\n'))}</pre>`,
         foot: `<button type="button" class="btn ghost" data-mclose="1">ปิด</button><button type="button" class="btn primary" id="__cpGen">${ico('copy', 'sm')} คัดลอกทั้งหมด</button>`,
-        onMount: ({ foot }) => { foot.querySelector('#__cpGen').onclick = () => copyText(keys.join('\n'), 'คัดลอกคีย์ทั้งหมดแล้ว'); }
+        onMount: ({ foot }) => { foot.querySelector('#__cpGen').onclick = () => copyText(lines.join('\n'), 'คัดลอกคีย์ทั้งหมดแล้ว'); }
       });
     } catch (e) {
       const d = e.data || {};

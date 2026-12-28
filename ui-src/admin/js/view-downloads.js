@@ -6,28 +6,48 @@
 
   let mounted = false;
   let lastLinksByGame = {};
+  let activeGame = '';
   const KIND_TH = { ticket_request: 'ขอ ticket', ticket_denied: 'ขอ ticket ไม่ผ่าน', web_download: 'ดาวน์โหลด (/get)', discord_download: 'ดาวน์โหลด (Discord)', auto_update: 'อัปเดตอัตโนมัติ', legacy_download: 'ลิงก์เก่า', download_denied: 'ถูกปฏิเสธ' };
 
+  function srcBadge(l) {
+    if (String(l.kind || 'url') === 'text') return '<span class="badge accent">Copy</span>';
+    const u = String(l.url || '');
+    if (/^r2:\/\//i.test(u)) return '<span class="badge ok">R2 Direct</span>';
+    if (/drive\.google\.com/i.test(u)) return '<span class="badge warn" title="Google Drive มีโควต้าโหลด 24 ชม.">GDrive</span>';
+    if (/t\.me|telegram/i.test(u)) return '<span class="badge info">Telegram</span>';
+    return '<span class="badge">URL</span>';
+  }
+
   function renderGameBlocksShell() {
-    if ($('dlBlkBox')) {
-      const blk = new Set(state.blockedGames || []);
-      $('dlBlkBox').innerHTML = GAME_KEYS.map((g) => `<label class="chip"><input type="checkbox" id="dlBlk_${esc(g)}" value="${esc(g)}" ${blk.has(g) ? 'checked' : ''} /> ${esc(GAMES[g].label)}</label>`).join('');
+    const blk = new Set(state.blockedGames || []);
+    const sorted = GAME_KEYS.slice().sort((a, b) => Number(blk.has(a)) - Number(blk.has(b)));
+    if (!activeGame || !GAMES[activeGame]) activeGame = sorted[0] || GAME_KEYS[0] || '';
+    if ($('dlGameTabs')) {
+      $('dlGameTabs').innerHTML = sorted.map((g) => `<button type="button" class="subtab${g === activeGame ? ' active' : ''}" data-dl-game="${esc(g)}">${gameBadge(g)} ${esc(GAMES[g].short)}${blk.has(g) ? ' <span class="badge crit" style="margin-left:4px;font-size:10px">งดโหลด</span>' : ''}</button>`).join('');
     }
     if ($('dlGroupsBox')) {
-      const blk = new Set(state.blockedGames || []);
-      $('dlGroupsBox').innerHTML = GAME_KEYS.map((g) => `
+      const g = activeGame;
+      if (!g || !GAMES[g]) { $('dlGroupsBox').innerHTML = '<div class="empty">-- ยังไม่มีเกม --</div>'; return; }
+      const isBlk = blk.has(g);
+      $('dlGroupsBox').innerHTML = `
         <div class="dl-group">
-          <div class="row between">
-            <div class="row">${gameBadge(g)} <strong>${esc(GAMES[g].label)}</strong> <span class="badge crit${blk.has(g) ? '' : ' hidden'}" data-blk-b="${esc(g)}">งดดาวน์โหลด</span></div>
-            <div class="row">
+          <div class="row between wrap" style="gap:8px;margin-bottom:8px">
+            <div class="row wrap" style="gap:8px">
+              ${gameBadge(g)} <strong>${esc(GAMES[g].label)}</strong>
+              <label class="chip" style="margin:0;cursor:pointer;padding:2px 9px">
+                <input type="checkbox" id="dlBlkToggle" data-blk-game="${esc(g)}" ${isBlk ? 'checked' : ''} />
+                <span>${isBlk ? 'งดดาวน์โหลดเกมนี้อยู่' : 'เปิดให้ดาวน์โหลดปกติ'}</span>
+              </label>
+            </div>
+            <div class="row wrap" style="gap:6px">
               <button type="button" class="btn ghost xs" data-add-dl="${esc(g)}">${ico('link', 'sm')} + เพิ่มลิงก์</button>
               <button type="button" class="btn ghost xs" data-add-txt="${esc(g)}">${ico('copy', 'sm')} + เพิ่มข้อความ</button>
               <button type="button" class="btn primary xs" data-save-dl="${esc(g)}">บันทึก ${esc(GAMES[g].short)}</button>
             </div>
           </div>
           <div id="dlRows_${esc(g)}" class="stack" style="gap:6px"></div>
-        </div>`).join('');
-      for (const g of GAME_KEYS) renderRows(g, lastLinksByGame[g] || []);
+        </div>`;
+      renderRows(g, lastLinksByGame[g] || []);
     }
   }
   onCatalogChange(() => { if (mounted) renderGameBlocksShell(); });
@@ -44,17 +64,12 @@
       <div id="dlPaneLinks">
         <div class="card">
           <div class="card-head">
-            <div><h2>${ico('pause')} งดให้ดาวน์โหลดชั่วคราว</h2><span class="hint">มีผลกับ /get, ปุ่มดาวน์โหลดใน Discord และลิงก์ทั้งหมด</span></div>
-            <button id="btnSaveBlk" class="btn primary xs" type="button">${ico('check', 'sm')} บันทึกการงดโหลด</button>
+            <div><h2>${ico('download')} จัดการลิงก์ดาวน์โหลด & งดโหลด แยกตามเกม (/get & Discord)</h2><span class="hint">รองรับ https://, r2://downloads/..., ลิงก์ Telegram และข้อความ Copy · เลือกแพลตฟอร์มให้ตรงกับคีย์</span></div>
           </div>
-          <div id="dlBlkBox" class="card-body row wrap" style="gap:8px"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <div><h2>${ico('download')} ลิงก์ดาวน์โหลด & ข้อความ Copy แยกตามเกม (/get & Discord)</h2><span class="hint">เลือกชนิด "ลิงก์ URL" หรือ "ข้อความ Copy" สำหรับคำสั่ง/สคริปต์ที่ให้ลูกค้านำไปรันเอง</span></div>
+          <div class="card-body stack" style="gap:12px">
+            <div class="subtabs" id="dlGameTabs" style="margin-bottom:0"></div>
+            <div id="dlGroupsBox" class="stack" style="gap:12px"></div>
           </div>
-          <div id="dlGroupsBox" class="card-body stack" style="gap:12px"></div>
         </div>
       </div>
 
@@ -92,15 +107,12 @@
       $('dlPaneAudit').classList.toggle('hidden', b.dataset.sub !== 'audit');
       if (b.dataset.sub === 'audit') loadAudit();
     });
-    $('btnSaveBlk').onclick = async () => {
-      const list = GAME_KEYS.filter((g) => $('dlBlk_' + g)?.checked);
-      try {
-        const r = await api('/api/admin/download-links/blocked', { method: 'POST', body: JSON.stringify({ blocked_games: list }) });
-        state.blockedGames = r.blocked_games || list;
-        renderBlocked(state.blockedGames);
-        toast('บันทึกการงดดาวน์โหลดแล้ว');
-      } catch (e) { toast(errMsg(e), 'err'); }
-    };
+    $('dlGameTabs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-dl-game]');
+      if (!b) return;
+      activeGame = b.dataset.dlGame;
+      renderGameBlocksShell();
+    });
     $('dlPaneLinks').addEventListener('click', async (e) => {
       const add = e.target.closest('[data-add-dl]');
       if (add) { const g = add.dataset.addDl; const cur = collectRows(g, true); cur.push({ kind: 'url', label: '', url: '', platform: '' }); renderRows(g, cur); return; }
@@ -118,7 +130,20 @@
         } catch (err) { toast(errMsg(err), 'err'); }
       }
     });
-    $('dlPaneLinks').addEventListener('change', (e) => {
+    $('dlPaneLinks').addEventListener('change', async (e) => {
+      const blkCb = e.target.closest('#dlBlkToggle');
+      if (blkCb) {
+        const g = blkCb.dataset.blkGame;
+        const set = new Set(state.blockedGames || []);
+        if (blkCb.checked) set.add(g); else set.delete(g);
+        try {
+          const r = await api('/api/admin/download-links/blocked', { method: 'POST', body: JSON.stringify({ blocked_games: [...set] }) });
+          state.blockedGames = r.blocked_games || [...set];
+          renderGameBlocksShell();
+          toast(blkCb.checked ? 'งดดาวน์โหลด ' + gameMeta(g).short + ' แล้ว' : 'เปิดดาวน์โหลด ' + gameMeta(g).short + ' แล้ว');
+        } catch (err) { toast(errMsg(err), 'err'); blkCb.checked = !blkCb.checked; }
+        return;
+      }
       const kSel = e.target.closest('.dl-kind');
       if (!kSel) return;
       const row = kSel.closest('.dl-row');
@@ -147,7 +172,8 @@
         <input class="dl-lbl" placeholder="${isTxt ? 'หัวข้อ (เช่น คำสั่งรัน / วิธีเปิด)' : 'ชื่อปุ่ม (เช่น ดาวน์โหลด PC)'}" value="${esc(l.label || '')}" maxlength="80" />
         ${isTxt
           ? `<textarea class="dl-url mono dl-txt" rows="2" placeholder="วางข้อความ / คำสั่ง / สคริปต์ ให้ลูกค้ากด Copy ไปรันเอง...">${esc(l.url || '')}</textarea>`
-          : `<input class="dl-url mono" placeholder="https://..." value="${esc(l.url || '')}" />`}
+          : `<input class="dl-url mono" placeholder="https://... หรือ r2://downloads/..." value="${esc(l.url || '')}" />`}
+        ${srcBadge(l)}
         <select class="dl-pl">${opts(l.platform)}</select>
         <button type="button" class="btn danger icon-only xs" data-rm-dl="1" title="ลบ">${ico('trash', 'sm')}</button>
       </div>`;

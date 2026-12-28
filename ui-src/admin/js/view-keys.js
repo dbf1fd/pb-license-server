@@ -2,7 +2,30 @@
 (() => {
   'use strict';
   const { $, esc, short, ico, toDate, fmtTs, remainText, fmtDur, debounceRaf, copyText, toast, modal, drawer, createVirtualTable } = UI;
-  const { api, errMsg, state, GAMES, GAME_KEYS, PLATFORMS, STATUS_TH, gameMeta, gameBadges, keyGames, gamePlatOf, platText, keyPlatformSummary, customerChip, indexKey, ensureKeys, ensureResellers, renderPlatformPills, handlePlatformPillClick, readPlatformPills, onCatalogChange } = App;
+  const { api, errMsg, state, GAMES, GAME_KEYS, PLATFORMS, STATUS_TH, gameMeta, gameBadges, keyGames, gamePlatOf, platText, keyPlatformSummary, customerChip, socialChips, socialBadgeHtml, socialHref, indexKey, ensureKeys, ensureResellers, renderPlatformPills, handlePlatformPillClick, readPlatformPills, onCatalogChange } = App;
+
+  async function lookupSocialPreview(platform, value, previewEl, btnEl) {
+    const val = String(value || '').trim();
+    if (!val) { if (previewEl) previewEl.innerHTML = ''; return; }
+    if (btnEl) { btnEl.disabled = true; btnEl.classList.add('busy'); }
+    if (previewEl) previewEl.innerHTML = '<span class="sub">กำลังดึงรูปและชื่อ...</span>';
+    try {
+      const r = await api('/api/admin/social/lookup', { method: 'POST', body: JSON.stringify({ platform, value: val, force: true }) });
+      const p = r.profile || {};
+      if (!p.name && !p.avatar) {
+        previewEl.innerHTML = `<span class="sub" style="color:var(--warn)">ไม่พบรูป/ชื่อสาธารณะ (โปรไฟล์อาจตั้งส่วนตัวหรือชื่อไม่ตรง)</span>`;
+      } else {
+        const av = p.avatar
+          ? `<img class="cust-avatar" src="${esc(p.avatar)}" alt="" referrerpolicy="no-referrer" style="width:28px;height:28px" onerror="this.style.display='none'" />`
+          : `<span class="cust-avatar fallback" style="width:28px;height:28px">${esc((p.name || '?').slice(0, 1).toUpperCase())}</span>`;
+        previewEl.innerHTML = `<div class="row" style="gap:8px;padding:6px 8px;margin-top:4px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface-2)">${av}<div style="min-width:0"><div style="font-weight:700;font-size:12px" class="truncate">${esc(p.name || p.username || val)}</div><div class="sub mono truncate">${esc(p.username || p.id || '')}</div></div></div>`;
+      }
+    } catch (e) {
+      if (previewEl) previewEl.innerHTML = `<span class="sub" style="color:var(--crit)">ดึงไม่สำเร็จ: ${esc(errMsg(e))}</span>`;
+    } finally {
+      if (btnEl) { btnEl.disabled = false; btnEl.classList.remove('busy'); }
+    }
+  }
 
   let mounted = false;
   let vtable = null;
@@ -11,12 +34,15 @@
 
   function parseDuration(raw) {
     const s = String(raw || '').trim().toLowerCase();
+    if (!s) return null;
+    const sign = s.startsWith('-') ? -1 : 1;
+    const body = (s.startsWith('-') || s.startsWith('+')) ? s.slice(1).trim() : s;
     let days = 0, hours = 0;
-    if (s.endsWith('h')) hours = Number(s.slice(0, -1));
-    else if (s.endsWith('d')) days = Number(s.slice(0, -1));
-    else days = Number(s);
+    if (body.endsWith('h')) hours = Number(body.slice(0, -1));
+    else if (body.endsWith('d')) days = Number(body.slice(0, -1));
+    else days = Number(body);
     if ((!days && !hours) || days < 0 || hours < 0 || !Number.isFinite(days) || !Number.isFinite(hours)) return null;
-    return { days, hours };
+    return { days: sign * days, hours: sign * hours };
   }
 
   function keyStatusInfo(k) {
@@ -31,9 +57,11 @@
 
   function renderRow(k) {
     const st = keyStatusInfo(k);
-    const bonus = (!k.activated_at && k.bonus_seconds > 0)
-      ? ` <span class="badge ok">+${k.bonus_seconds >= 86400 && k.bonus_seconds % 86400 === 0 ? (k.bonus_seconds / 86400) + 'd' : Math.round(k.bonus_seconds / 3600) + 'h'}</span>`
+    const bSec = Number(k.bonus_seconds || 0);
+    const bonus = (!k.activated_at && bSec !== 0)
+      ? ` <span class="badge ${bSec > 0 ? 'ok' : 'warn'}">${bSec > 0 ? '+' : '-'}${Math.abs(bSec) >= 86400 && Math.abs(bSec) % 86400 === 0 ? (Math.abs(bSec) / 86400) + 'd' : Math.round(Math.abs(bSec) / 3600) + 'h'}</span>`
       : '';
+    const socials = socialChips(k);
     const checked = selected.has(k.key_code) ? 'checked' : '';
     return `<tr data-row-key="${esc(k.key_code)}">
       <td style="width:34px"><input type="checkbox" class="key-sel" data-key="${esc(k.key_code)}" ${checked} aria-label="เลือก ${esc(k.key_code)}" /></td>
@@ -54,12 +82,12 @@
       <td class="sub" ${st.isExpired ? 'style="color:var(--crit);font-weight:600"' : ''}>${fmtTs(k.expires_at)}<span class="sub">${remainText(k.expires_at)}</span></td>
       <td>
         <div class="truncate" style="max-width:170px" title="${esc(k.note || '')}">${esc(k.note || '-')}</div>
-        ${k.discord_id ? `<div style="margin-top:3px">${customerChip(k)}</div>` : ''}
+        ${(k.discord_id || socials) ? `<div class="row wrap" style="margin-top:3px;gap:4px">${k.discord_id ? customerChip(k) : ''}${socials}</div>` : ''}
       </td>
       <td class="sticky-col" style="width:112px;white-space:nowrap">
         <div class="row" style="gap:4px">
           <button type="button" class="btn ghost icon-only xs" data-kact="copy" data-key="${esc(k.key_code)}" title="คัดลอกคีย์">${ico('copy', 'sm')}</button>
-          <button type="button" class="btn ghost icon-only xs" data-kact="extend" data-key="${esc(k.key_code)}" title="เพิ่มเวลา">${ico('clock', 'sm')}</button>
+          <button type="button" class="btn ghost icon-only xs" data-kact="extend" data-key="${esc(k.key_code)}" title="ปรับเวลา (+/-)">${ico('clock', 'sm')}</button>
           <button type="button" class="btn primary icon-only xs" data-kact="manage" data-key="${esc(k.key_code)}" title="จัดการคีย์">${ico('sliders', 'sm')}</button>
         </div>
       </td>
@@ -89,7 +117,7 @@
       <div class="card">
         <div class="keys-bar">
           <div class="row wrap" style="flex:1;min-width:240px;gap:6px">
-            <input id="keySearch" placeholder="ค้นหาคีย์ / หมายเหตุ / HWID / IP / Discord / ร้าน..." style="flex:1;min-width:210px;max-width:360px" />
+            <input id="keySearch" placeholder="ค้นหาคีย์ / หมายเหตุ / HWID / IP / Discord / TikTok / FB / ร้าน..." style="flex:1;min-width:210px;max-width:360px" />
             <select id="keyStatus">
               <option value="all">ทุกสถานะ</option>
               <option value="active">กำลังใช้งาน</option>
@@ -101,7 +129,7 @@
             <span id="keyMatchCnt" class="sub mono" style="margin-left:4px"></span>
           </div>
           <div class="row wrap" style="gap:6px">
-            <button id="btnBulkFilterExtend" class="btn xs" type="button">${ico('clock', 'sm')} เพิ่มเวลาตามเงื่อนไข</button>
+            <button id="btnBulkFilterExtend" class="btn xs" type="button">${ico('clock', 'sm')} ปรับเวลาตามเงื่อนไข (+/-)</button>
             <button id="btnSyncRoles" class="btn ghost xs" type="button" title="ซิงค์ยศเกม Discord">${ico('rotate', 'sm')} ซิงค์ยศเกม</button>
             <button id="btnOpenCreate" class="btn primary xs" type="button">${ico('plus', 'sm')} สร้างคีย์</button>
           </div>
@@ -109,7 +137,7 @@
 
         <div id="bulkBar" class="bulk-strip hidden">
           <strong id="bulkCnt" style="font-size:12px">เลือก 0 คีย์</strong>
-          <button id="btnBulkExt" class="btn primary xs" type="button">${ico('clock', 'sm')} เพิ่มเวลาที่เลือก</button>
+          <button id="btnBulkExt" class="btn primary xs" type="button">${ico('clock', 'sm')} ปรับเวลาที่เลือก (+/-)</button>
           <select id="bulkResellerSel" style="min-height:26px;padding:2px 8px;font-size:12px"><option value="">-- ย้ายไปแผงลูก --</option></select>
           <button id="btnBulkMove" class="btn xs" type="button">${ico('store', 'sm')} ย้าย</button>
           <button id="btnBulkClear" class="btn ghost xs" type="button">ล้างที่เลือก</button>
@@ -261,6 +289,7 @@
             <label class="field"><span>แพ็กเกจ</span>
               <select id="__crPlan">
                 <option value="1d">1 วัน</option>
+                <option value="3d">3 วัน</option>
                 <option value="7d" selected>7 วัน</option>
                 <option value="14d">14 วัน</option>
                 <option value="30d">30 วัน</option>
@@ -276,7 +305,23 @@
           </div>
           <div class="two-col">
             <label class="field"><span>คีย์กำหนดเอง (เว้นว่าง = สุ่ม)</span><input id="__crKey" class="mono" placeholder="VIP-2026" /></label>
-            <label class="field"><span>Discord ID ผู้ซื้อ (ซิงก์ยศเกมให้อัตโนมัติ)</span><input id="__crDid" class="mono" placeholder="123456789012345678" /></label>
+            <div class="field">
+              <span>Discord ID ผู้ซื้อ (ซิงก์ยศเกมให้อัตโนมัติ)</span>
+              <div class="row" style="gap:4px"><input id="__crDid" class="mono" style="flex:1" placeholder="123456789012345678" /><button type="button" class="btn ghost xs" id="__crDidLook">ดึงรูป</button></div>
+              <div id="__crDidPrev"></div>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <span>TikTok ลูกค้า (@ชื่อ หรือ ลิงก์)</span>
+              <div class="row" style="gap:4px"><input id="__crTiktok" style="flex:1" placeholder="@username หรือ https://tiktok.com/@..." /><button type="button" class="btn ghost xs" id="__crTtLook">ดึงรูป</button></div>
+              <div id="__crTtPrev"></div>
+            </div>
+            <div class="field">
+              <span>Facebook ลูกค้า (ชื่อ หรือ ลิงก์)</span>
+              <div class="row" style="gap:4px"><input id="__crFb" style="flex:1" placeholder="ชื่อเฟซ หรือ https://facebook.com/..." /><button type="button" class="btn ghost xs" id="__crFbLook">ดึงรูป</button></div>
+              <div id="__crFbPrev"></div>
+            </div>
           </div>
           <label class="field"><span>หมายเหตุ</span><input id="__crNote" placeholder="ชื่อลูกค้า / ช่องทางขาย" /></label>
           <label class="row" style="cursor:pointer"><input type="checkbox" id="__crLock" checked /> <span>ล็อก HWID กับเครื่องแรก</span></label>
@@ -312,6 +357,14 @@
         });
 
         body.querySelector('#__crCopy').onclick = () => copyText(body.querySelector('#__crOut').textContent, 'คัดลอกคีย์ทั้งหมดแล้ว');
+        const wireCreateLook = (plat, inId, btnId, prevId) => {
+          const inp = body.querySelector(inId), btnL = body.querySelector(btnId), prev = body.querySelector(prevId);
+          btnL.onclick = () => lookupSocialPreview(plat, inp.value, prev, btnL);
+          inp.addEventListener('blur', () => { if (inp.value.trim()) lookupSocialPreview(plat, inp.value, prev, btnL); else prev.innerHTML = ''; });
+        };
+        wireCreateLook('discord', '#__crDid', '#__crDidLook', '#__crDidPrev');
+        wireCreateLook('tiktok', '#__crTiktok', '#__crTtLook', '#__crTtPrev');
+        wireCreateLook('facebook', '#__crFb', '#__crFbLook', '#__crFbPrev');
         const btn = foot.querySelector('#__crSubmit');
         btn.onclick = async () => {
           const isCustom = plan.value === 'custom';
@@ -344,13 +397,19 @@
                 platform: singlePlat,
                 game_platforms: gpMap,
                 discord_id: body.querySelector('#__crDid').value.trim(),
+                tiktok_id: body.querySelector('#__crTiktok').value.trim(),
+                facebook_id: body.querySelector('#__crFb').value.trim(),
               })
             });
             const list = data.keys || [];
+            const detMap = Object.fromEntries((data.key_details || []).map((d) => [d.key_code, d.hwid_reset_code || '']));
             body.querySelector('#__crKey').value = '';
             body.querySelector('#__crDid').value = '';
+            body.querySelector('#__crTiktok').value = '';
+            body.querySelector('#__crFb').value = '';
             const gpSummary = picked.map((g) => `${gameMeta(g).short}:${App.platShort(gpMap[g])}`).join(' · ');
-            body.querySelector('#__crOut').textContent = `# ${gpSummary} · ${isCustom ? fmtDur(durSec) : plan.value} · ${list.length} คีย์\n` + list.join('\n');
+            const lines = list.map((k) => detMap[k] ? `${k}  |  Reset HWID: ${detMap[k]}` : k);
+            body.querySelector('#__crOut').textContent = `# ${gpSummary} · ${isCustom ? fmtDur(durSec) : plan.value} · ${list.length} คีย์\n` + lines.join('\n');
             body.querySelector('#__crOutWrap').classList.remove('hidden');
             toast(`สร้างคีย์สำเร็จ ${list.length} คีย์`);
             await ensureKeys(true);
@@ -382,19 +441,22 @@
           <div class="kv-row"><span class="kv-k">แพลตฟอร์ม</span><span class="kv-v">${esc(keyPlatformSummary(k))}</span></div>
           <div class="kv-row"><span class="kv-k">หมดอายุ</span><span class="kv-v mono">${fmtTs(k.expires_at)} (${remainText(k.expires_at)})</span></div>
           <div class="kv-row"><span class="kv-k">HWID (${locked ? 'ล็อก' : 'ไม่ล็อก'})</span><span class="kv-v mono">${esc(k.hwid || 'ยังไม่ผูก')}</span></div>
+          <div class="kv-row"><span class="kv-k">รหัสรีเซ็ต HWID</span><span class="kv-v mono">${k.hwid_reset_code ? `<b>${esc(k.hwid_reset_code)}</b> <button type="button" class="btn ghost xs" data-da="copyreset" style="margin-left:6px">คัดลอก</button>` : '-'}</span></div>
           <div class="kv-row"><span class="kv-k">IP ล่าสุด</span><span class="kv-v mono">${esc(k.last_ip || '-')}${k.last_seen ? ' · ' + fmtTs(k.last_seen) : ''}</span></div>
           <div class="kv-row"><span class="kv-k">หมายเหตุ</span><span class="kv-v">${esc(k.note || '-')}</span></div>
           <div class="kv-row"><span class="kv-k">ลูกค้า Discord</span><span class="kv-v">${k.discord_id ? customerChip(k) : '-'}</span></div>
+          <div class="kv-row"><span class="kv-k">TikTok</span><span class="kv-v">${k.tiktok_id ? socialBadgeHtml('tiktok', k.tiktok_id, k.tiktok_name, k.tiktok_avatar) : '-'}</span></div>
+          <div class="kv-row"><span class="kv-k">Facebook</span><span class="kv-v">${k.facebook_id ? socialBadgeHtml('facebook', k.facebook_id, k.facebook_name, k.facebook_avatar) : '-'}</span></div>
           ${k.reseller_name || k.reseller_id ? `<div class="kv-row"><span class="kv-k">แผงลูก</span><span class="kv-v">🏪 ${esc(k.reseller_name || k.reseller_id)}</span></div>` : ''}
           ${st.isBanned && k.ban_reason ? `<div class="kv-row"><span class="kv-k" style="color:var(--crit)">เหตุผลแบน</span><span class="kv-v" style="color:var(--crit)">${esc(k.ban_reason)}</span></div>` : ''}
         </div>
         <div class="action-section-title">การจัดการทั่วไป</div>
         <div class="action-grid">
           <button type="button" class="btn" data-da="copy">${ico('copy', 'sm')} คัดลอกคีย์</button>
-          <button type="button" class="btn primary" data-da="extend">${ico('clock', 'sm')} เพิ่มเวลา</button>
+          <button type="button" class="btn primary" data-da="extend">${ico('clock', 'sm')} ปรับเวลา (+/-)</button>
           <button type="button" class="btn" data-da="games">${ico('gamepad', 'sm')} เกม & แพลตฟอร์ม</button>
           <button type="button" class="btn" data-da="note">${ico('note', 'sm')} แก้หมายเหตุ</button>
-          <button type="button" class="btn" data-da="owner">${ico('user', 'sm')} ผูก Discord ID</button>
+          <button type="button" class="btn" data-da="owner">${ico('user', 'sm')} ช่องทางลูกค้า (DC/TT/FB)</button>
           <button type="button" class="btn" data-da="resethwid">${ico('rotate', 'sm')} รีเซ็ต HWID</button>
           <button type="button" class="btn ${locked ? 'warn' : 'ok'}" data-da="${locked ? 'hwidunlock' : 'hwidlock'}">${ico(locked ? 'unlock' : 'lock', 'sm')} ${locked ? 'ปลดล็อก HWID' : 'ล็อก HWID กลับ'}</button>
         </div>
@@ -415,20 +477,91 @@
 
   async function openExtendModal(code) {
     const raw = await modal.prompt({
-      title: 'เพิ่มเวลาให้คีย์ ' + code, label: 'ระยะเวลา (เช่น 3h, 12h, 7d, 30d)', value: '3h',
-      chips: [{ label: '+3 ชม.', value: '3h' }, { label: '+12 ชม.', value: '12h' }, { label: '+1 วัน', value: '1d' }, { label: '+7 วัน', value: '7d' }, { label: '+30 วัน', value: '30d' }],
-      okText: 'ยืนยันเพิ่มเวลา'
+      title: 'ปรับเวลาคีย์ ' + code, label: 'ใส่ค่า + เพื่อเพิ่ม หรือ - เพื่อลดเวลา (เช่น 3h, 7d, -3h, -1d, -7d)', value: '1d',
+      chips: [
+        { label: '-7 วัน', value: '-7d' }, { label: '-1 วัน', value: '-1d' }, { label: '-3 ชม.', value: '-3h' },
+        { label: '+3 ชม.', value: '3h' }, { label: '+1 วัน', value: '1d' }, { label: '+7 วัน', value: '7d' }, { label: '+30 วัน', value: '30d' }
+      ],
+      okText: 'ยืนยันปรับเวลา'
     });
     if (!raw) return;
     const dur = parseDuration(raw);
-    if (!dur) { toast('รูปแบบไม่ถูกต้อง', 'err'); return; }
+    if (!dur) { toast('รูปแบบไม่ถูกต้อง (เช่น 3h, 1d, -3h, -1d)', 'err'); return; }
     try {
       const r = await api('/api/admin/keys/extend', { method: 'POST', body: JSON.stringify({ key: code, days: dur.days, hours: dur.hours }) });
       await ensureKeys(true);
       if (mounted) applyFilter(false);
       if (drawer.isOpen()) openKeyDrawer(code);
-      toast(`ต่ออายุ ${code} แล้ว${r.notified ? ' · แจ้ง DM แล้ว' : ''}`);
-    } catch (e) { toast('ต่ออายุไม่สำเร็จ: ' + errMsg(e), 'err'); }
+      const isReduce = (dur.days * 24 + dur.hours) < 0;
+      toast(`${isReduce ? 'ลดเวลา' : 'เพิ่มเวลา'} ${code} แล้ว${r.notified ? ' · แจ้ง DM แล้ว' : ''}`);
+    } catch (e) { toast('ปรับเวลาไม่สำเร็จ: ' + errMsg(e), 'err'); }
+  }
+
+  function openOwnerModal(code) {
+    const k = state.keys.find((x) => x.key_code === code);
+    if (!k) return;
+    modal.open({
+      title: 'ผูกช่องทางลูกค้า · ' + code,
+      body: `<div class="stack" style="gap:10px">
+        <div class="field">
+          <span>Discord ID (ซิงก์ยศเกมให้อัตโนมัติ)</span>
+          <div class="row" style="gap:4px"><input id="__owDid" class="mono" style="flex:1" value="${esc(k.discord_id || '')}" placeholder="123456789012345678" /><button type="button" class="btn ghost xs" id="__owDidLook">ดึงรูป/ชื่อ</button></div>
+          <div id="__owDidPrev">${k.discord_id ? customerChip(k) : ''}</div>
+        </div>
+        <div class="field">
+          <span>TikTok (@ชื่อ หรือ ลิงก์โปรไฟล์)</span>
+          <div class="row" style="gap:4px"><input id="__owTt" style="flex:1" value="${esc(k.tiktok_id || '')}" placeholder="@username หรือ https://tiktok.com/@..." /><button type="button" class="btn ghost xs" id="__owTtLook">ดึงรูป/ชื่อ</button></div>
+          <div id="__owTtPrev">${k.tiktok_id ? socialBadgeHtml('tiktok', k.tiktok_id, k.tiktok_name, k.tiktok_avatar) : ''}</div>
+        </div>
+        <div class="field">
+          <span>Facebook (ชื่อ หรือ ลิงก์โปรไฟล์)</span>
+          <div class="row" style="gap:4px"><input id="__owFb" style="flex:1" value="${esc(k.facebook_id || '')}" placeholder="ชื่อเฟซ หรือ https://facebook.com/..." /><button type="button" class="btn ghost xs" id="__owFbLook">ดึงรูป/ชื่อ</button></div>
+          <div id="__owFbPrev">${k.facebook_id ? socialBadgeHtml('facebook', k.facebook_id, k.facebook_name, k.facebook_avatar) : ''}</div>
+        </div>
+        <div class="sub">เว้นว่างช่องใดเพื่อยกเลิกการผูกช่องนั้น · ค้นหาได้ทั้งชื่อและไอดีจากหน้าจัดการคีย์</div>
+      </div>`,
+      foot: '<button type="button" class="btn ghost" data-mclose="1">ยกเลิก</button><button type="button" class="btn primary" id="__owSave">บันทึกช่องทางลูกค้า</button>',
+      onMount: ({ body, foot, close }) => {
+        const wireLook = (plat, inId, btnId, prevId) => {
+          const inp = body.querySelector(inId), btnL = body.querySelector(btnId), prev = body.querySelector(prevId);
+          btnL.onclick = () => lookupSocialPreview(plat, inp.value, prev, btnL);
+          inp.addEventListener('blur', () => { if (inp.value.trim()) lookupSocialPreview(plat, inp.value, prev, btnL); else prev.innerHTML = ''; });
+        };
+        wireLook('discord', '#__owDid', '#__owDidLook', '#__owDidPrev');
+        wireLook('tiktok', '#__owTt', '#__owTtLook', '#__owTtPrev');
+        wireLook('facebook', '#__owFb', '#__owFbLook', '#__owFbPrev');
+        foot.querySelector('#__owSave').onclick = async () => {
+          const btn = foot.querySelector('#__owSave');
+          btn.disabled = true; btn.classList.add('busy');
+          try {
+            const r = await api('/api/admin/keys/owner', {
+              method: 'POST',
+              body: JSON.stringify({
+                key: code,
+                discord_id: body.querySelector('#__owDid').value.trim(),
+                tiktok_id: body.querySelector('#__owTt').value.trim(),
+                facebook_id: body.querySelector('#__owFb').value.trim(),
+              })
+            });
+            patchKey(code, {
+              discord_id: r.discord_id || '',
+              tiktok_id: r.tiktok_id || '',
+              tiktok_name: r.tiktok_name || '',
+              tiktok_avatar: r.tiktok_avatar || '',
+              facebook_id: r.facebook_id || '',
+              facebook_name: r.facebook_name || '',
+              facebook_avatar: r.facebook_avatar || '',
+            });
+            close();
+            if (drawer.isOpen()) openKeyDrawer(code);
+            toast('บันทึกช่องทางลูกค้าแล้ว');
+          } catch (e) {
+            btn.disabled = false; btn.classList.remove('busy');
+            toast('บันทึกไม่สำเร็จ: ' + errMsg(e), 'err');
+          }
+        };
+      }
+    });
   }
 
   function openGamesModal(code) {
@@ -484,6 +617,7 @@
     const k = state.keys.find((x) => x.key_code === code);
     if (!k) return;
     if (act === 'copy') return copyText(code, 'คัดลอกคีย์แล้ว: ' + code);
+    if (act === 'copyreset') return copyText(k.hwid_reset_code || '', 'คัดลอกรหัสรีเซ็ต HWID แล้ว: ' + (k.hwid_reset_code || ''));
     if (act === 'extend') return openExtendModal(code);
     if (act === 'games') return openGamesModal(code);
     try {
@@ -493,11 +627,7 @@
         await api('/api/admin/keys/note', { method: 'POST', body: JSON.stringify({ key: code, note: val }) });
         patchKey(code, { note: val }); toast('อัปเดตหมายเหตุแล้ว');
       } else if (act === 'owner') {
-        const val = await modal.prompt({ title: 'ผูก Discord ID ผู้ซื้อ', label: 'Discord ID (เว้นว่าง = ยกเลิก · ซิงก์ยศอัตโนมัติ)', value: k.discord_id || '' });
-        if (val === null) return;
-        const r = await api('/api/admin/keys/owner', { method: 'POST', body: JSON.stringify({ key: code, discord_id: val.trim() }) });
-        patchKey(code, { discord_id: r.discord_id || '' });
-        toast(r.discord_id ? 'ผูก Discord & ซิงก์ยศแล้ว' : 'ลบการผูก Discord แล้ว');
+        openOwnerModal(code); return;
       } else if (act === 'resethwid') {
         if (!await modal.confirm({ title: 'รีเซ็ต HWID', message: 'รีเซ็ตรหัสเครื่องของคีย์นี้?', detail: code, variant: 'warn' })) return;
         await api('/api/admin/keys/reset-hwid', { method: 'POST', body: JSON.stringify({ key: code }) });
@@ -536,7 +666,7 @@
           <label class="field"><span>เกมเป้าหมาย</span><select id="__efGame"><option value="all">ทุกเกม</option>${GAME_KEYS.map((g) => `<option value="${esc(g)}">${esc(GAMES[g].label)}</option>`).join('')}</select></label>
           <label class="field"><span>แพลตฟอร์มเป้าหมาย</span><select id="__efPlat"><option value="all">ทุกแพลตฟอร์ม</option>${PLATFORMS.map((p) => `<option value="${p.key}">${esc(p.label)}</option>`).join('')}</select></label>
         </div>
-        <label class="field"><span>เวลาที่เพิ่ม (เช่น 3h, 12h, 1d, 3d, 7d)</span><input id="__efTime" value="3d" class="mono" /></label>
+        <label class="field"><span>เวลาที่ปรับ (ใส่ + เพิ่ม หรือ - ลด เช่น 3h, 3d, -1d, -3h)</span><input id="__efTime" value="3d" class="mono" /></label>
         <label class="row" style="cursor:pointer"><input type="checkbox" id="__efNotify" checked /> <span>ส่ง DM แจ้งเจ้าของคีย์ทาง Discord</span></label>
         <div class="sub">ข้ามคีย์ถาวร (lifetime), คีย์ถูกยกเลิก (revoked) และคีย์ที่ไม่ระบุแพลตฟอร์มให้อัตโนมัติ</div>
       </div>`,
@@ -560,8 +690,8 @@
   async function runBulkExtend() {
     const keys = [...selected]; if (!keys.length) return;
     const raw = await modal.prompt({
-      title: `เพิ่มเวลาให้ ${keys.length} คีย์ที่เลือก`, label: 'ระยะเวลา (ส่ง DM แจ้งลูกค้าอัตโนมัติ)', value: '3h',
-      chips: [{ label: '+3h', value: '3h' }, { label: '+12h', value: '12h' }, { label: '+1d', value: '1d' }, { label: '+7d', value: '7d' }], okText: 'เพิ่มเวลา'
+      title: `ปรับเวลาให้ ${keys.length} คีย์ที่เลือก`, label: 'ใส่ + เพิ่ม หรือ - ลดเวลา (ส่ง DM แจ้งลูกค้าอัตโนมัติ)', value: '1d',
+      chips: [{ label: '-7d', value: '-7d' }, { label: '-1d', value: '-1d' }, { label: '-3h', value: '-3h' }, { label: '+3h', value: '3h' }, { label: '+1d', value: '1d' }, { label: '+7d', value: '7d' }], okText: 'ยืนยันปรับเวลา'
     });
     if (!raw) return;
     const dur = parseDuration(raw); if (!dur) { toast('รูปแบบไม่ถูกต้อง', 'err'); return; }

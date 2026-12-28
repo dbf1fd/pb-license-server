@@ -6,24 +6,24 @@
 
   let mounted = false;
   let orders = [];
-  let plans = ['1d', '7d', '14d', '30d', 'lifetime'];
+  let plans = ['1d', '3d', '7d', '14d', '30d', 'lifetime'];
   let priceState = {};
   let sub = 'list';
 
   const ORDER_STATUS = { pending: ['รอชำระ', 'warn'], processing: ['กำลังตรวจ', 'info'], paid: ['ชำระแล้ว', 'ok'], expired: ['หมดเวลา', ''], cancelled: ['ยกเลิก', ''], rejected: ['ปฏิเสธ', 'crit'] };
   const PAY_CHANNEL = { bank: '🏦 กรุงไทย', wallet: '🧧 TrueMoney Wallet', voucher: '🎁 ซองอั่งเปา' };
-  const PLAN_LABEL = { '1h': '1 ชม.', '3h': '3 ชม.', '6h': '6 ชม.', '12h': '12 ชม.', '1d': '1 วัน', '7d': '7 วัน', '14d': '14 วัน', '30d': '30 วัน', lifetime: 'ถาวร' };
+  const PLAN_LABEL = { '1h': '1 ชม.', '3h': '3 ชม.', '6h': '6 ชม.', '12h': '12 ชม.', '1d': '1 วัน', '3d': '3 วัน', '7d': '7 วัน', '14d': '14 วัน', '30d': '30 วัน', lifetime: 'ถาวร' };
 
   const planDays = (k) => { const m = /^d?(\d+)d?$/.exec(String(k || '')); return k === 'lifetime' ? 0 : (m ? Number(m[1]) : 0); };
   const planLabel = (k) => PLAN_LABEL[k] || (planDays(k) ? planDays(k) + ' วัน' : String(k || '-'));
-  const planKeyFromDays = (d) => { d = Math.floor(Number(d) || 0); if (d < 1 || d > 36500) return ''; return [1, 7, 14, 30].includes(d) ? d + 'd' : 'd' + d; };
+  const planKeyFromDays = (d) => { d = Math.floor(Number(d) || 0); if (d < 1 || d > 36500) return ''; return [1, 3, 7, 14, 30].includes(d) ? d + 'd' : 'd' + d; };
   const planCmp = (a, b) => (a === 'lifetime' ? 9e7 : planDays(a)) - (b === 'lifetime' ? 9e7 : planDays(b));
 
   function parseCatalog(raw) {
     let arr = null;
     if (typeof raw === 'string' && raw.trim()) { try { arr = JSON.parse(raw); } catch {} }
     else if (Array.isArray(raw)) arr = raw;
-    if (!Array.isArray(arr)) arr = ['1d', '7d', '14d', '30d', 'lifetime'];
+    if (!Array.isArray(arr)) arr = ['1d', '3d', '7d', '14d', '30d', 'lifetime'];
     const out = [];
     for (const x of arr) {
       const k = String(x).trim() === 'lifetime' ? 'lifetime' : planKeyFromDays(planDays(x));
@@ -33,7 +33,10 @@
   }
 
   function capturePrices() {
-    $('view-orders')?.querySelectorAll('[data-skey]').forEach((el) => { priceState[el.dataset.skey] = el.value; });
+    $('view-orders')?.querySelectorAll('[data-skey]').forEach((el) => {
+      if (el.type === 'checkbox') priceState[el.dataset.skey] = el.checked ? '0' : '1';
+      else priceState[el.dataset.skey] = el.value;
+    });
   }
 
   function renderGameCatalogList() {
@@ -62,40 +65,54 @@
 
   function renderPricing() {
     renderGameCatalogList();
-    const saleBox = $('ordSaleGamesWrap');
-    if (saleBox) {
-      const saleSet = new Set(state.saleGames || GAME_KEYS);
-      saleBox.innerHTML = GAME_KEYS.map((g) => `<label class="chip"><input type="checkbox" id="sg_${esc(g)}" value="${esc(g)}" ${saleSet.has(g) ? 'checked' : ''} /> ${esc(GAMES[g].label)}</label>`).join('');
-    }
     const baseWrap = $('ordPriceRows');
     if (baseWrap) {
-      baseWrap.innerHTML = plans.map((p) => {
-        const sk = 'plan_price_' + p;
-        return `<div class="field"><span class="row between"><span>${esc(planLabel(p))}</span><button type="button" class="btn ghost xs" data-rm-plan="${esc(p)}" title="ลบ">✕</button></span><input data-skey="${esc(sk)}" type="number" min="0" value="${esc(String(priceState[sk] ?? ''))}" /></div>`;
-      }).join('');
+      baseWrap.innerHTML = plans.map((p) => `<span class="chip" style="gap:6px;padding:4px 10px"><strong>${esc(planLabel(p))}</strong><button type="button" class="btn ghost xs" data-rm-plan="${esc(p)}" title="ลบแพ็กเกจนี้" style="padding:0 4px;min-height:18px">✕</button></span>`).join('');
     }
+    const saleSet = new Set(state.saleGames || []);
     const gWrap = $('ordGamePriceGrid');
     if (gWrap) {
-      const inputs = (prefix) => plans.map((p) => {
+      const inputs = (prefix, fallbackPrefix = null) => plans.map((p) => {
         const sk = prefix + p;
-        const ph = priceState['plan_price_' + p] ?? '';
-        return `<label class="field"><span>${esc(planLabel(p))}</span><input data-skey="${esc(sk)}" type="number" min="0" value="${esc(String(priceState[sk] ?? ''))}" placeholder="${esc(String(ph))}" /></label>`;
+        const ph = (fallbackPrefix ? (priceState[fallbackPrefix + p] || priceState['plan_price_' + p]) : priceState['plan_price_' + p]) ?? '';
+        return `<td style="min-width:86px;padding:4px 6px"><input data-skey="${esc(sk)}" type="number" min="0" value="${esc(String(priceState[sk] ?? ''))}" placeholder="${esc(String(ph || '0'))}" style="width:100%;min-height:28px;text-align:center" /></td>`;
       }).join('');
+      const planHeaders = plans.map((p) => `<th style="text-align:center">${esc(planLabel(p))}</th>`).join('');
       gWrap.innerHTML = GAME_KEYS.map((g) => {
         const m = GAMES[g];
+        const onSale = saleSet.has(g);
         const supported = PLATFORMS.filter((pl) => !m.platforms?.length || m.platforms.includes(pl.key));
-        let hasOv = false;
-        const platHtml = supported.map((pl) => {
-          for (const p of plans) if (String(priceState[`plan_price_${g}_${pl.key}_${p}`] ?? '').trim() !== '') hasOv = true;
-          return `<div style="margin-top:8px"><div class="sub" style="font-weight:600">${esc(pl.label)}</div><div class="gp-price-inputs">${inputs(`plan_price_${g}_${pl.key}_`)}</div></div>`;
+        const rowsHtml = supported.map((pl) => {
+          const dKey = `plat_disabled_${g}_${pl.key}`;
+          const enabled = String(priceState[dKey] ?? '0') !== '1';
+          return `<tr style="${enabled ? '' : 'opacity:.48'}">
+            <td style="white-space:nowrap;font-weight:600">${esc(pl.label)}</td>
+            <td style="white-space:nowrap;text-align:center">
+              <label class="chip" style="margin:0;cursor:pointer;padding:2px 8px">
+                <input type="checkbox" data-skey="${esc(dKey)}" ${enabled ? 'checked' : ''} />
+                <span>${enabled ? 'เปิดขาย' : 'ปิดขาย'}</span>
+              </label>
+            </td>
+            ${inputs(`plan_price_${g}_${pl.key}_`, `plan_price_${g}_`)}
+          </tr>`;
         }).join('');
-        return `<div class="gp-game-block">
-          <div class="row between">
-            <div style="font-weight:700;font-size:12.5px">${gameBadge(g)} ${esc(m.label)} <span class="muted">(ราคาเกม)</span></div>
+        return `<div class="gp-game-block" style="margin-bottom:14px;${onSale ? '' : 'opacity:.65'}">
+          <div class="row between wrap" style="margin-bottom:8px;gap:8px">
+            <div class="row wrap" style="gap:8px">
+              <strong style="font-size:13px">${gameBadge(g)} ${esc(m.label)}</strong>
+              <label class="chip" style="margin:0;cursor:pointer;padding:2px 9px">
+                <input type="checkbox" id="sg_${esc(g)}" value="${esc(g)}" ${onSale ? 'checked' : ''} />
+                <span>${onSale ? 'เปิดขายเกมนี้' : 'ปิดขายเกมนี้'}</span>
+              </label>
+            </div>
             <button type="button" class="btn ghost xs" data-gedit="${esc(g)}">ตั้งค่าเกม</button>
           </div>
-          <div class="gp-price-inputs">${inputs(`plan_price_${g}_`)}</div>
-          <details class="gp-plat-details"${hasOv ? ' open' : ''}><summary>ราคาแยกตามแพลตฟอร์มของ ${esc(m.short)} (เว้นว่าง = ใช้ราคาเกม)</summary>${platHtml}</details>
+          <div class="table-wrap">
+            <table class="data" style="min-width:640px">
+              <thead><tr><th>แพลตฟอร์ม</th><th style="width:96px;text-align:center">สถานะขาย</th>${planHeaders}</tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
         </div>`;
       }).join('');
     }
@@ -232,29 +249,23 @@
 
         <div class="card">
           <div class="card-head">
-            <div><h2>${ico('zap')} แพ็กเกจ & ราคา (ซิงก์ป้ายราคา Discord อัตโนมัติ)</h2><span class="hint">ตั้ง 0 = ปิดขายแพ็กเกจนั้น · แก้แล้วกดบันทึกทีเดียวอัปเดตบอททันที</span></div>
+            <div><h2>${ico('zap')} ตารางราคาแยกตามเกม & แพลตฟอร์ม (ซิงก์บอทอัตโนมัติ)</h2><span class="hint">ใส่ 0 = ไม่ขายแพ็กเกจนั้น · ปิดสวิตช์ = ซ่อนจากบอท · กดบันทึกทีเดียวอัปเดตทั้งบอทและป้ายราคา</span></div>
             <button id="btnSavePrice" class="btn primary xs" type="button">${ico('check', 'sm')} บันทึก & ซิงก์บอท</button>
           </div>
           <div class="card-body stack" style="gap:14px">
             <div class="field">
-              <span>เกมที่เปิดขายในเมนูซื้อ</span>
-              <div id="ordSaleGamesWrap" class="row wrap" style="gap:8px"></div>
-            </div>
-            <div class="field">
-              <div class="row between wrap"><span>แพ็กเกจ & ราคากลาง (บาท)</span>
+              <div class="row between wrap" style="gap:8px">
+                <span>คอลัมน์จำนวนวันที่เปิดขาย</span>
                 <div class="row" style="gap:6px">
-                  <input id="newPlanDays" type="number" min="1" max="36500" placeholder="จำนวนวัน" style="width:105px;min-height:26px" />
+                  <input id="newPlanDays" type="number" min="1" max="36500" placeholder="เพิ่มจำนวนวัน" style="width:115px;min-height:26px" />
                   <button id="btnAddPlan" class="btn xs" type="button">+ เพิ่มวัน</button>
                   <button id="btnAddLife" class="btn ghost xs" type="button">+ ถาวร</button>
                 </div>
               </div>
-              <div id="ordPriceRows" class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"></div>
+              <div id="ordPriceRows" class="row wrap" style="gap:6px"></div>
             </div>
-            <div class="field">
-              <span>ราคาแยกตามเกม & แพลตฟอร์ม</span>
-              <div id="ordGamePriceGrid"></div>
-            </div>
-            <div class="row between"><span id="payMsg" class="sub"></span><button id="btnSavePrice2" class="btn primary" type="button">${ico('check', 'sm')} บันทึก & ซิงก์ป้ายราคา Discord</button></div>
+            <div id="ordGamePriceGrid"></div>
+            <div class="row between"><span id="payMsg" class="sub"></span></div>
           </div>
         </div>
       </div>
@@ -272,6 +283,8 @@
               <label class="field"><span>ธนาคาร (โอน + Thunder)</span><select id="payBankEnabled"><option value="1">เปิด</option><option value="0">ปิด</option></select></label>
               <label class="field"><span>TrueMoney Wallet</span><select id="payWalletEnabled"><option value="1">เปิด</option><option value="0">ปิด</option></select></label>
               <label class="field"><span>TrueMoney ซองอั่งเปา</span><select id="payVoucherEnabled"><option value="0">ปิด</option><option value="1">เปิด</option></select></label>
+              <label class="field"><span>พร้อมเพย์ (PromptPay)</span><select id="payPromptpayEnabled"><option value="0">ปิด</option><option value="1">เปิด</option></select></label>
+              <label class="field"><span>เบอร์พร้อมเพย์ / เลขบัตร</span><input id="payPromptpayPhone" class="mono" placeholder="0812345678" /></label>
               <label class="field"><span>เบอร์ TrueMoney (10 หลัก)</span><input id="payTmnPhone" class="mono" placeholder="0812345678" /></label>
               <label class="field"><span>ธนาคาร</span><input id="payBank" /></label>
               <label class="field"><span>เลขบัญชี</span><input id="payAccount" class="mono" /></label>
@@ -333,7 +346,10 @@
         payload['plan_price_' + p] = priceState['plan_price_' + p] ?? '';
         for (const g of GAME_KEYS) {
           payload[`plan_price_${g}_${p}`] = priceState[`plan_price_${g}_${p}`] ?? '';
-          for (const pl of PLATFORMS) payload[`plan_price_${g}_${pl.key}_${p}`] = priceState[`plan_price_${g}_${pl.key}_${p}`] ?? '';
+          for (const pl of PLATFORMS) {
+            payload[`plan_price_${g}_${pl.key}_${p}`] = priceState[`plan_price_${g}_${pl.key}_${p}`] ?? '';
+            payload[`plat_disabled_${g}_${pl.key}`] = priceState[`plat_disabled_${g}_${pl.key}`] ?? '0';
+          }
         }
       }
       const saleChecked = GAME_KEYS.filter((g) => $('sg_' + g)?.checked);
@@ -343,6 +359,8 @@
         pay_bank_enabled: $('payBankEnabled').value,
         pay_wallet_enabled: $('payWalletEnabled').value,
         pay_voucher_enabled: $('payVoucherEnabled').value,
+        pay_promptpay_enabled: $('payPromptpayEnabled').value,
+        pay_promptpay_phone: $('payPromptpayPhone').value,
         sale_games: saleChecked.join(',') || 'none',
         pay_tmn_phone: $('payTmnPhone').value,
         pay_bank: $('payBank').value,
@@ -364,7 +382,22 @@
     };
     $('btnSavePay').onclick = doSave;
     $('btnSavePrice').onclick = doSave;
-    $('btnSavePrice2').onclick = doSave;
+    $('ordGamePriceGrid')?.addEventListener('change', (e) => {
+      const sg = e.target.closest('input[type="checkbox"][id^="sg_"]');
+      if (sg) {
+        const blk = sg.closest('.gp-game-block');
+        if (blk) blk.style.opacity = sg.checked ? '' : '.65';
+        const sp = sg.parentElement?.querySelector('span');
+        if (sp) sp.textContent = sg.checked ? 'เปิดขายเกมนี้' : 'ปิดขายเกมนี้';
+        return;
+      }
+      const cb = e.target.closest('input[type="checkbox"][data-skey^="plat_disabled_"]');
+      if (!cb) return;
+      const tr = cb.closest('tr');
+      if (tr) tr.style.opacity = cb.checked ? '' : '.48';
+      const sp = cb.parentElement?.querySelector('span');
+      if (sp) sp.textContent = cb.checked ? 'เปิดขาย' : 'ปิดขาย';
+    });
   }
 
   function openOrderDetail(code) {
@@ -405,7 +438,7 @@
 
   async function loadOrders(notify = false) {
     try {
-      await App.loadCatalog(false);
+      await App.loadCatalog(true);
       const data = await api('/api/admin/orders?limit=100');
       const s = data.settings || {};
       $('payEnabled').value = String(s.pay_enabled) === '0' ? '0' : '1';
@@ -413,11 +446,13 @@
       $('payBankEnabled').value = String(s.pay_bank_enabled) === '0' ? '0' : '1';
       $('payWalletEnabled').value = String(s.pay_wallet_enabled) === '0' ? '0' : '1';
       $('payVoucherEnabled').value = String(s.pay_voucher_enabled) === '1' ? '1' : '0';
+      if ($('payPromptpayEnabled')) $('payPromptpayEnabled').value = String(s.pay_promptpay_enabled) === '1' ? '1' : '0';
+      if ($('payPromptpayPhone')) $('payPromptpayPhone').value = s.pay_promptpay_phone || '';
       const saleRaw = String(s.sale_games ?? '').trim();
       state.saleGames = saleRaw === 'none' ? [] : (saleRaw || GAME_KEYS.join(',')).split(',').map((g) => g.trim()).filter((g) => GAMES[g]);
       plans = parseCatalog(s.plan_catalog);
       priceState = {};
-      for (const k of Object.keys(s)) if (k.startsWith('plan_price_')) priceState[k] = s[k] ?? '';
+      for (const k of Object.keys(s)) if (k.startsWith('plan_price_') || k.startsWith('plat_disabled_')) priceState[k] = s[k] ?? '';
       renderPricing();
       $('payTmnPhone').value = s.pay_tmn_phone || '';
       $('payBank').value = s.pay_bank || '';

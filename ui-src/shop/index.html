@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>YORUR5R5 × HIGHTBLACK · ซื้อคีย์อัตโนมัติ 24 ชม.</title>
+  <link rel="icon" type="image/png" sizes="36x36" href="/ui-assets/logo_36.png?v=1" />
+  <meta name="theme-color" content="#8b5cf6" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" />
+  <!--__STYLE__-->
+</head>
+<body>
+  <!--__SVG_SPRITE__-->
+  <div class="sh-bg"></div>
+  <main class="sh-shell">
+    <nav class="sh-nav">
+      <a class="sh-brand" href="/shop">
+        <img src="/ui-assets/logo_36.png?v=1" alt="YORUR5R5" />
+        <div>
+          <div class="sh-brand-t">YORUR5R5 × HIGHTBLACK</div>
+          <div class="sh-brand-s">AUTO SHOP · 24/7 INSTANT KEY</div>
+        </div>
+      </a>
+      <div class="sh-links">
+        <a class="sh-link active" href="/shop">ซื้อคีย์อัตโนมัติ</a>
+        <a class="sh-link" href="/get">ดาวน์โหลด</a>
+        <a class="sh-link" href="/reset">รีเซ็ต HWID</a>
+      </div>
+    </nav>
+
+    <div id="shAlert" class="sh-alert hidden"></div>
+
+    <!-- Stepper / Purchase Flow -->
+    <section id="shBrowse" class="sh-card">
+      <div class="sh-top-line"></div>
+      <div class="sh-hero">
+        <span class="sh-pill">● ระบบอัตโนมัติ 24 ชม. · ตรวจสลิปรับคีย์ทันที</span>
+        <h1>สั่งซื้อคีย์ใบอนุญาต</h1>
+        <p>เลือกเกม แพลตฟอร์ม และแพ็กเกจที่ต้องการ โอนเงินแนบสลิปแล้วรับ <b>คีย์ + รหัสรีเซ็ต HWID</b> ทันทีไม่ต้องรอแอดมิน</p>
+      </div>
+
+      <div id="shLoading" class="sh-loading">กำลังโหลดรายการเกมและราคา...</div>
+
+      <div id="shCatalog" class="hidden">
+        <div class="sh-sec">
+          <div class="sh-sec-t"><span>1</span> เลือกเกม</div>
+          <div id="shGames" class="sh-grid"></div>
+        </div>
+
+        <div class="sh-sec">
+          <div class="sh-sec-t"><span>2</span> เลือกแพลตฟอร์ม</div>
+          <div id="shPlats" class="sh-grid sm"></div>
+        </div>
+
+        <div class="sh-sec">
+          <div class="sh-sec-t"><span>3</span> เลือกแพ็กเกจ (ราคาจริง)</div>
+          <div id="shPlans" class="sh-grid plan-grid"></div>
+        </div>
+
+        <div class="sh-sec">
+          <div class="sh-sec-t"><span>4</span> ช่องทางชำระเงิน & ช่องทางติดต่อ</div>
+          <div id="shMethods" class="sh-grid sm" style="margin-bottom:12px"></div>
+          <div class="sh-contact-row">
+            <select id="shContactCh">
+              <option value="">ไม่ผูกช่องทางติดต่อ (ซื้อแบบ Guest)</option>
+              <option value="tiktok">TikTok (@ชื่อ หรือ ลิงก์)</option>
+              <option value="facebook">Facebook (ชื่อ หรือ ลิงก์)</option>
+              <option value="discord">Discord ID (ซิงก์ยศเกมอัตโนมัติ)</option>
+            </select>
+            <input id="shContactVal" placeholder="กรอก @ชื่อ TikTok / ชื่อเฟซ / Discord ID (ไม่บังคับ)" disabled />
+          </div>
+        </div>
+
+        <div class="sh-summary">
+          <div>
+            <div class="sh-sum-lbl" id="shSumDesc">กรุณาเลือกแพ็กเกจ</div>
+            <div class="sh-sum-price" id="shSumPrice">- บาท</div>
+          </div>
+          <button id="shCreateBtn" type="button" class="sh-cta" disabled>ดำเนินการชำระเงิน</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Payment & Slip Upload Panel -->
+    <section id="shPay" class="sh-card hidden">
+      <div class="sh-top-line"></div>
+      <div class="sh-pay-head">
+        <div>
+          <span class="sh-pill warn" id="shTimer">⏳ เหลือเวลาชำระ --:--</span>
+          <h2 id="shOrderTitle">คำสั่งซื้อ</h2>
+          <div class="sh-sub" id="shOrderMeta"></div>
+        </div>
+        <button id="shBackBtn" type="button" class="sh-btn-ghost">← เปลี่ยนรายการ</button>
+      </div>
+
+      <div id="shPayBox" class="sh-pay-box"></div>
+
+      <div id="shSlipWrap" class="sh-verify-box">
+        <label class="sh-drop" for="shSlipFile">
+          <input id="shSlipFile" type="file" accept="image/*" hidden />
+          <div id="shSlipPreview" class="sh-slip-prev">
+            <b>คลิกเพื่อเลือกรูปสลิปโอนเงิน</b>
+            <span>รองรับ JPG, PNG, WebP (ไม่เกิน 4MB)</span>
+          </div>
+        </label>
+        <button id="shVerifySlipBtn" type="button" class="sh-cta full" disabled>ตรวจสอบสลิปและรับคีย์ทันที</button>
+      </div>
+
+      <div id="shVoucherWrap" class="sh-verify-box hidden">
+        <label class="sh-field">
+          <span>วางลิงก์ซองอั่งเปา TrueMoney Wallet</span>
+          <input id="shVoucherIn" class="mono" placeholder="https://gift.truemoney.com/campaign/?v=..." />
+        </label>
+        <button id="shVerifyVoucherBtn" type="button" class="sh-cta full">ตรวจสอบซองอั่งเปาและรับคีย์ทันที</button>
+      </div>
+
+      <div id="shPayMsg" class="sh-msg hidden"></div>
+    </section>
+
+    <!-- Paid Success Receipt -->
+    <section id="shDone" class="sh-card hidden">
+      <div class="sh-top-line"></div>
+      <div class="sh-hero">
+        <span class="sh-pill">✓ ชำระเงินสำเร็จ · ออกคีย์อัตโนมัติแล้ว</span>
+        <h2>ได้รับคีย์เรียบร้อย!</h2>
+        <p id="shDoneMeta"></p>
+      </div>
+
+      <div class="sh-key-box">
+        <div class="sh-kv">
+          <span>🔑 License Key (รหัสคีย์)</span>
+          <div class="sh-kv-row">
+            <code id="shDoneKey">-</code>
+            <button type="button" class="sh-mini-btn" id="shCopyKey">คัดลอก</button>
+          </div>
+        </div>
+        <div class="sh-kv">
+          <span>🔐 รหัสรีเซ็ต HWID (เก็บไว้ย้ายเครื่อง)</span>
+          <div class="sh-kv-row">
+            <code id="shDoneReset">-</code>
+            <button type="button" class="sh-mini-btn" id="shCopyReset">คัดลอก</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sh-done-actions">
+        <a id="shGoGet" class="sh-cta" href="/get">ไปหน้าดาวน์โหลดโปรแกรม</a>
+        <a id="shGoReset" class="sh-btn-ghost" href="/reset">หน้าเว็บรีเซ็ต HWID</a>
+        <button id="shBuyMore" type="button" class="sh-btn-ghost">ซื้อคีย์เพิ่ม</button>
+      </div>
+    </section>
+
+    <!-- Recent Orders on this browser -->
+    <section id="shHistoryWrap" class="sh-card hidden">
+      <div class="sh-sec-t" style="margin-bottom:10px">ประวัติคีย์ที่ซื้อล่าสุดบนอุปกรณ์นี้</div>
+      <div id="shHistory" class="sh-hist-list"></div>
+    </section>
+  </main>
+  <!--__SCRIPT__-->
+</body>
+</html>

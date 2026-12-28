@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>YORUR5R5 × HIGHTBLACK · รีเซ็ต HWID อัตโนมัติ</title>
+  <link rel="icon" type="image/png" sizes="36x36" href="/ui-assets/logo_36.png?v=1" />
+  <meta name="theme-color" content="#8b5cf6" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" />
+  <!--__STYLE__-->
+</head>
+<body>
+  <!--__SVG_SPRITE__-->
+  <div class="rs-bg"></div>
+  <main class="rs-shell">
+    <nav class="rs-nav">
+      <a class="rs-brand" href="/shop">
+        <img src="/ui-assets/logo_36.png?v=1" alt="YORUR5R5" />
+        <div>
+          <div class="rs-brand-t">YORUR5R5 × HIGHTBLACK</div>
+          <div class="rs-brand-s">SELF-SERVICE HWID RESET</div>
+        </div>
+      </a>
+      <div class="rs-links">
+        <a class="rs-link" href="/shop">ซื้อคีย์อัตโนมัติ</a>
+        <a class="rs-link" href="/get">ดาวน์โหลด</a>
+        <a class="rs-link active" href="/reset">รีเซ็ต HWID</a>
+      </div>
+    </nav>
+
+    <section class="rs-card">
+      <div class="rs-top-line"></div>
+      <div class="rs-head">
+        <span class="rs-pill">● รีเซ็ตเครื่องด้วยตัวเอง 24 ชม.</span>
+        <h1>รีเซ็ต HWID อัตโนมัติ</h1>
+        <p>กรอก <b>License Key</b> และ <b>รหัสรีเซ็ต HWID</b> เพื่อปลดล็อกเครื่องเดิมและย้ายไปใช้งานบนเครื่องใหม่ได้ทันที</p>
+      </div>
+
+      <form id="rsForm" class="rs-form">
+        <label class="rs-field">
+          <span>License Key (รหัสคีย์)</span>
+          <input id="rsKey" class="mono" placeholder="YORU-XXXX-XXXX-XXXX" autocomplete="off" required />
+        </label>
+        <label class="rs-field">
+          <span>รหัสรีเซ็ต HWID (Reset Code)</span>
+          <input id="rsCode" class="mono" placeholder="XXXX-XXXX" autocomplete="off" required />
+        </label>
+        <button id="rsSubmit" type="submit" class="rs-cta">รีเซ็ต HWID ทันที</button>
+      </form>
+
+      <div id="rsMsg" class="rs-msg hidden"></div>
+
+      <div class="rs-note">
+        <div>• รหัสรีเซ็ต HWID จะได้รับพร้อมคีย์ตอนสั่งซื้อ (ใช้ซ้ำได้ทุกครั้งที่ย้ายเครื่อง)</div>
+        <div>• สามารถรีเซ็ตผ่านบอท Discord ได้ตามปกติเช่นเดิม</div>
+        <div>• จำกัดการกรอกรหัสผิดไม่เกิน 5 ครั้งต่อ 10 นาที เพื่อป้องกันการเดารหัส</div>
+      </div>
+    </section>
+  </main>
+  <!--__SCRIPT__-->
+</body>
+</html>

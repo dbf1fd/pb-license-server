@@ -4,18 +4,21 @@ const App = (() => {
   const { $, esc, ico, toast, modal, copyText } = UI;
 
   const GAMES = {
-    shootingpoint: { label: 'ShootingPoint', short: 'PB', color: '#8b5cf6', url: 'https://shootingpoint.xyz/', platforms: ['pc', 'mobile', 'ios', 'android_macro', 'ios_macro'] },
-    sfgo: { label: 'Special Force GO', short: 'SFGO', color: '#3b82f6', url: 'https://sfgo.net/', platforms: ['pc', 'mobile', 'ios', 'android_macro', 'ios_macro'] },
-    pbmobile: { label: 'PBMobile.ch (INDO)', short: 'PBM', color: '#10b981', url: 'https://pbmobile.ch/', platforms: ['pc', 'mobile', 'ios', 'android_macro', 'ios_macro'] },
-    sdplus: { label: 'SDPLUS (SF Plus)', short: 'SDPLUS', color: '#f59e0b', url: 'https://sf-plus.co/', platforms: ['pc', 'mobile', 'ios', 'android_macro', 'ios_macro'] },
+    shootingpoint: { label: 'ShootingPoint', short: 'PB', color: '#8b5cf6', url: 'https://shootingpoint.xyz/', platforms: ['pc', 'pc_bypass', 'mobile', 'ios', 'android_macro', 'android_macro_ext', 'ios_macro', 'ios_macro_ext'] },
+    sfgo: { label: 'Special Force GO', short: 'SFGO', color: '#3b82f6', url: 'https://sfgo.net/', platforms: ['pc', 'pc_bypass', 'mobile', 'ios', 'android_macro', 'android_macro_ext', 'ios_macro', 'ios_macro_ext'] },
+    pbmobile: { label: 'PBMobile.ch (INDO)', short: 'PBM', color: '#10b981', url: 'https://pbmobile.ch/', platforms: ['pc', 'pc_bypass', 'mobile', 'ios', 'android_macro', 'android_macro_ext', 'ios_macro', 'ios_macro_ext'] },
+    sdplus: { label: 'SDPLUS (SF Plus)', short: 'SDPLUS', color: '#f59e0b', url: 'https://sf-plus.co/', platforms: ['pc', 'pc_bypass', 'mobile', 'ios', 'android_macro', 'android_macro_ext', 'ios_macro', 'ios_macro_ext'] },
   };
   const GAME_KEYS = Object.keys(GAMES);
   const PLATFORMS = [
-    { key: 'pc', label: 'PC (Windows)', short: 'PC' },
-    { key: 'mobile', label: 'Mobile (Android APK)', short: 'APK' },
-    { key: 'ios', label: 'iOS (IPA)', short: 'iOS' },
+    { key: 'pc', label: 'PC-FULLOPTION', short: 'PC Full' },
+    { key: 'pc_bypass', label: 'PC-BYPASSMOBILE', short: 'PC Bypass' },
+    { key: 'mobile', label: 'APK โปร (Android)', short: 'APK โปร' },
+    { key: 'ios', label: 'iOS โปร (IPA)', short: 'iOS โปร' },
     { key: 'android_macro', label: 'APK มาโคร', short: 'APK มาโคร' },
+    { key: 'android_macro_ext', label: 'APK-MACRO_EXTERNAL', short: 'APK Macro Ext' },
     { key: 'ios_macro', label: 'iOS มาโคร', short: 'iOS มาโคร' },
+    { key: 'ios_macro_ext', label: 'IOS-MACRO_EXTERNAL', short: 'iOS Macro Ext' },
   ];
   const PLAT_KEYS = PLATFORMS.map((p) => p.key);
   const PLAT_MAP = Object.fromEntries(PLATFORMS.map((p) => [p.key, p]));
@@ -24,7 +27,7 @@ const App = (() => {
   const ACTION_TH = {
     admin_generate: 'สร้างคีย์', admin_revoke: 'แบนคีย์', admin_unban: 'ปลดแบน',
     admin_reset_hwid: 'รีเซ็ตรหัสเครื่อง', admin_note: 'แก้หมายเหตุ', admin_platform: 'เปลี่ยนแพลตฟอร์ม',
-    admin_extend: 'เพิ่มเวลา', admin_delete: 'ลบคีย์', admin_freeze: 'ระงับชั่วคราว', admin_unfreeze: 'ปลดระงับ',
+    admin_extend: 'เพิ่มเวลา', admin_reduce: 'ลดเวลา', admin_delete: 'ลบคีย์', admin_freeze: 'ระงับชั่วคราว', admin_unfreeze: 'ปลดระงับ',
     admin_hwid_lock: 'ล็อก HWID', admin_hwid_unlock: 'ปลดล็อก HWID', admin_games: 'แก้เกมที่ผูก',
     self_reset_hwid: 'ผู้ใช้รีเซ็ตเครื่องเอง (Discord)', self_bind_key: 'ลูกค้าผูกคีย์เข้า Discord เอง', hwid_request_created: 'ส่งคำขอรีเซ็ต HWID',
     hwid_request_approved: 'อนุมัติรีเซ็ต HWID', hwid_request_denied: 'ปฏิเสธรีเซ็ต HWID',
@@ -46,6 +49,7 @@ const App = (() => {
     admin_download_blocked: 'ตั้งค่างดดาวน์โหลด', admin_reseller_assign: 'ย้ายคีย์ไปแผงลูก',
     reseller_issue_create: 'แผงลูก: แจ้งปัญหา', admin_issue_move: 'เลื่อนสถานะงาน', admin_issue_delete: 'ลบงาน',
     admin_reseller_bot_save: 'บันทึกบอทแผงลูก', admin_reseller_bot_delete: 'ลบบอทแผงลูก',
+    payload_v2_fetch: 'ดึง Payload (PBV2)', payload_ios_macro_fetch: 'ดึง Payload (iOS Macro)', payload_downgrade_blocked: 'บล็อกการลดระดับ PBV2', payload_rate_limited: 'บล็อกยิง Payload ถี่เกินกำหนด',
   };
   const REASON_TH = {
     invalid_duration: 'รูปแบบเวลาไม่ถูกต้อง (เช่น 3h, 7d, 30)',
@@ -56,7 +60,7 @@ const App = (() => {
     unknown_game: 'ไม่รู้จักเกมนี้',
     invalid_game_key: 'รหัสเกมต้องเป็น a-z, 0-9, - หรือ _ เท่านั้น',
     cannot_delete_last_game: 'ต้องมีเกมในระบบอย่างน้อย 1 เกม',
-    invalid_url: 'ลิงก์ต้องขึ้นต้นด้วย http:// หรือ https://',
+    invalid_url: 'ลิงก์ต้องขึ้นต้นด้วย https:// หรือ r2://',
     missing_game: 'ไม่ได้ระบุเกม',
     key_frozen: 'คีย์ถูกระงับชั่วคราว',
     no_bot_message_found: 'ไม่พบข้อความของบอทในห้องนี้',
@@ -75,6 +79,7 @@ const App = (() => {
     resellers: ['แผงลูก & บอท', 'จัดการโควตาร้านตัวแทน สวมสิทธิ์ และตั้งค่าบอทแผงลูก'],
     downloads: ['ดาวน์โหลด', 'จัดการลิงก์ดาวน์โหลด งดโหลดชั่วคราว และตรวจสอบประวัติโหลด'],
     discord: ['Discord Bot', 'แก้แผงข้อความ Discord พร้อมตัวอย่างสด และข้อความอัตโนมัติ'],
+    hvh: ['ลงสมัคร Hack vs Hack', 'จัดการฟอร์มลงสมัคร HvH ยืนยันตัวตน 2 ชั้น (Discord OAuth + คีย์ลูกค้า) และส่งออก CSV'],
     system: ['บันทึก & ระบบ', 'ประวัติการใช้งาน แบน IP ตรวจสอบลายน้ำ และสถานะ Worker'],
     app: ['แอป & ประกาศ', 'ประกาศหน้าใส่คีย์ · ปิดปรับปรุง · Update Manifest · Payload · Live'],
   };
@@ -252,11 +257,42 @@ const App = (() => {
     k._q = [
       k.key_code, k.note, k.hwid, k.last_ip, k.ban_reason,
       k.discord_id, k.discord_username, k.discord_display_name,
+      k.tiktok_id, k.tiktok_name, k.facebook_id, k.facebook_name,
       k.hwid_reset_code, k.platform, k.reseller_id, k.reseller_name,
       platText(k.platform), keyPlatformSummary(k),
       keyGames(k).map((g) => gameMeta(g).label).join(' ')
     ].filter(Boolean).join(' ').toLowerCase();
     return k;
+  }
+
+  function socialHref(kind, raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) return s;
+    if (kind === 'tiktok') return 'https://www.tiktok.com/@' + encodeURIComponent(s.replace(/^@+/, ''));
+    if (kind === 'facebook') return 'https://www.facebook.com/' + encodeURIComponent(s.replace(/^@+/, ''));
+    return '';
+  }
+  function socialBadgeHtml(kind, rawId, name, avatar) {
+    const id = String(rawId || '').trim();
+    if (!id) return '';
+    const href = socialHref(kind, id);
+    const shortId = kind === 'tiktok'
+      ? id.replace(/^https?:\/\/(www\.)?tiktok\.com\//i, '')
+      : id.replace(/^https?:\/\/(www\.|m\.|web\.)?facebook\.com\//i, '');
+    const label = String(name || '').trim() || shortId;
+    const tag = kind === 'tiktok' ? 'TT' : 'FB';
+    const av = avatar
+      ? `<img class="cust-avatar" src="${esc(avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />`
+      : `<span class="cust-avatar fallback" style="font-size:9px">${tag}</span>`;
+    const borderCol = kind === 'tiktok' ? 'rgba(236,72,153,.42)' : 'rgba(56,189,248,.42)';
+    return `<a class="cust-btn" style="border-color:${borderCol};text-decoration:none" href="${esc(href)}" target="_blank" rel="noopener" title="${tag}: ${esc(label)} (${esc(id)})">${av}<span class="cust-name">${esc(label.slice(0, 20))}</span></a>`;
+  }
+  function socialChips(k) {
+    return [
+      socialBadgeHtml('tiktok', k?.tiktok_id, k?.tiktok_name, k?.tiktok_avatar),
+      socialBadgeHtml('facebook', k?.facebook_id, k?.facebook_name, k?.facebook_avatar),
+    ].filter(Boolean).join(' ');
   }
 
   function customerChip(o) {
@@ -341,7 +377,7 @@ const App = (() => {
     platformListOf, normalizePlatformList, platText, platShort,
     renderPlatformPills, handlePlatformPillClick, readPlatformPills,
     gameMeta, gameBadge, keyGames, parseKeyGamePlatforms, gamePlatOf, keyPlatformSummary,
-    gameBadges, gameListText, logDetailText, indexKey, customerChip, openCustomerModal,
+    gameBadges, gameListText, logDetailText, indexKey, customerChip, socialChips, socialBadgeHtml, socialHref, openCustomerModal,
     api, errMsg, ensureKeys, ensureResellers, registerView, setUnauthorizedHandler,
     go: null, openCreateKey: null, openKeyDrawer: null, openAddGame: null,
   };
