@@ -29,5 +29,19 @@ id = "1f2ad1961e594716b8d6b4a9abf41284"
 binding = "LAUNCHER_R2"
 bucket_name = "pb-launchers"
 
+[ai]
+binding = "AI"
+
+[triggers]
+crons = ["* * * * *", "0 */3 * * *"]
+
+[[durable_objects.bindings]]
+name = "AI_POLLER"
+class_name = "AiChatPoller"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AiChatPoller"]
+
 [observability]
 enabled = true

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>YORUR5R5 × HIGHTBLACK · ศูนย์จัดการคีย์ & รีเซ็ต HWID</title>
+  <link rel="icon" type="image/png" sizes="36x36" href="/ui-assets/logo_36.png?v=1" />
+  <meta name="theme-color" content="#8b5cf6" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" />
+  <!--__STYLE__-->
+</head>
+<body data-portal-path="/key">
+  <!--__SVG_SPRITE__-->
+  <header class="pb-topbar">
+    <div class="pb-topbar-in">
+      <a class="pb-brand" href="/shop">
+        <img src="/ui-assets/logo_36.png?v=1" alt="YORUR5R5" />
+        <div>
+          <div class="pb-brand-t">YORUR5R5 × HIGHTBLACK</div>
+          <div class="pb-brand-s">CUSTOMER PORTAL</div>
+        </div>
+      </a>
+      <nav class="pb-nav">
+        <a class="pb-tab" href="/shop">ซื้อคีย์</a>
+        <a class="pb-tab" href="/get">ดาวน์โหลด</a>
+        <a class="pb-tab active" href="/key">เช็คคีย์</a>
+        <a class="pb-tab" href="/link">ผูกบัญชี</a>
+        <a class="pb-tab" href="/reset">รีเซ็ต HWID</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pb-main">
+    <div id="pbAuthMount"></div>
+
+    <div id="pbPortalBody" class="pb-stack">
+      <!-- Logged-in Active Keys List (shown automatically when Discord is connected) -->
+      <section id="kyActiveSection" class="pb-card hidden">
+        <div class="pb-head">
+          <div>
+            <span class="pb-pill blue">● ACTIVE LICENSES · อัปเดตเรียลไทม์</span>
+            <h2 id="kyActiveTitle">🔑 คีย์ที่ยังไม่หมดอายุของคุณ</h2>
+            <p id="kyActiveSub">คัดลอกคีย์ ดูรหัสรีเซ็ต HWID และกดรีเซ็ตย้ายเครื่องได้ทันที</p>
+          </div>
+          <span class="ky-sec-count" id="kyActiveCount"></span>
+        </div>
+
+        <div id="kyMyActionMsg" class="ky-msg hidden"></div>
+        <div id="kyMyKeysList" class="ky-mykeys-list"></div>
+
+        <details id="kyExpiredWrap" class="ky-expired hidden">
+          <summary id="kyExpiredSummary">ประวัติคีย์ที่หมดอายุ / ระงับ</summary>
+          <div id="kyExpiredList" class="ky-expired-list"></div>
+        </details>
+      </section>
+
+      <!-- Public Key Lookup (works WITHOUT Discord login) -->
+      <section class="pb-card">
+        <div class="pb-head">
+          <div>
+            <span class="pb-pill blue">● เช็คสถานะคีย์ · ดูรหัสรีเซ็ต · รีเซ็ต HWID ในหน้าเดียว</span>
+            <h1>ตรวจสอบข้อมูลคีย์</h1>
+            <p>กรอก <b>License Key</b> เพื่อดูเวลาคงเหลือ เกม/แพลตฟอร์ม สถานะล็อกเครื่อง <b>รหัสรีเซ็ต HWID</b> และกดรีเซ็ตย้ายเครื่องได้ทันทีโดยไม่ต้องล็อกอิน Discord</p>
+          </div>
+        </div>
+
+        <div id="kyRecentWrap" class="ky-local-wrap hidden">
+          <div class="ky-local-t">คีย์ที่เคยซื้อ / ตรวจสอบบนเครื่องนี้ (แตะเพื่อเช็คทันที):</div>
+          <div id="kyRecentChips" class="ky-local-chips"></div>
+        </div>
+
+        <form id="kyLookupForm" class="ky-lookup-row">
+          <input id="kyLookupInput" class="mono" placeholder="กรอก License Key เช่น YORU-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" required />
+          <button id="kyLookupBtn" type="submit" class="ky-cta">ตรวจสอบคีย์</button>
+        </form>
+
+        <div id="kyLookupMsg" class="ky-msg hidden"></div>
+        <div id="kyLookupRes" class="hidden"></div>
+      </section>
+
+      <!-- Self-Bind Key to Logged-in Discord (shown when Discord is connected) -->
+      <section id="kyBindCard" class="pb-card hidden">
+        <div class="pb-head">
+          <div>
+            <span class="pb-pill">● SELF-BIND KEY</span>
+            <h2>🔗 ผูกคีย์เข้ากับ Discord ของคุณ</h2>
+            <p>มีคีย์ที่ซื้อจากเว็บ / ตัวแทน / TikTok / Facebook และยังไม่เคยผูก Discord? วางคีย์ด้านล่างเพื่อผูกเข้าบัญชีนี้และดูรหัสรีเซ็ตได้ทันที</p>
+          </div>
+        </div>
+
+        <div id="kyLocalWrap" class="ky-local-wrap hidden">
+          <div class="ky-local-t">คีย์ที่เคยซื้อบนเครื่องนี้ (แตะเพื่อวาง):</div>
+          <div id="kyLocalChips" class="ky-local-chips"></div>
+        </div>
+
+        <form id="kyBindForm" class="ky-bind-form">
+          <label class="ky-field">
+            <span>License Key (รหัสคีย์ที่ต้องการผูก)</span>
+            <input id="kyBindKey" class="mono" placeholder="YORU-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" required />
+          </label>
+          <div class="ky-social-grid">
+            <label class="ky-field">
+              <span>TikTok (ไม่บังคับ)</span>
+              <input id="kyBindTiktok" class="left" placeholder="@username หรือลิงก์ tiktok.com/@..." autocomplete="off" maxlength="120" />
+            </label>
+            <label class="ky-field">
+              <span>Facebook (ไม่บังคับ)</span>
+              <input id="kyBindFacebook" class="left" placeholder="ชื่อเฟซ หรือลิงก์ facebook.com/..." autocomplete="off" maxlength="120" />
+            </label>
+          </div>
+          <button id="kyBindSubmit" type="submit" class="ky-cta full">🔗 ผูกคีย์เข้ากับ Discord ของฉัน</button>
+        </form>
+
+        <div id="kyBindMsg" class="ky-msg hidden"></div>
+
+        <div class="ky-note">
+          <div>• คีย์ที่ยังไม่เคยผูก Discord จะเชื่อมเข้ากับบัญชีนี้ทันที พร้อมแสดงรหัสรีเซ็ต HWID และปุ่มรีเซ็ตเครื่องด้านบน</div>
+          <div>• คีย์ที่ผูกกับบัญชี Discord อื่นไปแล้วจะถูกล็อกป้องกันการแย่งสิทธิ์ หากต้องการย้ายบัญชีกรุณาติดต่อแอดมิน</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="pb-foot">YORUR5R5 × HIGHTBLACK · ระบบอัตโนมัติ 24 ชม.</div>
+  </main>
+  <!--__SCRIPT__-->
+</body>
+</html>

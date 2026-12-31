@@ -237,10 +237,31 @@ const UI = (() => {
   })();
 
   /* ---------- Virtualized Windowed Table (60fps constant O(visible) DOM) ---------- */
-  function createVirtualTable({ wrap, tbody, colCount, rowHeight = 56, overscan = 6, renderRow, emptyHtml = '' }) {
+  function fitTableWrap(wrap, bottomGap = 8) {
+    if (!wrap) return 0;
+    const rect = wrap.getBoundingClientRect();
+    if (rect.width < 8 && rect.height < 8 && wrap.clientHeight < 8) return 0;
+    const top = Math.max(0, rect.top);
+    const h = Math.max(220, Math.floor(window.innerHeight - top - bottomGap));
+    if (Math.abs((parseInt(wrap.style.height, 10) || 0) - h) >= 1) {
+      wrap.style.height = h + 'px';
+      wrap.style.maxHeight = h + 'px';
+    }
+    return h;
+  }
+
+  function createVirtualTable({ wrap, tbody, colCount, rowHeight = 44, overscan = 8, renderRow, emptyHtml = '' }) {
     let items = [];
     let rafId = 0;
     let lastRange = '';
+    let rh = Math.max(28, Number(rowHeight) || 44);
+    const measure = () => {
+      const row = tbody.querySelector('tr[data-row-key], tr[data-rk], tr:not(.vpad)');
+      if (!row || row.querySelector('.empty')) return false;
+      const h = Math.round(row.getBoundingClientRect().height);
+      if (h >= 28 && Math.abs(h - rh) >= 1) { rh = h; return true; }
+      return false;
+    };
     const render = (force = false) => {
       rafId = 0;
       const n = items.length;
@@ -251,27 +272,46 @@ const UI = (() => {
         }
         return;
       }
-      const viewH = wrap.clientHeight || 600;
+      const viewH = wrap.clientHeight || 0;
+      if (viewH < 40) { lastRange = ''; return; }
       const scrollTop = wrap.scrollTop || 0;
-      const start = Math.max(0, Math.floor(scrollTop / rowHeight) - overscan);
-      const visibleCount = Math.ceil(viewH / rowHeight) + overscan * 2;
+      const start = Math.max(0, Math.floor(scrollTop / rh) - overscan);
+      const visibleCount = Math.ceil(viewH / rh) + overscan * 2;
       const end = Math.min(n, start + visibleCount);
-      const key = `${start}:${end}:${n}`;
+      const key = `${start}:${end}:${n}:${rh}:${viewH}`;
       if (!force && key === lastRange) return;
       lastRange = key;
-      const topH = start * rowHeight;
-      const botH = Math.max(0, (n - end) * rowHeight);
+      const topH = start * rh;
+      const botH = Math.max(0, (n - end) * rh);
       const parts = [];
       if (topH > 0) parts.push(`<tr class="vpad"><td colspan="${colCount}" style="height:${topH}px"></td></tr>`);
       for (let i = start; i < end; i++) parts.push(renderRow(items[i], i));
       if (botH > 0) parts.push(`<tr class="vpad"><td colspan="${colCount}" style="height:${botH}px"></td></tr>`);
       tbody.innerHTML = parts.join('');
+      if (measure()) {
+        lastRange = '';
+        const viewH2 = wrap.clientHeight || 0;
+        if (viewH2 >= 40) {
+          const start2 = Math.max(0, Math.floor((wrap.scrollTop || 0) / rh) - overscan);
+          const end2 = Math.min(n, start2 + Math.ceil(viewH2 / rh) + overscan * 2);
+          const topH2 = start2 * rh;
+          const botH2 = Math.max(0, (n - end2) * rh);
+          const parts2 = [];
+          if (topH2 > 0) parts2.push(`<tr class="vpad"><td colspan="${colCount}" style="height:${topH2}px"></td></tr>`);
+          for (let i = start2; i < end2; i++) parts2.push(renderRow(items[i], i));
+          if (botH2 > 0) parts2.push(`<tr class="vpad"><td colspan="${colCount}" style="height:${botH2}px"></td></tr>`);
+          tbody.innerHTML = parts2.join('');
+          lastRange = `${start2}:${end2}:${n}:${rh}:${viewH2}`;
+        }
+      }
     };
     const schedule = (force = false) => {
       if (force) { if (rafId) cancelAnimationFrame(rafId); render(true); return; }
       if (!rafId) rafId = requestAnimationFrame(() => render(false));
     };
     wrap.addEventListener('scroll', () => schedule(false), { passive: true });
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => schedule(true)).observe(wrap);
+    window.addEventListener('resize', () => schedule(true), { passive: true });
     return {
       setItems(next, resetScroll = false) {
         items = Array.isArray(next) ? next : [];
@@ -463,5 +503,5 @@ const UI = (() => {
     requestAnimationFrame(tick);
   }
 
-  return { $, esc, short, ico, toDate, fmtTs, remainText, fmtDur, fmtMoney, debounceRaf, copyText, toast, modal, drawer, createVirtualTable, createTheme, animateCount, sparklineSvg, mountEmbers };
+  return { $, esc, short, ico, toDate, fmtTs, remainText, fmtDur, fmtMoney, debounceRaf, copyText, toast, modal, drawer, createVirtualTable, fitTableWrap, createTheme, animateCount, sparklineSvg, mountEmbers };
 })();

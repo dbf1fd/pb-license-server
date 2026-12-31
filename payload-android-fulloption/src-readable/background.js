@@ -1688,6 +1688,14 @@ function aimStep(cfg, dtMs) {
     const nowMs = (typeof performance !== "undefined" && performance && typeof performance.now === "function") ? performance.now() : Date.now();
     if (!pb.player || typeof pb.player.addLook !== "function") return JSON.stringify({ ok: false, why: "no-addLook" });
     if (!pb.me || pb.me.alive === false) return JSON.stringify({ ok: false, why: "dead" });
+    if (cfg && cfg.fireGate) {
+      let held = false;
+      try {
+        const inp = pb.input || (pb.player && pb.player.input) || null;
+        if (inp && typeof inp.button === "function") held = !!inp.button.call(inp, 0);
+      } catch (eFG) { held = false; }
+      if (!held) return JSON.stringify({ ok: false, why: "no-fire" });
+    }
     const cam = pb.camera || pb.player.camera;
     if (!cam || !cam.matrixWorld) return JSON.stringify({ ok: false, why: "no-cam" });
     try {
@@ -2112,6 +2120,7 @@ function applyAimConfig(msg) {
     fovPx: clampNum(msg.fovPx, 10, 800, 220),
     bone: typeof msg.bone === "string" && msg.bone ? msg.bone : "head",
     visibleOnly: msg.visibleOnly !== false,
+    fireGate: !!msg.fireGate,
     predictMs: clampNum(msg.predictMs, 0, 250, 30),
     track: clampNum(msg.track, 0, 150, 100),
     block: typeof msg.block === "string" ? msg.block : ""
@@ -2168,6 +2177,7 @@ async function aimTick() {
       fovMode: aimCfg.fovDegMode ? "deg" : "px",
       bone: aimCfg.bone,
       visibleOnly: aimCfg.visibleOnly,
+      fireGate: !!aimCfg.fireGate,
       block: aimCfg.block || "",
       baseFov: aimBaseFov,
       predictMs: aimCfg.predictMs,

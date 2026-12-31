@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#000"/>
+  <path d="M300 0 L270 120 L340 150 L290 280 L360 310 L310 540" fill="none" stroke="#f5d0fe" stroke-width="4">
+    <animate attributeName="opacity" values="0;0;1;0.2;0;0;1;0" dur="2.4s" repeatCount="indefinite"/>
+  </path>
+  <path d="M680 0 L650 140 L720 180 L660 340 L730 380 L690 540" fill="none" stroke="#c084fc" stroke-width="3">
+    <animate attributeName="opacity" values="0;1;0;0;0.8;0" dur="2.4s" repeatCount="indefinite"/>
+  </path>
+</svg>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>YORUR5R5 Animated VFX</title>
+<link rel="stylesheet" href="vfx-live.css">
+<style>
+  body { margin:0; background:#07090f; color:#e9d5ff; font-family:Segoe UI,sans-serif; }
+  h1,h2 { padding:16px 20px 0; }
+  .stage { position:relative; height:280px; margin:12px 20px; border:1px solid #2e1065; border-radius:12px; overflow:hidden; background:#07090f url("../backgrounds/bg-plasma-violet.png") center/cover; }
+  .label { position:absolute; left:12px; top:10px; z-index:2; font-size:13px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; padding:16px 20px 32px; }
+  figure { margin:0; background:#111624; border:1px solid #2e1065; border-radius:10px; overflow:hidden; }
+  img { width:100%; height:140px; object-fit:cover; display:block; background:#000; }
+  figcaption { padding:8px 10px; font-size:12px; }
+</style>
+</head>
+<body>
+<h1>เอฟเฟกต์เคลื่อนไหว</h1>
+<h2>เลเยอร์สดบนเว็บ</h2>
+<div class="stage" data-vfx="particles"><div class="label">particles</div></div>
+<div class="stage" data-vfx="spark"><div class="label">spark</div></div>
+<div class="stage" data-vfx="aurora"><div class="label">aurora</div></div>
+<div class="stage" data-vfx="scan"><div class="label">scan</div></div>
+<div class="stage" data-vfx="lightning"><div class="label">lightning</div></div>
+<div class="stage" data-vfx="plasma"><div class="label">plasma</div></div>
+<div class="stage" data-vfx="bokeh"><div class="label">bokeh</div></div>
+<div class="stage" data-vfx="constellation"><div class="label">constellation</div></div>
+
+<h2>GIF แบรนด์</h2>
+<div class="grid" id="brand"></div>
+<h2>GIF วนลูป</h2>
+<div class="grid" id="gifs"></div>
+<h2>SVG เคลื่อนไหว</h2>
+<div class="grid" id="svgs"></div>
+<script src="vfx-live.js"></script>
+<script>
+  const brand = [
+    'Banners/01_purple_lightning.gif','Banners/02_plasma_ribbons.gif','Banners/03_cyber_scan.gif',
+    'Backgrounds/04_dark_aurora.gif','Backgrounds/05_neon_grid.gif','Backgrounds/06_nebula_drift.gif',
+    'Overlays/07_orbit_ring.gif','Overlays/08_energy_vortex.gif','Overlays/09_particle_burst.gif',
+    'Overlays/10_orbit_ring_dark.gif','Overlays/11_energy_vortex_dark.gif'
+  ];
+  document.getElementById('brand').innerHTML = brand.map(n => `<figure><img src="brand-gif/${n}" alt="${n}"><figcaption>${n}</figcaption></figure>`).join('');
+  const gifs = ['anim-particles-violet.gif','anim-particles-gold.gif','anim-spark-dust.gif','anim-bokeh.gif','anim-aurora.gif','anim-scan.gif','anim-lightning.gif','anim-ring-pulse.gif','anim-portal.gif','anim-orb-violet.gif','anim-orb-magenta.gif','anim-light-streaks.gif','anim-plasma.gif'];
+  document.getElementById('gifs').innerHTML = gifs.map(n => `<figure><img src="gif/${n}" alt="${n}"><figcaption>${n}</figcaption></figure>`).join('');
+  const svgs = ['anim-particles.svg','anim-ring.svg','anim-portal.svg','anim-aurora.svg','anim-scan.svg','anim-lightning.svg','anim-orb.svg','anim-divider.svg'];
+  document.getElementById('svgs').innerHTML = svgs.map(n => `<figure><img src="svg/${n}" alt="${n}"><figcaption>${n}</figcaption></figure>`).join('');
+</script>
+</body>
+</html>

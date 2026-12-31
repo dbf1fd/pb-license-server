@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#000"/>
+  <circle cx="256" cy="256" r="80" fill="none" stroke="#e9d5ff" stroke-width="4">
+    <animate attributeName="r" values="70;190" dur="2s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.9;0" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="256" cy="256" r="80" fill="none" stroke="#c084fc" stroke-width="3">
+    <animate attributeName="r" values="70;190" dur="2s" begin="1s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.9;0" dur="2s" begin="1s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="256" cy="256" r="18" fill="#fff">
+    <animate attributeName="r" values="14;22;14" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+</svg>

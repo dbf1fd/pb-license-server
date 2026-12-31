@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#000"/>
+  <rect x="0" y="0" width="960" height="28" fill="#e9d5ff" opacity="0.35">
+    <animate attributeName="y" values="-28;540" dur="2.8s" repeatCount="indefinite"/>
+  </rect>
+</svg>

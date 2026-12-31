@@ -11,34 +11,40 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" />
   <!--__STYLE__-->
 </head>
-<body>
+<body data-portal-path="/shop">
   <!--__SVG_SPRITE__-->
-  <div class="sh-bg"></div>
-  <main class="sh-shell">
-    <nav class="sh-nav">
-      <a class="sh-brand" href="/shop">
+  <header class="pb-topbar">
+    <div class="pb-topbar-in">
+      <a class="pb-brand" href="/shop">
         <img src="/ui-assets/logo_36.png?v=1" alt="YORUR5R5" />
         <div>
-          <div class="sh-brand-t">YORUR5R5 × HIGHTBLACK</div>
-          <div class="sh-brand-s">AUTO SHOP · 24/7 INSTANT KEY</div>
+          <div class="pb-brand-t">YORUR5R5 × HIGHTBLACK</div>
+          <div class="pb-brand-s">CUSTOMER PORTAL</div>
         </div>
       </a>
-      <div class="sh-links">
-        <a class="sh-link active" href="/shop">ซื้อคีย์อัตโนมัติ</a>
-        <a class="sh-link" href="/get">ดาวน์โหลด</a>
-        <a class="sh-link" href="/reset">รีเซ็ต HWID</a>
-      </div>
-    </nav>
+      <nav class="pb-nav">
+        <a class="pb-tab active" href="/shop">ซื้อคีย์</a>
+        <a class="pb-tab" href="/get">ดาวน์โหลด</a>
+        <a class="pb-tab" href="/key">เช็คคีย์</a>
+        <a class="pb-tab" href="/link">ผูกบัญชี</a>
+        <a class="pb-tab" href="/reset">รีเซ็ต HWID</a>
+      </nav>
+    </div>
+  </header>
 
+  <main class="pb-main">
+    <div id="pbAuthMount"></div>
+    <div id="pbPortalBody" class="pb-stack">
     <div id="shAlert" class="sh-alert hidden"></div>
 
     <!-- Stepper / Purchase Flow -->
-    <section id="shBrowse" class="sh-card">
-      <div class="sh-top-line"></div>
-      <div class="sh-hero">
-        <span class="sh-pill">● ระบบอัตโนมัติ 24 ชม. · ตรวจสลิปรับคีย์ทันที</span>
-        <h1>สั่งซื้อคีย์ใบอนุญาต</h1>
-        <p>เลือกเกม แพลตฟอร์ม และแพ็กเกจที่ต้องการ โอนเงินแนบสลิปแล้วรับ <b>คีย์ + รหัสรีเซ็ต HWID</b> ทันทีไม่ต้องรอแอดมิน</p>
+    <section id="shBrowse" class="pb-card">
+      <div class="pb-head">
+        <div>
+          <span class="pb-pill">● ระบบอัตโนมัติ 24 ชม. · ตรวจสลิปรับคีย์ทันที</span>
+          <h1>สั่งซื้อคีย์ใบอนุญาต</h1>
+          <p>เลือกเกม แพลตฟอร์ม และแพ็กเกจที่ต้องการ โอนเงินแนบสลิปแล้วรับ <b>คีย์ + รหัสรีเซ็ต HWID</b> ทันทีไม่ต้องรอแอดมิน</p>
+        </div>
       </div>
 
       <div id="shLoading" class="sh-loading">กำลังโหลดรายการเกมและราคา...</div>
@@ -60,14 +66,14 @@
         </div>
 
         <div class="sh-sec">
-          <div class="sh-sec-t"><span>4</span> ช่องทางชำระเงิน & ช่องทางติดต่อ</div>
+          <div class="sh-sec-t"><span>4</span> ช่องทางชำระเงิน &amp; ช่องทางติดต่อเพิ่มเติม (ไม่บังคับ)</div>
           <div id="shMethods" class="sh-grid sm" style="margin-bottom:12px"></div>
           <div class="sh-contact-row">
             <select id="shContactCh">
               <option value="">ไม่ผูกช่องทางติดต่อ (ซื้อแบบ Guest)</option>
               <option value="tiktok">TikTok (@ชื่อ หรือ ลิงก์)</option>
               <option value="facebook">Facebook (ชื่อ หรือ ลิงก์)</option>
-              <option value="discord">Discord ID (ซิงก์ยศเกมอัตโนมัติ)</option>
+              <option value="discord">Discord ID (เชื่อมบัญชีดิส)</option>
             </select>
             <input id="shContactVal" placeholder="กรอก @ชื่อ TikTok / ชื่อเฟซ / Discord ID (ไม่บังคับ)" disabled />
           </div>
@@ -84,11 +90,10 @@
     </section>
 
     <!-- Payment & Slip Upload Panel -->
-    <section id="shPay" class="sh-card hidden">
-      <div class="sh-top-line"></div>
+    <section id="shPay" class="pb-card hidden">
       <div class="sh-pay-head">
         <div>
-          <span class="sh-pill warn" id="shTimer">⏳ เหลือเวลาชำระ --:--</span>
+          <span class="pb-pill warn" id="shTimer">⏳ เหลือเวลาชำระ --:--</span>
           <h2 id="shOrderTitle">คำสั่งซื้อ</h2>
           <div class="sh-sub" id="shOrderMeta"></div>
         </div>
@@ -120,12 +125,13 @@
     </section>
 
     <!-- Paid Success Receipt -->
-    <section id="shDone" class="sh-card hidden">
-      <div class="sh-top-line"></div>
-      <div class="sh-hero">
-        <span class="sh-pill">✓ ชำระเงินสำเร็จ · ออกคีย์อัตโนมัติแล้ว</span>
-        <h2>ได้รับคีย์เรียบร้อย!</h2>
-        <p id="shDoneMeta"></p>
+    <section id="shDone" class="pb-card hidden">
+      <div class="pb-head">
+        <div>
+          <span class="pb-pill">✓ ชำระเงินสำเร็จ · ออกคีย์อัตโนมัติแล้ว</span>
+          <h2>ได้รับคีย์เรียบร้อย!</h2>
+          <p id="shDoneMeta"></p>
+        </div>
       </div>
 
       <div class="sh-key-box">
@@ -147,16 +153,21 @@
 
       <div class="sh-done-actions">
         <a id="shGoGet" class="sh-cta" href="/get">ไปหน้าดาวน์โหลดโปรแกรม</a>
+        <a id="shGoKey" class="sh-btn-ghost" href="/key">ดูคีย์ทั้งหมดของฉัน</a>
+        <a id="shGoLink" class="sh-btn-ghost" href="/link">เพิ่ม TikTok / FB</a>
         <a id="shGoReset" class="sh-btn-ghost" href="/reset">หน้าเว็บรีเซ็ต HWID</a>
         <button id="shBuyMore" type="button" class="sh-btn-ghost">ซื้อคีย์เพิ่ม</button>
       </div>
     </section>
 
     <!-- Recent Orders on this browser -->
-    <section id="shHistoryWrap" class="sh-card hidden">
+    <section id="shHistoryWrap" class="pb-card hidden">
       <div class="sh-sec-t" style="margin-bottom:10px">ประวัติคีย์ที่ซื้อล่าสุดบนอุปกรณ์นี้</div>
       <div id="shHistory" class="sh-hist-list"></div>
     </section>
+    </div>
+
+    <div class="pb-foot">YORUR5R5 × HIGHTBLACK · ระบบอัตโนมัติ 24 ชม.</div>
   </main>
   <!--__SCRIPT__-->
 </body>

@@ -1,0 +1,6 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#000"/><defs><filter id="b"><feGaussianBlur stdDeviation="2.5"/></filter></defs>
+  <g filter="url(#b)" stroke="#f5d0fe" stroke-width="6" stroke-linecap="round">
+    <path d="M256 28 V200 M256 312 V484 M28 256 H200 M312 256 H484"/>
+    <path d="M92 92 L196 196 M420 92 L316 196 M92 420 L196 316 M420 420 L316 316"/>
+  </g>
+  <circle cx="256" cy="256" r="26" fill="#ffffff"/></svg>

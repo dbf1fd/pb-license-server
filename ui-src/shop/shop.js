@@ -35,7 +35,8 @@
           <div class="sh-sub">${esc(h.game_label || h.game)} · ${esc(h.platform_label || h.platform)} · ${esc(h.plan_label || h.plan)} · Reset: <b class="mono">${esc(h.hwid_reset_code || '-')}</b></div>
         </div>
         <div style="display:flex;gap:6px">
-          <a class="sh-mini-btn" style="text-decoration:none" href="/get">โหลด</a>
+          <a class="sh-mini-btn" style="text-decoration:none" href="/get?key=${encodeURIComponent(h.key_code)}">โหลด</a>
+          <a class="sh-mini-btn" style="text-decoration:none" href="/link?key=${encodeURIComponent(h.key_code)}">ผูกบัญชี</a>
           <a class="sh-mini-btn" style="text-decoration:none" href="/reset?key=${encodeURIComponent(h.key_code)}&code=${encodeURIComponent(h.hwid_reset_code || '')}">รีเซ็ต HWID</a>
         </div>
       </div>`).join('');
@@ -185,10 +186,13 @@
     $('shDoneMeta').textContent = `${res.game_label || res.game} · ${res.platform_label || res.platform} · ${res.plan_label || res.plan}`;
     $('shDoneKey').textContent = res.key_code || '-';
     $('shDoneReset').textContent = res.hwid_reset_code || '-';
+    $('shGoGet').href = `/get?key=${encodeURIComponent(res.key_code || '')}`;
+    $('shGoLink').href = `/link?key=${encodeURIComponent(res.key_code || '')}`;
     $('shGoReset').href = `/reset?key=${encodeURIComponent(res.key_code || '')}&code=${encodeURIComponent(res.hwid_reset_code || '')}`;
     $('shCopyKey').onclick = () => copyText(res.key_code, $('shCopyKey'));
     $('shCopyReset').onclick = () => copyText(res.hwid_reset_code, $('shCopyReset'));
     saveHist(res);
+    window.PBPortalAuth?.reload?.();
   }
 
   $('shCreateBtn').addEventListener('click', async () => {
@@ -206,6 +210,7 @@
         })
       });
       const d = await r.json().catch(() => ({}));
+      if (r.status === 401) { window.PBPortalAuth?.reload?.(); return; }
       if (!r.ok || !d.ok) { showAlert(d.message || 'สร้างคำสั่งซื้อไม่สำเร็จ'); return; }
       showPayment(d);
     } catch {
@@ -247,6 +252,7 @@
       fd.append('slip', slipFile, slipFile.name || 'slip.jpg');
       const r = await fetch('/api/shop/verify-slip', { method: 'POST', body: fd });
       const d = await r.json().catch(() => ({}));
+      if (r.status === 401) { window.PBPortalAuth?.reload?.(); return; }
       if (!r.ok || !d.ok) {
         showPayMsg(d.message || 'ตรวจสอบสลิปไม่ผ่าน', false);
         btn.disabled = false; btn.textContent = 'ตรวจสอบสลิปและรับคีย์ทันที';
@@ -273,6 +279,7 @@
         body: JSON.stringify({ order_code: activeOrder.order_code, voucher_url: v })
       });
       const d = await r.json().catch(() => ({}));
+      if (r.status === 401) { window.PBPortalAuth?.reload?.(); return; }
       if (!r.ok || !d.ok) {
         showPayMsg(d.message || 'รับซองอั่งเปาไม่สำเร็จ', false);
         btn.disabled = false; btn.textContent = 'ตรวจสอบซองอั่งเปาและรับคีย์ทันที';
@@ -284,6 +291,22 @@
       btn.disabled = false; btn.textContent = 'ตรวจสอบซองอั่งเปาและรับคีย์ทันที';
     }
   });
+
+  function syncAuthContact(d) {
+    const sel = $('shContactCh');
+    if (!sel) return;
+    const loggedIn = !!(d && d.discord);
+    const opt0 = sel.querySelector('option[value=""]');
+    if (opt0) opt0.textContent = loggedIn ? 'ผูกกับ Discord ที่ล็อกอินไว้ (อัตโนมัติ)' : 'ไม่ผูกช่องทางติดต่อ (ซื้อแบบ Guest)';
+    const optDc = sel.querySelector('option[value="discord"]');
+    if (optDc) optDc.hidden = loggedIn;
+    if (loggedIn && sel.value === 'discord') {
+      sel.value = '';
+      sel.dispatchEvent(new Event('change'));
+    }
+  }
+  window.addEventListener('pb:auth', (e) => syncAuthContact(e.detail));
+  if (window.__pbAuth) syncAuthContact(window.__pbAuth);
 
   renderHist();
   fetch('/api/shop/catalog')

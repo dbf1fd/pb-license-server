@@ -11,53 +11,68 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" />
   <!--__STYLE__-->
 </head>
-<body>
+<body data-portal-path="/reset">
   <!--__SVG_SPRITE__-->
-  <div class="rs-bg"></div>
-  <main class="rs-shell">
-    <nav class="rs-nav">
-      <a class="rs-brand" href="/shop">
+  <header class="pb-topbar">
+    <div class="pb-topbar-in">
+      <a class="pb-brand" href="/shop">
         <img src="/ui-assets/logo_36.png?v=1" alt="YORUR5R5" />
         <div>
-          <div class="rs-brand-t">YORUR5R5 × HIGHTBLACK</div>
-          <div class="rs-brand-s">SELF-SERVICE HWID RESET</div>
+          <div class="pb-brand-t">YORUR5R5 × HIGHTBLACK</div>
+          <div class="pb-brand-s">CUSTOMER PORTAL</div>
         </div>
       </a>
-      <div class="rs-links">
-        <a class="rs-link" href="/shop">ซื้อคีย์อัตโนมัติ</a>
-        <a class="rs-link" href="/get">ดาวน์โหลด</a>
-        <a class="rs-link active" href="/reset">รีเซ็ต HWID</a>
-      </div>
-    </nav>
+      <nav class="pb-nav">
+        <a class="pb-tab" href="/shop">ซื้อคีย์</a>
+        <a class="pb-tab" href="/get">ดาวน์โหลด</a>
+        <a class="pb-tab" href="/key">เช็คคีย์</a>
+        <a class="pb-tab" href="/link">ผูกบัญชี</a>
+        <a class="pb-tab active" href="/reset">รีเซ็ต HWID</a>
+      </nav>
+    </div>
+  </header>
 
-    <section class="rs-card">
-      <div class="rs-top-line"></div>
-      <div class="rs-head">
-        <span class="rs-pill">● รีเซ็ตเครื่องด้วยตัวเอง 24 ชม.</span>
-        <h1>รีเซ็ต HWID อัตโนมัติ</h1>
-        <p>กรอก <b>License Key</b> และ <b>รหัสรีเซ็ต HWID</b> เพื่อปลดล็อกเครื่องเดิมและย้ายไปใช้งานบนเครื่องใหม่ได้ทันที</p>
+  <main class="pb-main">
+    <div id="pbAuthMount"></div>
+    <div id="pbPortalBody" class="pb-stack">
+    <section class="pb-card">
+      <div class="pb-head">
+        <div>
+          <span class="pb-pill">● รีเซ็ตเครื่องด้วยตัวเอง 24 ชม.</span>
+          <h1>รีเซ็ต HWID อัตโนมัติ</h1>
+          <p>เลือกคีย์ของคุณด้านล่างหรือกรอก <b>License Key</b> และ <b>รหัสรีเซ็ต HWID</b> เพื่อปลดล็อกเครื่องเดิมและย้ายไปใช้งานบนเครื่องใหม่ได้ทันที</p>
+        </div>
+      </div>
+
+      <div id="rsMyKeys" class="pb-quick-box hidden">
+        <div class="pb-quick-t">🔑 เลือกคีย์ของคุณเพื่อกรอกคีย์และรหัสรีเซ็ตอัตโนมัติ</div>
+        <div id="rsMyKeysList" class="pb-quick-list"></div>
       </div>
 
       <form id="rsForm" class="rs-form">
-        <label class="rs-field">
-          <span>License Key (รหัสคีย์)</span>
-          <input id="rsKey" class="mono" placeholder="YORU-XXXX-XXXX-XXXX" autocomplete="off" required />
-        </label>
-        <label class="rs-field">
-          <span>รหัสรีเซ็ต HWID (Reset Code)</span>
-          <input id="rsCode" class="mono" placeholder="XXXX-XXXX" autocomplete="off" required />
-        </label>
+        <div class="rs-grid">
+          <label class="rs-field">
+            <span>License Key (รหัสคีย์)</span>
+            <input id="rsKey" class="mono" placeholder="YORU-XXXX-XXXX-XXXX" autocomplete="off" required />
+          </label>
+          <label class="rs-field">
+            <span>รหัสรีเซ็ต HWID (Reset Code)</span>
+            <input id="rsCode" class="mono" placeholder="XXXX-XXXX" autocomplete="off" required />
+          </label>
+        </div>
         <button id="rsSubmit" type="submit" class="rs-cta">รีเซ็ต HWID ทันที</button>
       </form>
 
       <div id="rsMsg" class="rs-msg hidden"></div>
 
       <div class="rs-note">
-        <div>• รหัสรีเซ็ต HWID จะได้รับพร้อมคีย์ตอนสั่งซื้อ (ใช้ซ้ำได้ทุกครั้งที่ย้ายเครื่อง)</div>
-        <div>• สามารถรีเซ็ตผ่านบอท Discord ได้ตามปกติเช่นเดิม</div>
+        <div>• ไม่มีหรือจำรหัสรีเซ็ต HWID ไม่ได้? <a href="/key">ไปตรวจสอบและดูรหัสรีเซ็ตได้ที่หน้า เช็คคีย์ (/key)</a></div>
+        <div>• รหัสรีเซ็ต HWID ใช้ซ้ำได้ทุกครั้งที่ย้ายเครื่อง และยังรีเซ็ตผ่านบอท Discord ได้ตามปกติ</div>
         <div>• จำกัดการกรอกรหัสผิดไม่เกิน 5 ครั้งต่อ 10 นาที เพื่อป้องกันการเดารหัส</div>
       </div>
     </section>
+    </div>
+    <div class="pb-foot">YORUR5R5 × HIGHTBLACK · ระบบอัตโนมัติ 24 ชม.</div>
   </main>
   <!--__SCRIPT__-->
 </body>

@@ -36,6 +36,8 @@
     download_disabled: 'งดให้ดาวน์โหลดเกมนี้ชั่วคราว กรุณาลองใหม่ภายหลัง',
     wrong_shop: 'คีย์นี้ไม่ได้ออกโดยร้านนี้ กรุณาตรวจสอบลิงก์หรือคีย์อีกครั้ง',
     shop_unavailable: 'ร้านนี้ปิดใช้งานชั่วคราว กรุณาติดต่อผู้ขาย',
+    discord_login_required: 'กรุณาเข้าสู่ระบบด้วย Discord ก่อนดาวน์โหลดโปรแกรม',
+    wrong_owner: 'คีย์นี้ผูกกับบัญชี Discord อื่นอยู่ กรุณาล็อกอินด้วยบัญชี Discord เจ้าของคีย์',
   };
 
   let cdTimer = 0;
@@ -74,8 +76,12 @@
         body: JSON.stringify(shopSlug ? { key, shop: shopSlug } : { key }),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 401 && !shopSlug) {
+        window.PBPortalAuth?.reload?.();
+        return;
+      }
       if (!res.ok || !data.ok) {
-        setResult(`<div class="notice err">${esc(REASON_TH[data.reason] || ('ตรวจสอบไม่สำเร็จ: ' + (data.reason || res.status)))}</div>`);
+        setResult(`<div class="notice err">${esc(data.message || REASON_TH[data.reason] || ('ตรวจสอบไม่สำเร็จ: ' + (data.reason || res.status)))}</div>`);
         return;
       }
       const gameList = Array.isArray(data.games) && data.games.length ? data.games : [data.game];
@@ -121,6 +127,12 @@
         setTimeout(() => { b.innerHTML = prev; }, 1600);
       };
       if (hasUrlLinks) startTicketCountdown(180);
+      if (!shopSlug && window.__pbAuth && Array.isArray(window.__pbAuth.active_keys)) {
+        const up = key.toUpperCase();
+        if (!window.__pbAuth.active_keys.some((x) => String(x.key_code || '').toUpperCase() === up)) {
+          window.PBPortalAuth?.reload?.();
+        }
+      }
     } catch {
       setResult('<div class="notice err">เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง</div>');
     } finally {
@@ -131,6 +143,8 @@
 
   async function bootShop() {
     if (!shopSlug || !/^\d{5,25}$/.test(shopSlug)) return;
+    const tb = document.getElementById('pbTopbar');
+    if (tb) tb.classList.add('is-reseller-shop');
     try {
       const res = await fetch('/api/shop/' + encodeURIComponent(shopSlug));
       const data = await res.json().catch(() => ({}));
@@ -151,4 +165,31 @@
   bootShop();
   $('btnCheck').onclick = check;
   $('key').onkeydown = (e) => { if (e.key === 'Enter') check(); };
+
+  const initKey = String(new URLSearchParams(location.search).get('key') || '').trim().toUpperCase();
+  if (initKey) {
+    $('key').value = initKey;
+    check();
+  }
+
+  function onAuth(d) {
+    if (!shopSlug && d && Array.isArray(d.active_keys)) {
+      const box = $('dlMyKeys');
+      const listEl = $('dlMyKeysList');
+      if (box && listEl) {
+        box.classList.toggle('hidden', !d.active_keys.length);
+        listEl.innerHTML = d.active_keys.map((k) =>
+          `<button type="button" class="pb-quick-chip mono" data-dl-key="${esc(k.key_code)}">${esc(k.key_code)} · ${esc(k.plan || '')}</button>`
+        ).join('');
+        listEl.querySelectorAll('[data-dl-key]').forEach((b) => {
+          b.onclick = () => {
+            $('key').value = b.dataset.dlKey;
+            check();
+          };
+        });
+      }
+    }
+  }
+  window.addEventListener('pb:auth', (e) => onAuth(e.detail));
+  if (window.__pbAuth) onAuth(window.__pbAuth);
 })();

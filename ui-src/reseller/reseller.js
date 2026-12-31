@@ -1,10 +1,10 @@
 /* Reseller Portal 60fps Controller — preserves Discord OAuth2 + Theme + All APIs */
 (() => {
   'use strict';
-  const { $, esc, short, ico, toDate, fmtTs, remainText, fmtMoney, debounceRaf, copyText, toast, modal, drawer, createVirtualTable, createTheme, animateCount, mountEmbers } = UI;
+  const { $, esc, short, ico, toDate, fmtTs, remainText, fmtMoney, debounceRaf, copyText, toast, modal, drawer, createVirtualTable, fitTableWrap, createTheme, animateCount, mountEmbers } = UI;
 
   const LOGIN_ERR = { not_registered: 'ไม่พบ Discord ID นี้ในรายการแผงลูก กรุณาติดต่อแผงแม่', state: 'เซสชัน login หมดอายุ กรุณาลองใหม่', token: 'ยืนยัน Discord ไม่สำเร็จ', user: 'อ่านข้อมูล Discord ไม่สำเร็จ', error: 'เกิดข้อผิดพลาดระหว่าง login' };
-  const PAGE_TITLE = { overview: 'ภาพรวม', create: 'สร้างคีย์', keys: 'คีย์ของร้าน', analytics: 'วิเคราะห์รายได้', downloads: 'ลิงก์ดาวน์โหลด', issues: 'แจ้งปัญหา' };
+  const PAGE_TITLE = { overview: 'ภาพรวม', create: 'สร้างคีย์', keys: 'คีย์ของร้าน', orders: 'ออเดอร์บอท', analytics: 'วิเคราะห์รายได้', downloads: 'ลิงก์ดาวน์โหลด', issues: 'แจ้งปัญหา' };
   const ISSUE_ST = { new: ['ใหม่', 'warn'], received: ['รับเรื่องแล้ว', 'info'], checking: ['กำลังตรวจสอบ', 'accent'], waiting: ['รอข้อมูลลูกค้า', 'warn'], done: ['เสร็จสิ้น', 'ok'] };
   const GAME_HEX = { shootingpoint: '#8b5cf6', sfgo: '#3b82f6', pbmobile: '#10b981', sdplus: '#f59e0b' };
   const PRESETS = [
@@ -17,7 +17,7 @@
   mountEmbers($('loginView'), 20);
   mountEmbers($('resHeroBannerStage'), 14);
 
-  let ME = null, KEYS = [], activePage = 'overview';
+  let ME = null, KEYS = [], ORDERS = [], activePage = 'overview';
 
   const fmtBonus = (s) => { const n = Number(s || 0); if (!n) return ''; if (n % 86400 === 0) return (n / 86400) + 'd'; if (n % 3600 === 0) return (n / 3600) + 'h'; return Math.round(n / 60) + 'm'; };
   const quotaOf = (g, p) => { const q = (ME?.quotas || []).find((x) => x.game === g && x.platform === p); return { quota: Number(q?.quota || 0), used: Number(q?.used || 0) }; };
@@ -166,43 +166,51 @@
     wrap: $('rKeysWrap'),
     tbody: $('keysList'),
     colCount: 8,
-    rowHeight: 58,
-    overscan: 8,
+    rowHeight: 40,
+    overscan: 10,
     emptyHtml: '<tr><td colspan="8" class="empty">-- ไม่พบคีย์ --</td></tr>',
     renderRow: (k) => {
       const st = keyStatusInfo(k);
       const bSec = Number(k.bonus_seconds || 0);
       const bonus = (!k.activated_at && bSec !== 0) ? ` <span class="badge ${bSec > 0 ? 'ok' : 'warn'}">${bSec > 0 ? '+' : '-'}${esc(fmtBonus(Math.abs(bSec)))}</span>` : '';
       const socials = socialChips(k);
-      const shopTag = ME?.reseller?.name ? ' · 🏪 ' + esc(ME.reseller.name) : '';
+      const shopTag = ME?.reseller?.name ? ' · ' + esc(ME.reseller.name) : '';
+      const remain = k.expires_at ? remainText(k.expires_at) : (k.plan === 'lifetime' ? 'ถาวร' : 'ยังไม่เริ่ม');
       return `<tr data-rk="${esc(k.key_code)}">
         <td>
-          <span class="key-copy-pill" data-copy-key="${esc(k.key_code)}" title="คลิกเพื่อคัดลอกคีย์">${esc(k.key_code)} ${ico('copy', 'sm')}</span>
-          <span class="sub" style="display:block;margin-top:3px">${k.created_at ? fmtTs(k.created_at) : ''}${shopTag}</span>
+          <div class="k-line">
+            <span class="key-copy-pill" data-copy-key="${esc(k.key_code)}" title="คลิกเพื่อคัดลอกคีย์">${esc(k.key_code)} ${ico('copy', 'sm')}</span>
+            <span class="sub">${k.created_at ? fmtTs(k.created_at) : ''}${shopTag}</span>
+          </div>
         </td>
-        <td>
-          <div class="row wrap" style="gap:4px">${gameBadges(k)}</div>
-          <span class="sub">${esc(keyPlatformSummary(k))}</span>
-        </td>
+        <td><div class="k-line">${gameBadges(k)}<span class="sub">${esc(keyPlatformSummary(k))}</span></div></td>
         <td class="mono">${esc(k.plan || '-')}${bonus}</td>
         <td>
-          ${keyBadge(k)}
-          ${st.isBanned && k.ban_reason ? `<span class="sub" style="color:var(--crit);max-width:160px" title="${esc(k.ban_reason)}">${short(k.ban_reason, 22)}</span>` : ''}
+          <div class="k-line">
+            ${keyBadge(k)}
+            ${st.isBanned && k.ban_reason ? `<span class="sub" style="color:var(--crit)" title="${esc(k.ban_reason)}">${short(k.ban_reason, 16)}</span>` : ''}
+          </div>
         </td>
-        <td class="mono sub" title="${esc(k.hwid || '')}">${k.hwid ? short(k.hwid, 13) : '<span class="muted">ยังไม่ผูก</span>'}${Number(k.hwid_lock) === 0 ? '<span class="sub" style="color:var(--warn)">ไม่ล็อก</span>' : ''}</td>
-        <td class="sub" ${st.isExpired ? 'style="color:var(--crit);font-weight:600"' : ''}>${k.expires_at ? fmtTs(k.expires_at) : (k.plan === 'lifetime' ? 'ถาวร' : '-')}<span class="sub">${k.expires_at ? remainText(k.expires_at) : (k.plan === 'lifetime' ? 'ถาวร' : 'ยังไม่เริ่ม')}</span></td>
+        <td class="mono sub" title="${esc(k.hwid || '')}">${k.hwid ? short(k.hwid, 13) : '<span class="muted">ยังไม่ผูก</span>'}${Number(k.hwid_lock) === 0 ? ' <span style="color:var(--warn)">ไม่ล็อก</span>' : ''}</td>
+        <td class="sub" ${st.isExpired ? 'style="color:var(--crit);font-weight:600"' : ''} title="${esc((k.expires_at ? fmtTs(k.expires_at) : remain) + ' · ' + remain)}">${esc(remain)}</td>
         <td>
-          <div class="truncate" style="max-width:170px" title="${esc(k.note || '')}">${esc(k.note || '-')}</div>
-          ${(k.discord_id || socials) ? `<div class="row wrap" style="margin-top:3px;gap:4px">${k.discord_id ? customerChip(k) : ''}${socials}</div>` : ''}
+          <div class="k-line">
+            <span class="truncate" title="${esc(k.note || '')}">${esc(k.note || '-')}</span>
+            ${k.discord_id ? customerChip(k) : ''}
+            ${socials}
+          </div>
         </td>
-        <td class="sticky-col" style="white-space:nowrap"><div class="row" style="gap:4px">
-          <button type="button" class="btn ghost icon-only xs" data-kc="${esc(k.key_code)}" title="คัดลอก">${ico('copy', 'sm')}</button>
-          <button type="button" class="btn ghost icon-only xs" data-ke="${esc(k.key_code)}" title="ปรับเวลา (+/-)">${ico('clock', 'sm')}</button>
-          <button type="button" class="btn primary icon-only xs" data-km="${esc(k.key_code)}" title="จัดการคีย์">${ico('sliders', 'sm')}</button>
+        <td class="sticky-col"><div class="keys-actions">
+          <button type="button" class="btn ghost xs" data-kc="${esc(k.key_code)}" title="คัดลอก">${ico('copy', 'sm')} คัดลอก</button>
+          <button type="button" class="btn ghost xs" data-ke="${esc(k.key_code)}" title="ปรับเวลา (+/-)">${ico('clock', 'sm')}</button>
+          <button type="button" class="btn primary xs" data-km="${esc(k.key_code)}" title="จัดการคีย์">${ico('sliders', 'sm')} จัดการ</button>
         </div></td>
       </tr>`;
     }
   });
+  window.addEventListener('resize', () => {
+    if (activePage === 'keys') { fitTableWrap($('rKeysWrap')); vtable.refresh(); }
+  }, { passive: true });
 
   function renderKeys(reset = false) {
     $('navKeysCount').textContent = KEYS.length || '';
@@ -221,6 +229,10 @@
       return !q || (k._q || '').includes(q);
     });
     $('keysCount').textContent = `${list.length.toLocaleString('th-TH')} / ${KEYS.length.toLocaleString('th-TH')} คีย์`;
+    if ($('rkTotal')) $('rkTotal').textContent = KEYS.length.toLocaleString('th-TH');
+    if ($('rkActive')) $('rkActive').textContent = KEYS.filter((k) => k.status === 'active' && Number(k.frozen) !== 1 && (!k.expires_at || Number(k.expires_at) > now)).length.toLocaleString('th-TH');
+    if ($('rkUnused')) $('rkUnused').textContent = KEYS.filter((k) => k.status === 'unused').length.toLocaleString('th-TH');
+    if ($('rkRevoked')) $('rkRevoked').textContent = KEYS.filter((k) => k.status === 'revoked' || Number(k.frozen) === 1).length.toLocaleString('th-TH');
     vtable.setItems(list, reset);
     updateStats();
   }
@@ -578,6 +590,47 @@
     });
   }
 
+  /* ---------- Reseller Bot Orders (Self-Service Approve / Reject) ---------- */
+  const ORD_ST = { pending: ['รอตรวจ', 'warn'], processing: ['กำลังออกคีย์', 'info'], paid: ['ชำระแล้ว', 'ok'], rejected: ['ปฏิเสธ', 'crit'] };
+  function renderOrders() {
+    const q = ($('ordSearch')?.value || '').trim().toLowerCase();
+    const sf = $('ordStatusFilter')?.value || 'all';
+    const pendCnt = ORDERS.filter((o) => o.status === 'pending' || o.status === 'processing').length;
+    if ($('navOrdersCount')) $('navOrdersCount').textContent = pendCnt || '';
+    const list = ORDERS.filter((o) => {
+      if (sf !== 'all' && o.status !== sf) return false;
+      if (!q) return true;
+      const hay = [o.order_code, o.discord_username, o.discord_id, o.key_code, o.slip_ref, o.note, o.game, o.plan].filter(Boolean).join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+    if ($('ordCount')) $('ordCount').textContent = `${list.length} / ${ORDERS.length} รายการ`;
+    const tb = $('ordList');
+    if (!tb) return;
+    tb.innerHTML = list.length ? list.map((o) => {
+      const [stTxt, stCls] = ORD_ST[o.status] || [o.status || '-', ''];
+      const canDecide = o.status === 'pending' || o.status === 'processing';
+      return `<tr>
+        <td><div class="mono" style="font-weight:700">${esc(o.order_code || '-')}</div><span class="sub">${o.created_at ? fmtTs(o.created_at) : ''}</span></td>
+        <td><div>${esc(o.discord_username || '-')}</div><span class="sub mono">${esc(o.discord_id || '')}</span></td>
+        <td>${gamePill(o.game)} <span class="mono">${esc(planLabel(o.plan))}</span><div class="sub">${esc(platLabel(o.platform))}</div></td>
+        <td class="mono" style="font-weight:700">${fmtMoney(o.price || 0)}</td>
+        <td><span class="badge ${stCls}">${esc(stTxt)}</span></td>
+        <td>${o.key_code ? `<span class="key-copy-pill" data-copy-key="${esc(o.key_code)}" title="คลิกเพื่อคัดลอกคีย์">${esc(o.key_code)} ${ico('copy', 'sm')}</span>` : '<span class="muted">-</span>'}</td>
+        <td><div class="mono sub">${esc(o.slip_ref || '-')}</div><div class="sub truncate" style="max-width:160px" title="${esc(o.note || '')}">${esc(o.note || '')}</div></td>
+        <td style="white-space:nowrap">${canDecide
+          ? `<div class="row" style="gap:4px"><button type="button" class="btn ok xs" data-oact="approve" data-ocode="${esc(o.order_code)}">อนุมัติ</button><button type="button" class="btn danger xs" data-oact="reject" data-ocode="${esc(o.order_code)}">ปฏิเสธ</button></div>`
+          : `<span class="sub">${esc(o.decided_by || '-')}</span>`}</td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="8" class="empty">-- ยังไม่มีออเดอร์ของร้าน --</td></tr>';
+  }
+  async function loadOrders() {
+    try {
+      const d = await api('/api/reseller/orders');
+      ORDERS = d.orders || [];
+      renderOrders();
+    } catch (e) { if (e.message !== 'unauthorized') toast('โหลดออเดอร์ไม่สำเร็จ: ' + e.message, 'err'); }
+  }
+
   /* ---------- Analytics, Downloads, Issues ---------- */
   async function loadAnalytics() {
     const sel = $('anaRange').value;
@@ -655,7 +708,8 @@
     });
     $('pageTitle').textContent = PAGE_TITLE[page] || page;
     $('dashView').classList.remove('sb-open');
-    if (page === 'keys') renderKeys(false);
+    if (page === 'keys') { renderKeys(false); requestAnimationFrame(() => { fitTableWrap($('rKeysWrap')); vtable.refresh(); }); }
+    if (page === 'orders') loadOrders();
     if (page === 'analytics') loadAnalytics();
     if (page === 'downloads') loadDownloads();
     if (page === 'issues') loadIssues();
@@ -667,11 +721,16 @@
     $('loginView').classList.add('hidden'); $('suspendedView').classList.add('hidden'); $('dashView').classList.remove('hidden');
     renderMe(); return true;
   }
-  async function loadKeys() { const d = await api('/api/reseller/keys'); KEYS = (d.keys || []).map(indexKey); renderKeys(false); }
+  async function loadKeys() {
+    const d = await api('/api/reseller/keys');
+    KEYS = (d.keys || []).map(indexKey);
+    renderKeys(false);
+    if (activePage === 'keys') requestAnimationFrame(() => { fitTableWrap($('rKeysWrap')); vtable.refresh(); });
+  }
   async function refreshAll() {
     try {
       if (await loadMe()) {
-        await Promise.all([loadKeys(), loadIssues()]);
+        await Promise.all([loadKeys(), loadOrders(), loadIssues()]);
         if (activePage === 'analytics') await loadAnalytics();
         if (activePage === 'downloads') await loadDownloads();
       }
@@ -685,6 +744,35 @@
   $('btnLogout').onclick = logout; $('btnLogout2').onclick = logout;
   $('btnTheme').onclick = openThemeModal;
   $('btnRefresh').onclick = () => { refreshAll(); toast('อัปเดตข้อมูลแล้ว'); };
+  if ($('btnOrdRefresh')) $('btnOrdRefresh').onclick = loadOrders;
+  if ($('ordSearch')) $('ordSearch').addEventListener('input', debounceRaf(renderOrders, 50));
+  if ($('ordStatusFilter')) $('ordStatusFilter').onchange = renderOrders;
+  if ($('ordList')) $('ordList').onclick = async (e) => {
+    const ck = e.target.closest('[data-copy-key]');
+    if (ck) { copyText(ck.dataset.copyKey, 'คัดลอกคีย์แล้ว: ' + ck.dataset.copyKey); ck.classList.add('copied'); setTimeout(() => ck.classList.remove('copied'), 700); return; }
+    const b = e.target.closest('button[data-oact]');
+    if (!b) return;
+    const act = b.dataset.oact, code = b.dataset.ocode;
+    if (act === 'approve') {
+      if (!await modal.confirm({ title: 'อนุมัติออเดอร์ ' + code, message: 'ยืนยันอนุมัติและออกคีย์ให้ลูกค้าทันที? (จะส่งคีย์เข้าห้องบอทด้วย)', variant: 'ok' })) return;
+      b.disabled = true;
+      try {
+        const r = await api('/api/reseller/orders/decide', { method: 'POST', body: JSON.stringify({ code, action: 'approve' }) });
+        toast('อนุมัติสำเร็จ ออกคีย์: ' + (r.key || '-'));
+        await Promise.all([loadOrders(), loadKeys(), loadMe()]);
+      } catch (err) { toast('อนุมัติไม่สำเร็จ: ' + err.message, 'err'); b.disabled = false; }
+      return;
+    }
+    if (act === 'reject') {
+      const reason = await modal.prompt({ title: 'ปฏิเสธออเดอร์ ' + code, label: 'ระบุเหตุผล', value: 'สลิปไม่ถูกต้อง / ยอดไม่ตรง', okText: 'ยืนยันปฏิเสธ' });
+      if (reason === null) return;
+      try {
+        await api('/api/reseller/orders/decide', { method: 'POST', body: JSON.stringify({ code, action: 'reject', reason: reason.trim() || 'ปฏิเสธโดยแผงลูก' }) });
+        toast('ปฏิเสธออเดอร์แล้ว');
+        await loadOrders();
+      } catch (err) { toast('ไม่สำเร็จ: ' + err.message, 'err'); }
+    }
+  };
   $('btnAnaRefresh').onclick = loadAnalytics; $('btnAnaApply').onclick = loadAnalytics;
   $('anaRange').onchange = () => { const c = $('anaRange').value === 'custom'; $('anaCustomRange').classList.toggle('hidden', !c); loadAnalytics(); };
   $('btnRdlRefresh').onclick = loadDownloads;

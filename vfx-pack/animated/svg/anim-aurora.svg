@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <rect width="960" height="540" fill="#000"/>
+  <defs><filter id="b"><feGaussianBlur stdDeviation="18"/></filter></defs>
+  <g filter="url(#b)">
+    <ellipse cx="300" cy="160" rx="260" ry="50" fill="#8b5cf6" opacity="0.55">
+      <animate attributeName="cx" values="220;420;220" dur="7s" repeatCount="indefinite"/>
+    </ellipse>
+    <ellipse cx="640" cy="200" rx="280" ry="46" fill="#c026d3" opacity="0.4">
+      <animate attributeName="cx" values="700;500;700" dur="8s" repeatCount="indefinite"/>
+    </ellipse>
+  </g>
+</svg>

@@ -123,6 +123,8 @@
       if (force || stale) {
         state.loaded[viewName] = now;
         await mod.load(force);
+      } else if (viewName === 'keys' && mod.refresh) {
+        mod.refresh();
       }
     }
     syncTopNotif();

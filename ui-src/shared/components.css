@@ -317,7 +317,29 @@ body[data-mode="light"] .stat-card::after { opacity: .06; }
 
 /* ---------- Tables & Virtual Table ---------- */
 .table-wrap { overflow: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
-.vtable-wrap { overflow: auto; height: calc(100vh - 275px); min-height: 360px; contain: layout style paint; }
+.vtable-wrap { overflow: auto; height: calc(100vh - 168px); min-height: 280px; contain: layout style; }
+.keys-workspace, .page-keys { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: 100%; }
+.keys-workspace .keys-card, .page-keys .keys-card { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; margin-bottom: 0; }
+.keys-workspace .keys-card .card-head, .page-keys .keys-card .card-head { padding: 8px 12px; min-width: 0; }
+.keys-workspace .vtable-wrap, .page-keys .vtable-wrap { flex: 1 1 auto; height: auto; min-width: 0; min-height: 220px; }
+.keys-kpis { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.keys-kpi { display: inline-flex; align-items: baseline; gap: 7px; padding: 6px 10px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--surface); font-size: 12px; color: var(--muted); }
+.keys-kpi b { font-family: var(--display); font-size: 16px; font-weight: 700; color: var(--text); }
+.keys-kpi.ok b { color: var(--ok); }
+.keys-kpi.accent b { color: var(--accent); }
+.keys-kpi.crit b { color: var(--crit); }
+table.data.keys-table { font-size: 12px; }
+table.data.keys-table th, table.data.keys-table td { padding: 4px 8px; height: 40px; vertical-align: middle; }
+table.data.keys-table .sub { display: inline; font-size: 10.5px; }
+table.data.keys-table .k-line { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+table.data.keys-table .k-line .truncate { max-width: 140px; }
+table.data.keys-table .cust-btn { max-width: 132px; padding: 1px 6px 1px 2px; }
+table.data.keys-table .cust-avatar { width: 18px; height: 18px; }
+table.data.keys-table .game-pill, table.data.keys-table .badge { padding: 1px 6px; }
+table.data.keys-table .keys-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; flex-wrap: nowrap; }
+table.data.keys-table .btn.xs { min-height: 24px; padding: 0 7px; }
+table.data.keys-table th.sticky-col, table.data.keys-table td.sticky-col { width: 176px; min-width: 176px; }
+.vtable-wrap table.data tbody tr { content-visibility: visible; contain-intrinsic-size: none; }
 table.data { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 table.data th {
   position: sticky; top: 0; z-index: 2;

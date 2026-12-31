@@ -1,7 +1,7 @@
 /* View: Keys Workspace (60fps Virtual Table + 1-Click Multi-Platform Create & Inspector Drawers) */
 (() => {
   'use strict';
-  const { $, esc, short, ico, toDate, fmtTs, remainText, fmtDur, debounceRaf, copyText, toast, modal, drawer, createVirtualTable } = UI;
+  const { $, esc, short, ico, toDate, fmtTs, remainText, fmtDur, debounceRaf, copyText, toast, modal, drawer, createVirtualTable, fitTableWrap } = UI;
   const { api, errMsg, state, GAMES, GAME_KEYS, PLATFORMS, STATUS_TH, gameMeta, gameBadges, keyGames, gamePlatOf, platText, keyPlatformSummary, customerChip, socialChips, socialBadgeHtml, socialHref, indexKey, ensureKeys, ensureResellers, renderPlatformPills, handlePlatformPillClick, readPlatformPills, onCatalogChange } = App;
 
   async function lookupSocialPreview(platform, value, previewEl, btnEl) {
@@ -63,32 +63,39 @@
       : '';
     const socials = socialChips(k);
     const checked = selected.has(k.key_code) ? 'checked' : '';
+    const shop = k.reseller_name || k.reseller_id ? ' · ' + esc(k.reseller_name || k.reseller_id) : '';
     return `<tr data-row-key="${esc(k.key_code)}">
       <td style="width:34px"><input type="checkbox" class="key-sel" data-key="${esc(k.key_code)}" ${checked} aria-label="เลือก ${esc(k.key_code)}" /></td>
       <td>
-        <span class="key-copy-pill" data-copy-key="${esc(k.key_code)}" title="คลิกเพื่อคัดลอกคีย์">${esc(k.key_code)} ${ico('copy', 'sm')}</span>
-        <span class="sub" style="display:block;margin-top:3px">${k.created_at ? fmtTs(k.created_at) : ''}${k.reseller_name || k.reseller_id ? ' · 🏪 ' + esc(k.reseller_name || k.reseller_id) : ''}</span>
+        <div class="k-line">
+          <span class="key-copy-pill" data-copy-key="${esc(k.key_code)}" title="คลิกเพื่อคัดลอกคีย์">${esc(k.key_code)} ${ico('copy', 'sm')}</span>
+          <span class="sub" title="${esc((k.created_at ? fmtTs(k.created_at) : '') + shop)}">${k.created_at ? fmtTs(k.created_at) : ''}${shop}</span>
+        </div>
       </td>
       <td>
-        <div class="row wrap" style="gap:4px">${gameBadges(k)}</div>
-        <span class="sub">${esc(keyPlatformSummary(k))}</span>
+        <div class="k-line">${gameBadges(k)}<span class="sub">${esc(keyPlatformSummary(k))}</span></div>
       </td>
       <td class="mono">${esc(k.plan)}${bonus}</td>
       <td>
-        <span class="badge ${st.cls}"><i class="pill-dot"></i>${esc(st.txt)}</span>
-        ${st.isBanned && k.ban_reason ? `<span class="sub" style="color:var(--crit);max-width:160px" title="${esc(k.ban_reason)}">${short(k.ban_reason, 22)}</span>` : ''}
+        <div class="k-line">
+          <span class="badge ${st.cls}"><i class="pill-dot"></i>${esc(st.txt)}</span>
+          ${st.isBanned && k.ban_reason ? `<span class="sub" style="color:var(--crit)" title="${esc(k.ban_reason)}">${short(k.ban_reason, 16)}</span>` : ''}
+        </div>
       </td>
-      <td class="mono sub" title="${esc(k.hwid || '')}">${short(k.hwid, 13)}${Number(k.hwid_lock) === 0 ? '<span class="sub" style="color:var(--warn)">ไม่ล็อก</span>' : ''}</td>
-      <td class="sub" ${st.isExpired ? 'style="color:var(--crit);font-weight:600"' : ''}>${fmtTs(k.expires_at)}<span class="sub">${remainText(k.expires_at)}</span></td>
+      <td class="mono sub" title="${esc(k.hwid || '')}">${short(k.hwid, 13)}${Number(k.hwid_lock) === 0 ? ' <span style="color:var(--warn)">ไม่ล็อก</span>' : ''}</td>
+      <td class="sub" ${st.isExpired ? 'style="color:var(--crit);font-weight:600"' : ''} title="${esc((k.expires_at ? fmtTs(k.expires_at) : '') + ' · ' + (k.expires_at ? remainText(k.expires_at) : (k.plan === 'lifetime' ? 'ถาวร' : 'ยังไม่เริ่ม')))}">${esc(k.expires_at ? remainText(k.expires_at) : (k.plan === 'lifetime' ? 'ถาวร' : 'ยังไม่เริ่ม'))}</td>
       <td>
-        <div class="truncate" style="max-width:170px" title="${esc(k.note || '')}">${esc(k.note || '-')}</div>
-        ${(k.discord_id || socials) ? `<div class="row wrap" style="margin-top:3px;gap:4px">${k.discord_id ? customerChip(k) : ''}${socials}</div>` : ''}
+        <div class="k-line">
+          <span class="truncate" title="${esc(k.note || '')}">${esc(k.note || '-')}</span>
+          ${k.discord_id ? customerChip(k) : ''}
+          ${socials}
+        </div>
       </td>
-      <td class="sticky-col" style="width:112px;white-space:nowrap">
-        <div class="row" style="gap:4px">
-          <button type="button" class="btn ghost icon-only xs" data-kact="copy" data-key="${esc(k.key_code)}" title="คัดลอกคีย์">${ico('copy', 'sm')}</button>
-          <button type="button" class="btn ghost icon-only xs" data-kact="extend" data-key="${esc(k.key_code)}" title="ปรับเวลา (+/-)">${ico('clock', 'sm')}</button>
-          <button type="button" class="btn primary icon-only xs" data-kact="manage" data-key="${esc(k.key_code)}" title="จัดการคีย์">${ico('sliders', 'sm')}</button>
+      <td class="sticky-col">
+        <div class="keys-actions">
+          <button type="button" class="btn ghost xs" data-kact="copy" data-key="${esc(k.key_code)}" title="คัดลอกคีย์">${ico('copy', 'sm')} คัดลอก</button>
+          <button type="button" class="btn ghost xs" data-kact="extend" data-key="${esc(k.key_code)}" title="ปรับเวลา (+/-)">${ico('clock', 'sm')}</button>
+          <button type="button" class="btn primary xs" data-kact="manage" data-key="${esc(k.key_code)}" title="จัดการคีย์">${ico('sliders', 'sm')} จัดการ</button>
         </div>
       </td>
     </tr>`;
@@ -106,15 +113,16 @@
   function mount() {
     if (mounted) return;
     mounted = true;
+    $('view-keys').classList.add('keys-workspace');
     $('view-keys').innerHTML = `
-      <div class="stats-grid">
-        <div class="stat-card"><div class="stat-body"><div class="stat-label">คีย์ทั้งหมด</div><div id="kstTotal" class="stat-val">0</div></div><div class="stat-ico">${ico('key')}</div></div>
-        <div class="stat-card ok"><div class="stat-body"><div class="stat-label">กำลังใช้งาน</div><div id="kstActive" class="stat-val">0</div></div><div class="stat-ico">${ico('check')}</div></div>
-        <div class="stat-card accent"><div class="stat-body"><div class="stat-label">ยังไม่ถูกใช้</div><div id="kstUnused" class="stat-val">0</div></div><div class="stat-ico">${ico('clock')}</div></div>
-        <div class="stat-card crit"><div class="stat-body"><div class="stat-label">ถูกแบน / ระงับ</div><div id="kstRevoked" class="stat-val">0</div></div><div class="stat-ico">${ico('ban')}</div></div>
+      <div class="keys-kpis">
+        <span class="keys-kpi">ทั้งหมด <b id="kstTotal">0</b></span>
+        <span class="keys-kpi ok">ใช้งาน <b id="kstActive">0</b></span>
+        <span class="keys-kpi accent">ยังไม่ใช้ <b id="kstUnused">0</b></span>
+        <span class="keys-kpi crit">แบน / ระงับ <b id="kstRevoked">0</b></span>
       </div>
 
-      <div class="card">
+      <div class="card keys-card">
         <div class="keys-bar">
           <div class="row wrap" style="flex:1;min-width:240px;gap:6px">
             <input id="keySearch" placeholder="ค้นหาคีย์ / หมายเหตุ / HWID / IP / Discord / TikTok / FB / ร้าน..." style="flex:1;min-width:210px;max-width:360px" />
@@ -144,11 +152,11 @@
         </div>
 
         <div id="keysWrap" class="vtable-wrap">
-          <table class="data" style="min-width:940px">
+          <table class="data keys-table" style="min-width:980px">
             <thead>
               <tr>
                 <th style="width:34px"><input type="checkbox" id="keysSelAll" aria-label="เลือกทั้งหมดที่แสดง" /></th>
-                <th>คีย์</th><th>เกม & แพลตฟอร์ม</th><th>แพ็กเกจ</th><th>สถานะ</th><th>HWID</th><th>หมดอายุ</th><th>หมายเหตุ / ลูกค้า</th><th class="sticky-col" style="width:112px">จัดการ</th>
+                <th>คีย์</th><th>เกม & แพลตฟอร์ม</th><th>แพ็กเกจ</th><th>สถานะ</th><th>HWID</th><th>เหลือเวลา</th><th>หมายเหตุ / ลูกค้า</th><th class="sticky-col">จัดการ</th>
               </tr>
             </thead>
             <tbody id="keysBody"></tbody>
@@ -162,11 +170,14 @@
       wrap: $('keysWrap'),
       tbody: $('keysBody'),
       colCount: 9,
-      rowHeight: 56,
-      overscan: 8,
+      rowHeight: 40,
+      overscan: 10,
       renderRow,
       emptyHtml: '<tr><td colspan="9" class="empty">-- ไม่พบรายการคีย์ --</td></tr>'
     });
+    const fitKeys = () => { fitTableWrap($('keysWrap')); vtable.refresh(); };
+    window.addEventListener('resize', fitKeys, { passive: true });
+    requestAnimationFrame(fitKeys);
 
     const onFilter = debounceRaf(() => applyFilter(true), 50);
     $('keySearch').addEventListener('input', onFilter);
@@ -743,6 +754,8 @@
       await Promise.all([App.loadCatalog(false), ensureKeys(force), ensureResellers(false)]);
       fillResellerSelect();
       applyFilter(false);
-    }
+      requestAnimationFrame(() => { fitTableWrap($('keysWrap')); vtable?.refresh(); });
+    },
+    refresh() { applyFilter(false); requestAnimationFrame(() => { fitTableWrap($('keysWrap')); vtable?.refresh(); }); }
   });
 })();

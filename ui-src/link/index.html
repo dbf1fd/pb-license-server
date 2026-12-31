@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>YORUR5R5 × HIGHTBLACK · ผูกคีย์เข้ากับบัญชี</title>
+  <link rel="icon" type="image/png" sizes="36x36" href="/ui-assets/logo_36.png?v=1" />
+  <meta name="theme-color" content="#8b5cf6" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" />
+  <!--__STYLE__-->
+</head>
+<body data-portal-path="/link">
+  <!--__SVG_SPRITE__-->
+  <header class="pb-topbar">
+    <div class="pb-topbar-in">
+      <a class="pb-brand" href="/shop">
+        <img src="/ui-assets/logo_36.png?v=1" alt="YORUR5R5" />
+        <div>
+          <div class="pb-brand-t">YORUR5R5 × HIGHTBLACK</div>
+          <div class="pb-brand-s">CUSTOMER PORTAL</div>
+        </div>
+      </a>
+      <nav class="pb-nav">
+        <a class="pb-tab" href="/shop">ซื้อคีย์</a>
+        <a class="pb-tab" href="/get">ดาวน์โหลด</a>
+        <a class="pb-tab" href="/key">เช็คคีย์</a>
+        <a class="pb-tab active" href="/link">ผูกบัญชี</a>
+        <a class="pb-tab" href="/reset">รีเซ็ต HWID</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pb-main">
+    <div id="pbAuthMount"></div>
+    <div id="pbPortalBody" class="pb-stack">
+    <!-- Main Link Form -->
+    <section class="pb-card">
+      <div class="pb-head">
+        <div>
+          <span class="pb-pill">● เชื่อมคีย์กับ Discord · TikTok · Facebook</span>
+          <h1>ผูกคีย์เข้ากับบัญชีของคุณ</h1>
+          <p>สำหรับลูกค้าที่มีคีย์แล้ว (ซื้อผ่านเว็บ ตัวแทน TikTok หรือ Facebook) สามารถเชื่อมคีย์เข้ากับ <b>TikTok</b>, <b>Facebook</b> และ/หรือ <b>Discord</b> ได้ในหน้าเดียว (ไม่ต้องล็อกอิน Discord ก็ผูก TikTok / Facebook ได้)</p>
+        </div>
+      </div>
+
+      <div id="lkMyKeysWrap" class="pb-quick-box hidden">
+        <div class="pb-quick-t">🔑 คีย์ที่ผูกกับบัญชี Discord นี้ (แตะเพื่อเลือกแก้ TikTok / Facebook)</div>
+        <div id="lkMyKeysList" class="lk-mykeys-list"></div>
+      </div>
+
+      <form id="lkForm" class="lk-form">
+        <div class="lk-field">
+          <span>License Key (รหัสคีย์)</span>
+          <div class="lk-key-row">
+            <input id="lkKey" class="mono" placeholder="YORU-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" required />
+            <button id="lkCheckBtn" type="button" class="lk-check-btn">ตรวจคีย์</button>
+          </div>
+        </div>
+
+        <div id="lkKeyInfo" class="lk-key-info hidden"></div>
+
+        <label id="lkBindDcWrap" class="lk-dc-toggle hidden">
+          <input id="lkBindDc" type="checkbox" checked />
+          <div>
+            <b>เชื่อมคีย์นี้เข้ากับ Discord ของฉัน</b>
+            <span id="lkBindDcSub">ผูก Discord ID เข้าคีย์เพื่อให้ใช้ปุ่มรับโปรแกรมและเช็กสถานะในบอทได้</span>
+          </div>
+        </label>
+
+        <div class="lk-social-grid">
+          <label class="lk-field">
+            <span>TikTok (ไม่บังคับ)</span>
+            <input id="lkTiktok" class="left" placeholder="@username หรือลิงก์ tiktok.com/@..." autocomplete="off" maxlength="120" />
+          </label>
+          <label class="lk-field">
+            <span>Facebook (ไม่บังคับ)</span>
+            <input id="lkFacebook" class="left" placeholder="ชื่อเฟซ หรือลิงก์ facebook.com/..." autocomplete="off" maxlength="120" />
+          </label>
+        </div>
+
+        <label id="lkResetWrap" class="lk-field hidden">
+          <span>รหัสรีเซ็ต HWID (ใช้ยืนยันเมื่อแก้ไขข้อมูลโซเชียลเดิม)</span>
+          <input id="lkResetCode" class="mono" placeholder="XXXX-XXXX" autocomplete="off" />
+        </label>
+
+        <button id="lkSubmit" type="submit" class="lk-cta">บันทึกและเชื่อมบัญชี</button>
+      </form>
+
+      <div id="lkMsg" class="lk-msg hidden"></div>
+
+      <div id="lkNextActions" class="lk-next hidden">
+        <a id="lkGoGet" class="lk-next-btn primary" href="/get">📥 ไปหน้าดาวน์โหลดโปรแกรม</a>
+        <a id="lkGoReset" class="lk-next-btn" href="/reset">🔄 รีเซ็ต HWID</a>
+      </div>
+
+      <div class="lk-note">
+        <div>• <b>เชื่อม TikTok / Facebook:</b> กรอกคีย์แล้วใส่ชื่อบัญชีหรือลิงก์ได้ทันทีโดยไม่ต้องล็อกอิน Discord</div>
+        <div>• <b>เชื่อม Discord (ไม่บังคับ):</b> กดปุ่มเข้าสู่ระบบ Discord ด้านบนหากต้องการผูก Discord ID เข้าคีย์เพื่อใช้กับบอท</div>
+        <div>• <b>ความปลอดภัย:</b> คีย์ที่ผูกกับ Discord คนอื่นแล้วจะถูกล็อกห้ามแย่ง และการแก้ไขข้อมูลเดิมต้องยืนยันด้วย Discord เจ้าของคีย์หรือรหัสรีเซ็ต HWID</div>
+      </div>
+    </section>
+    </div>
+
+    <div class="pb-foot">YORUR5R5 × HIGHTBLACK · ระบบอัตโนมัติ 24 ชม.</div>
+  </main>
+  <!--__SCRIPT__-->
+</body>
+</html>

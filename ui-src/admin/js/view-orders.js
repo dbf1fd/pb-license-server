@@ -9,6 +9,7 @@
   let plans = ['1d', '3d', '7d', '14d', '30d', 'lifetime'];
   let priceState = {};
   let sub = 'list';
+  let catDlGame = '';
 
   const ORDER_STATUS = { pending: ['รอชำระ', 'warn'], processing: ['กำลังตรวจ', 'info'], paid: ['ชำระแล้ว', 'ok'], expired: ['หมดเวลา', ''], cancelled: ['ยกเลิก', ''], rejected: ['ปฏิเสธ', 'crit'] };
   const PAY_CHANNEL = { bank: '🏦 กรุงไทย', wallet: '🧧 TrueMoney Wallet', voucher: '🎁 ซองอั่งเปา' };
@@ -51,16 +52,32 @@
       const plats = (m.platforms || PLAT_KEYS).length >= PLAT_KEYS.length
         ? 'ทุกแพลตฟอร์ม'
         : (m.platforms || []).map((p) => App.PLAT_MAP[p]?.short || p).join(' · ');
+      const nLinks = App.DlLinks ? App.DlLinks.countOf(g) : 0;
       return `<tr>
         <td>${gameBadge(g)} <strong>${esc(m.label)}</strong><span class="sub mono">${esc(g)}</span></td>
         <td class="sub">${esc(plats)}</td>
         <td><span class="badge ${onSale ? 'ok' : 'warn'}">${onSale ? 'เปิดขาย (บอท + แผงลูก)' : 'ปิดขาย'}</span> ${blocked ? '<span class="badge crit">งดโหลด</span>' : ''}</td>
+        <td><span class="badge ${nLinks ? 'ok' : 'warn'}">${nLinks ? nLinks + ' ลิงก์' : 'ยังไม่มีลิงก์'}</span></td>
         <td style="white-space:nowrap"><div class="row" style="gap:4px">
-          <button type="button" class="btn xs" data-gedit="${esc(g)}">แก้ไข / ราคา</button>
+          <button type="button" class="btn xs" data-gedit="${esc(g)}">แก้ไข / ราคา / ลิงก์</button>
+          <button type="button" class="btn ghost xs" data-gdl="${esc(g)}">ลิงก์โหลด</button>
           <button type="button" class="btn danger xs" data-gdel="${esc(g)}">ลบ</button>
         </div></td>
       </tr>`;
-    }).join('') || '<tr><td colspan="4" class="empty">-- ยังไม่มีเกม --</td></tr>';
+    }).join('') || '<tr><td colspan="5" class="empty">-- ยังไม่มีเกม --</td></tr>';
+  }
+
+  function renderCatDownloadEditor() {
+    const tabs = $('catDlGameTabs');
+    const box = $('catDlGroupsBox');
+    if (!tabs || !box || !App.DlLinks) return;
+    const blk = new Set(state.blockedGames || []);
+    const sorted = GAME_KEYS.slice().sort((a, b) => Number(blk.has(a)) - Number(blk.has(b)));
+    if (!catDlGame || !GAMES[catDlGame]) catDlGame = sorted[0] || GAME_KEYS[0] || '';
+    tabs.innerHTML = sorted.map((g) => `<button type="button" class="subtab${g === catDlGame ? ' active' : ''}" data-cat-dl-game="${esc(g)}">${gameBadge(g)} ${esc(GAMES[g].short)}${blk.has(g) ? ' <span class="badge crit" style="margin-left:4px;font-size:10px">งดโหลด</span>' : ''}</button>`).join('');
+    const g = catDlGame;
+    box.innerHTML = App.DlLinks.editorHtml(g, { rowsId: 'catDlRows_' + g });
+    App.DlLinks.renderRows(box.querySelector('[data-dl-rows]'), App.DlLinks.linksOf(g));
   }
 
   function renderPricing() {
@@ -118,7 +135,7 @@
     }
   }
 
-  onCatalogChange(() => { if (mounted) renderPricing(); });
+  onCatalogChange(() => { if (mounted) { renderPricing(); renderCatDownloadEditor(); } });
 
   /* ---------- 1-Click Add / Edit Game Drawer (Auto-Syncs Bot, Prices, Roles, Reseller, /get!) ---------- */
   function openGameDrawer(gameKey = null) {
@@ -160,15 +177,35 @@
             }).join('')}
           </div>
         </div>
+        <div class="field">
+          <span>ลิงก์ดาวน์โหลดของเกมนี้ (/get · แผงลูก · Discord)</span>
+          <div id="__gDlHost"><div class="sub">กำลังโหลดลิงก์...</div></div>
+        </div>
       </div>`,
       foot: '<button type="button" class="btn ghost" data-dclose="1">ยกเลิก</button><button type="button" class="btn primary" id="__gSave">บันทึก & ซิงก์บอททันที</button>',
-      onMount: ({ body, foot, close }) => {
+      onMount: async ({ body, foot, close }) => {
         const cIn = body.querySelector('#__gColor');
         cIn.oninput = () => { body.querySelector('#__gColorHex').textContent = cIn.value; };
         const pBox = body.querySelector('#__gPlats');
         pBox.addEventListener('click', (e) => {
           const b = e.target.closest('.plat-pill-btn');
           if (b) handlePlatformPillClick(b, pBox);
+        });
+        const dlHost = body.querySelector('#__gDlHost');
+        const draftKey = existing?.key || '__new';
+        try { await App.DlLinks.load(); } catch {}
+        dlHost.innerHTML = App.DlLinks.editorHtml(isEdit ? gameKey : draftKey, {
+          hideSave: true,
+          hideBlock: true,
+          rowsId: '__gDlRows',
+          draft: !isEdit,
+          draftKey,
+          draftLabel: 'เกมใหม่',
+          draftShort: 'NEW'
+        });
+        App.DlLinks.renderRows(dlHost.querySelector('[data-dl-rows]'), isEdit ? App.DlLinks.linksOf(gameKey) : [{ kind: 'url', label: '', url: '', platform: '' }]);
+        App.DlLinks.bind(dlHost, {
+          onBlocked: () => { renderGameCatalogList(); renderCatDownloadEditor(); }
         });
         const btn = foot.querySelector('#__gSave');
         btn.onclick = async () => {
@@ -180,6 +217,7 @@
           const platforms = platStr ? platStr.split(',') : PLAT_KEYS.slice();
           const prices = {};
           body.querySelectorAll('.__gp').forEach((el) => { prices[el.dataset.p] = el.value.trim(); });
+          const download_links = App.DlLinks.collectRows(dlHost.querySelector('[data-dl-rows]'), false);
           btn.disabled = true; btn.classList.add('busy');
           try {
             const r = await api('/api/admin/games', {
@@ -187,13 +225,15 @@
               body: JSON.stringify({
                 key, label, short, color: cIn.value, url: body.querySelector('#__gUrl').value.trim(),
                 platforms, on_sale: body.querySelector('#__gSale').checked,
-                download_blocked: body.querySelector('#__gBlk').checked, prices
+                download_blocked: body.querySelector('#__gBlk').checked, prices, download_links
               })
             });
             for (const [p, v] of Object.entries(prices)) priceState[`plan_price_${key}_${p}`] = v;
             App.applyCatalog(r.games, r.sale_games, r.blocked_games);
+            await App.DlLinks.load(true);
+            catDlGame = key;
             close();
-            toast(`บันทึกเกม "${label}" และซิงก์บอท Discord แล้ว` + (r.price_panel?.error ? ' (ป้ายราคา: ' + r.price_panel.error + ')' : ''));
+            toast(`บันทึกเกม "${label}" ลิงก์ดาวน์โหลด และซิงก์บอท Discord แล้ว` + (r.price_panel?.error ? ' (ป้ายราคา: ' + r.price_panel.error + ')' : ''));
             loadOrders();
           } catch (e) { toast('บันทึกไม่สำเร็จ: ' + errMsg(e), 'err'); }
           finally { btn.disabled = false; btn.classList.remove('busy'); }
@@ -240,10 +280,20 @@
             <button id="btnAddGame" class="btn primary xs" type="button">${ico('plus', 'sm')} เพิ่มเกมใหม่</button>
           </div>
           <div class="table-wrap">
-            <table class="data" style="min-width:680px">
-              <thead><tr><th>เกม</th><th>แพลตฟอร์มที่รองรับ</th><th>สถานะการขาย / ดาวน์โหลด</th><th style="width:160px">จัดการ</th></tr></thead>
+            <table class="data" style="min-width:760px">
+              <thead><tr><th>เกม</th><th>แพลตฟอร์มที่รองรับ</th><th>สถานะการขาย / ดาวน์โหลด</th><th>ลิงก์ดาวน์โหลด</th><th style="width:240px">จัดการ</th></tr></thead>
               <tbody id="catGamesBody"></tbody>
             </table>
+          </div>
+        </div>
+
+        <div class="card" id="catDlCard">
+          <div class="card-head">
+            <div><h2>${ico('download')} ลิงก์ดาวน์โหลดตามเกม</h2><span class="hint">ตั้งลิงก์ที่นี่ที่เดียว → หน้า /get, แผงลูก และปุ่มดาวน์โหลด Discord ใช้ชุดเดียวกัน · ประวัติโหลดอยู่หน้า ดาวน์โหลด</span></div>
+          </div>
+          <div class="card-body stack" style="gap:12px">
+            <div class="subtabs" id="catDlGameTabs" style="margin-bottom:0"></div>
+            <div id="catDlGroupsBox" class="stack" style="gap:12px"></div>
           </div>
         </div>
 
@@ -308,6 +358,16 @@
     });
     $('btnOrdReload').onclick = () => loadOrders(true);
     $('btnAddGame').onclick = () => openGameDrawer(null);
+    App.DlLinks.bind($('catDlCard'), {
+      onSaved: () => { renderGameCatalogList(); renderCatDownloadEditor(); toast('บันทึกลิงก์ดาวน์โหลดแล้ว'); },
+      onBlocked: () => { renderGameCatalogList(); renderCatDownloadEditor(); }
+    });
+    $('catDlGameTabs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-cat-dl-game]');
+      if (!b) return;
+      catDlGame = b.dataset.catDlGame;
+      renderCatDownloadEditor();
+    });
     $('btnAddPlan').onclick = () => {
       const k = planKeyFromDays($('newPlanDays').value);
       if (!k) { toast('กรอกจำนวนวัน 1-36500', 'err'); return; }
@@ -320,14 +380,29 @@
     $('view-orders').addEventListener('click', async (e) => {
       const ge = e.target.closest('[data-gedit]');
       if (ge) { openGameDrawer(ge.dataset.gedit); return; }
+      const gdl = e.target.closest('[data-gdl]');
+      if (gdl) {
+        catDlGame = gdl.dataset.gdl;
+        sub = 'catalog';
+        $('ordTabs').querySelectorAll('.subtab').forEach((x) => x.classList.toggle('active', x.dataset.sub === 'catalog'));
+        $('ordPaneList').classList.add('hidden');
+        $('ordPaneCatalog').classList.remove('hidden');
+        $('ordPanePay').classList.add('hidden');
+        renderCatDownloadEditor();
+        $('catDlCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
       const gd = e.target.closest('[data-gdel]');
       if (gd) {
         const g = gd.dataset.gdel;
         if (!await modal.confirm({ title: 'ลบเกมออกจากแคตตาล็อก', message: `ยืนยันลบเกม "${gameMeta(g).label}"? (คีย์เก่าในระบบไม่ถูกลบ)`, okText: 'ลบเกม', variant: 'danger-solid' })) return;
         try {
           const r = await api('/api/admin/games/delete', { method: 'POST', body: JSON.stringify({ key: g }) });
-          App.applyCatalog(r.games, r.sale_games);
-          toast('ลบเกมและอัปเดตบอทแล้ว');
+          App.applyCatalog(r.games, r.sale_games, r.blocked_games);
+          await App.DlLinks.load(true);
+          if (catDlGame === g) catDlGame = '';
+          renderCatDownloadEditor();
+          toast('ลบเกม ลิงก์ดาวน์โหลด และอัปเดตบอทแล้ว');
         } catch (err) { toast(errMsg(err), 'err'); }
         return;
       }
@@ -439,6 +514,7 @@
   async function loadOrders(notify = false) {
     try {
       await App.loadCatalog(true);
+      try { await App.DlLinks.load(true); } catch {}
       const data = await api('/api/admin/orders?limit=100');
       const s = data.settings || {};
       $('payEnabled').value = String(s.pay_enabled) === '0' ? '0' : '1';
@@ -454,6 +530,7 @@
       priceState = {};
       for (const k of Object.keys(s)) if (k.startsWith('plan_price_') || k.startsWith('plat_disabled_')) priceState[k] = s[k] ?? '';
       renderPricing();
+      renderCatDownloadEditor();
       $('payTmnPhone').value = s.pay_tmn_phone || '';
       $('payBank').value = s.pay_bank || '';
       $('payAccount').value = s.pay_account || '';

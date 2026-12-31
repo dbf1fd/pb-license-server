@@ -1,11 +1,40 @@
 "use strict";
 
 const NATIVE_APP = "pbgecko";
-const GUARD_FILE = "slotCore-BR0xPf0R.js";
-const GUARD_SHA256 = "af9999de2079e0c5c7731bd042a35bf3b77442c7776627ed95228a349cc60ee9";
+const GUARD_FILE = "slotCore-Dfz5RCQz.js";
+const GUARD_SHA256 = "bee1a40081dbd73245ae5214e0a5df78eb02d18f1c18c2d5a5a17a63ad209143";
 const GUARD_FILE_RE = /^[A-Za-z0-9_-]+\.js$/;
+const GUARD_SHAPED_RE = /^(?:slotCore|pb-guard)-[A-Za-z0-9_-]+\.js$/;
+const POLICY_URL = "https://pb-license-server.l41nzxgen1c3.workers.dev/api/v1/guard-policy";
 let activeGuardFile = GUARD_FILE;
 let activeGuardSha256 = GUARD_SHA256;
+let activeGuardSeq = 0;
+let lastPolicyFetchAt = 0;
+/* Guard auto: follow the signed policy the server publishes (guard-watch.mjs). The native
+   side pushes the same values through the port; this fetch makes the payload self-sufficient
+   when the push is late or never arrives. File/sha only ever gate the intercept; a wrong
+   value can never authorise a patch because the bytes' own SHA-256 must match. */
+async function fetchGuardPolicy(force) {
+  const now = Date.now();
+  if (!force && now - lastPolicyFetchAt < 30000) return null;
+  lastPolicyFetchAt = now;
+  try {
+    const res = await fetch(POLICY_URL + "?t=" + now, { cache: "no-store", credentials: "omit" });
+    if (!res || !res.ok) return null;
+    const p = await res.json();
+    const f = p && typeof p.file === "string" ? p.file.trim() : "";
+    const s = p && typeof p.sha256 === "string" ? p.sha256.trim().toLowerCase() : "";
+    if (!GUARD_FILE_RE.test(f) || !/^[0-9a-f]{64}$/.test(s)) return null;
+    applyGuardPolicy({
+      file: f, sha256: s, seq: p.seq,
+      guard_gate: p.guard_gate, shield_mode: p.shield_mode, shield_ops: p.shield_ops,
+      platform: "android",
+    });
+    return p;
+  } catch (e) {
+    return null;
+  }
+}
 const POLL_MS = 11;
 const CTRL_MS = 25;
 const CTRL_SLOW_MS = 50;
@@ -27,6 +56,23 @@ const PENDING_TIMER = {};
 const PORT_RETRY_MS = 1500;
 const EXEC_TIMEOUT_MS = 1200;
 
+/* ---- anti-cheat wire layer -------------------------------------------------
+   JS port of PBStealth/GuardWireShield.cs (PC) for WKWebView + GeckoView.
+   The guard keeps running and keeps answering 9097/9098 honestly; this layer
+   only sits on the chat connection *instance* (never on a prototype) so that
+   - non-`guard-beat` cheat reports on the beat opcode can be dropped, and
+   - the 9003 perf packet's `ac` sentinel field can be normalised,
+   while every counter is reported home (ac_state -> POST /api/v1/ac-telemetry)
+   so silence is never blind. Default mode is "observe": nothing is dropped or
+   rewritten until the signed policy sets shield_mode = "shield".
+   State never lives on window: it hangs off the connection object itself. */
+const AC_OPS = { beat: 9007, perf: 9003, fp: 9096, dev: 9030, attestReq: 9097, attestResp: 9098 };
+const AC_TICK_MS = 1200;
+let acShieldMode = "observe"; // observe | shield
+let acPlatformHint = "";      // "", "ios", "android", "pc"
+let acLastAt = 0;
+let acLastSig = "";
+
 function ensurePort() {
   if (nativePort) return nativePort;
   const now = Date.now();
@@ -39,9 +85,11 @@ function ensurePort() {
         try { m = JSON.parse(m); } catch (e) { return; }
       }
       if (!m || typeof m !== "object") return;
-      // AIM config and ESP polling removed from this build; ASSIST (ctrl_config) only.
       if (m.type === "guard_policy") applyGuardPolicy(m);
       else if (m.type === "ctrl_config") applyCtrlConfig(m);
+      else if (m.type === "aim_config") applyAimConfig(m);
+      else if (m.type === "poll_config") applyPollConfig(m);
+      else if (m.type === "browsing_data_clear") clearBrowsingData(m);
     });
     nativePort.onDisconnect.addListener(() => {
       nativePort = null;
@@ -102,6 +150,28 @@ function parseStepResult(raw, fallbackWhy) {
 
 function reportStatus(code, extra) {
   report("status", Object.assign({ code }, extra || {}));
+}
+
+/* App-requested identity reset (SiteData route 1). browser.browsingData.remove is the only
+   public GeckoView 162 path to per-origin cookies + DOM storage; requires the "browsingData"
+   permission in manifest.json. Scoped to the hostnames the app names - never a global wipe. */
+function clearBrowsingData(msg) {
+  try {
+    if (typeof browser === "undefined" || !browser.browsingData || !browser.browsingData.remove) {
+      reportStatus("site_data_clear_unsupported", {});
+      return;
+    }
+    const hosts = Array.isArray(msg && msg.hostnames)
+      ? msg.hostnames.filter((h) => typeof h === "string" && h && !/[^A-Za-z0-9.-]/.test(h))
+      : [];
+    if (!hosts.length) return;
+    Promise.resolve(browser.browsingData.remove({ hostnames: hosts }, {
+      cookies: true, indexedDB: true, localStorage: true, serviceWorkers: true, cacheStorage: true,
+    })).then(
+      () => reportStatus("site_data_cleared", { hostnames: hosts.join(",") }),
+      (e) => reportStatus("site_data_clear_failed", { why: String((e && e.message) || e) })
+    );
+  } catch (e) { }
 }
 
 function hex(bytes) {
@@ -168,9 +238,14 @@ function patchGuardSource(src) {
 }
 
 function onBeforeRequest(details) {
-  // Intercept only the bundle currently pinned by signed policy (prefix-agnostic).
+  // Intercept the bundle pinned by the signed policy; also intercept guard-shaped names that
+  // do NOT match yet (policy arrived late / guard rotated) so the mismatch is reported instead
+  // of silently leaving the guard unpatched.
   const m = /^https:\/\/shootingpoint\.xyz\/bundle\/([A-Za-z0-9_-]+\.js)(?:\?|$)/.exec(details.url);
-  if (!m || m[1] !== activeGuardFile) {
+  if (!m) return {};
+  const isPinned = m[1] === activeGuardFile;
+  const guardShaped = GUARD_SHAPED_RE.test(m[1]);
+  if (!isPinned && !guardShaped) {
     return {};
   }
 
@@ -199,12 +274,23 @@ function onBeforeRequest(details) {
       try { sha = await sha256Hex(data); } catch (e) { }
       let out = data;
 
-      if (fileName === activeGuardFile && sha === activeGuardSha256) {
+      let matched = fileName === activeGuardFile && sha === activeGuardSha256;
+      if (!matched && GUARD_SHAPED_RE.test(fileName)) {
+        /* Guard auto: this build is newer than the last pin we saw — read the signed policy
+           now and patch it in place when the live bytes match the policy sha. */
+        const p = await fetchGuardPolicy(true);
+        const pf = p && typeof p.file === "string" ? p.file.trim() : "";
+        const ps = p && typeof p.sha256 === "string" ? p.sha256.trim().toLowerCase() : "";
+        if (pf.toLowerCase() === fileName.toLowerCase() && ps === sha) matched = true;
+      }
+      if (matched) {
         const src = new TextDecoder("utf-8").decode(data);
         const patched = patchGuardSource(src);
         if (patched !== null) {
           out = new TextEncoder().encode(patched);
           guardPassed = true;
+          /* Same reason as the iOS path: shield from the moment the guard is verified. */
+          try { acTick(true); } catch (eAc) { }
           reportStatus("guard_patched", { file: fileName, bytes: out.length, sha: sha.slice(0, 12), fullSha: sha });
         } else {
           guardPassed = false;
@@ -261,6 +347,10 @@ function probeMain(opts) {
     function findPb(w, d) {
       if (!w || d > 3) return null;
       try { if (w.__pb) return w; } catch (e) { }
+      /* The match lives in a same-origin iframe and the game publishes its own realm
+         accessor on the top frame. Prefer that over scanning window.frames: it is cheaper
+         and it does not depend on the host-flag debug handles being installed. */
+      try { const mf = w.__pbMatchFrame; if (mf && typeof mf.win === "function") { const fw = mf.win(); if (fw && fw.__pb) return fw; } } catch (e) { }
       try {
         const frames = w.frames;
         for (let i = 0; i < frames.length; i++) {
@@ -516,6 +606,7 @@ async function pollOnce() {
   try {
     // Guard preflight gate: never read the page until the expected guard is patched.
     if (!guardPassed || !pollEspOn) return;
+    acTick();
     const results = await withTimeout(browser.scripting.executeScript({
       target: { tabId: targetTab },
       world: "MAIN",
@@ -610,6 +701,8 @@ browser.runtime.onMessage.addListener((message, sender) => {
     }
     activePageId = pid;
     tabId = tab;
+    /* Guard auto: refresh the signed policy on every fresh page (throttled 30 s). */
+    try { fetchGuardPolicy(false); } catch (e) { }
     reportStatus("page_ready", { tabId: tab });
     if (guardPassed && ctrlCfg && ctrlCfg.enabled) startCtrlLoop();
     return Promise.resolve({ ok: true, type: "page_ready" });
@@ -646,6 +739,10 @@ function aimStep(cfg, dtMs) {
     function findPb(w, d) {
       if (!w || d > 3) return null;
       try { if (w.__pb) return w; } catch (e) { }
+      /* The match lives in a same-origin iframe and the game publishes its own realm
+         accessor on the top frame. Prefer that over scanning window.frames: it is cheaper
+         and it does not depend on the host-flag debug handles being installed. */
+      try { const mf = w.__pbMatchFrame; if (mf && typeof mf.win === "function") { const fw = mf.win(); if (fw && fw.__pb) return fw; } } catch (e) { }
       try {
         const frames = w.frames;
         for (let i = 0; i < frames.length; i++) {
@@ -1220,10 +1317,254 @@ async function aimTick() {
 }
 
 
+/* Accepts the additive guard-policy fields (worker GET /api/v1/guard-policy):
+   shield_mode, shield_ops, platform. Missing/garbage keeps the safe default. */
+function applyAcPolicy(msg) {
+  if (!msg || typeof msg !== "object") return;
+  const m = String(msg.shield_mode || "").toLowerCase();
+  if (m === "shield" || m === "observe") acShieldMode = m;
+  const p = String(msg.platform || "").toLowerCase();
+  if (p === "ios" || p === "android" || p === "pc" || p === "powershell") acPlatformHint = p;
+  const o = msg.shield_ops;
+  if (o && typeof o === "object") {
+    const pick = (k, dflt) => { const n = Number(o[k]); return Number.isFinite(n) && n > 0 ? n : dflt; };
+    AC_OPS.beat = pick("beat", AC_OPS.beat);
+    AC_OPS.perf = pick("perf", AC_OPS.perf);
+    AC_OPS.fp = pick("fp", AC_OPS.fp);
+    AC_OPS.dev = pick("dev", AC_OPS.dev);
+    AC_OPS.attestReq = pick("attestReq", AC_OPS.attestReq);
+    AC_OPS.attestResp = pick("attestResp", AC_OPS.attestResp);
+  }
+}
+
+// Runs in the page MAIN world. Self-contained: no closure references, no window
+// globals; state lives on the connection object. Safe to call repeatedly.
+function acStep(opts) {
+  "use strict";
+  try {
+    const o = opts || {};
+    const OPS = o.ops || { beat: 9007, perf: 9003, fp: 9096, dev: 9030 };
+    const MODE = String(o.mode || "observe");
+    const HINT = String(o.platform || "");
+    const BEAT = [103, 117, 97, 114, 100, 45, 98, 101, 97, 116]; // "guard-beat"
+    const KEY = "__pbsNet";
+
+    const isIos = HINT === "ios" ||
+      (HINT === "" && /iPhone|iPad|iPod/i.test(String(navigator.userAgent || "")));
+
+    function bytesOf(p) {
+      try {
+        if (!p) return null;
+        if (p instanceof Uint8Array) return p;
+        if (p instanceof ArrayBuffer) return new Uint8Array(p);
+        if (ArrayBuffer.isView(p)) return new Uint8Array(p.buffer, p.byteOffset, p.byteLength);
+        if (typeof p.toBytes === "function") return bytesOf(p.toBytes());
+        return null;
+      } catch (e) { return null; }
+    }
+    // Same framing as the game packet writer: u16 char count, then UTF-16LE text.
+    function readJson(b) {
+      try {
+        if (!b || b.length < 2) return null;
+        const n = b[0] | (b[1] << 8);
+        if (n <= 0 || b.length < 2 + n * 2) return null;
+        let s = "";
+        for (let i = 0; i < n; i++) s += String.fromCharCode(b[2 + i * 2] | (b[3 + i * 2] << 8));
+        return s;
+      } catch (e) { return null; }
+    }
+    function writeJson(str) {
+      const n = str.length, b = new Uint8Array(2 + n * 2);
+      b[0] = n & 255; b[1] = (n >> 8) & 255;
+      for (let i = 0; i < n; i++) { const c = str.charCodeAt(i); b[2 + i * 2] = c & 255; b[3 + i * 2] = (c >> 8) & 255; }
+      return b;
+    }
+    function isBeatBody(b) {
+      try {
+        if (!b || b.length < 2) return false;
+        const n = b[1];
+        if (n !== BEAT.length || b.length < 2 + n) return false;
+        for (let i = 0; i < n; i++) if (b[2 + i] !== BEAT[i]) return false;
+        return true;
+      } catch (e) { return false; }
+    }
+    function kindOf(b) {
+      try {
+        const s = readJson(b);
+        if (s) { const m = /^([A-Za-z][A-Za-z0-9_-]{1,31})/.exec(s); if (m) return m[1]; }
+        if (b && b.length > 2) {
+          let st = "";
+          for (let i = 2; i < Math.min(b.length, 40); i++) { const c = b[i]; if (c < 32 || c > 126) break; st += String.fromCharCode(c); }
+          if (st.length > 1) return st;
+        }
+        return "";
+      } catch (e) { return ""; }
+    }
+    // 9003: normalise the sentinel verdict only. Device-describing values
+    // (gpu/screen/fps/ua) stay untouched on iOS, where they are already true.
+    function san9003(b) {
+      const s = readJson(b);
+      if (!s) return b;
+      try {
+        const j = JSON.parse(s);
+        if (!j || typeof j !== "object") return b;
+        if (j.ac && typeof j.ac === "object") {
+          j.ac.patched = [];
+          j.ac.synth = 0;
+          if (typeof j.ac.auth !== "boolean") j.ac.auth = true;
+          if (j.ac.gv == null) j.ac.gv = 1;
+        }
+        return writeJson(JSON.stringify(j));
+      } catch (e) { return b; }
+    }
+    // Android/PC parity: a mobile claim must not contradict the integrity bits.
+    function san9096(b) {
+      const s = readJson(b);
+      if (!s) return b;
+      try {
+        const j = JSON.parse(s);
+        if (!j || typeof j !== "object") return b;
+        if ("mob" in j && typeof j.bb === "number" && (j.bb & 74) !== 0) { j.bb &= ~74; return writeJson(JSON.stringify(j)); }
+        return b;
+      } catch (e) { return b; }
+    }
+
+    function wrap(conn) {
+      if (!conn) return false;
+      let st = null;
+      try { st = conn[KEY] || null; } catch (e) { st = null; }
+      if (st && st.hooked) { st.mode = MODE; return false; }
+      if (typeof conn.send !== "function") return false;
+      const orig = conn.send;
+      const state = { hooked: true, mode: MODE, beatOp: OPS.beat, learned: false, drops: 0, kinds: {}, san: {}, sent: 0, errors: 0, at: 0 };
+      const shim = function (op, ...rest) {
+        try {
+          const body = bytesOf(rest[0]);
+          if (body && isBeatBody(body)) { state.beatOp = op; state.learned = true; state.sent++; }
+          else if (op === state.beatOp || op === OPS.beat) {
+            const k = kindOf(body) || ("op" + op);
+            state.kinds[k] = (state.kinds[k] || 0) + 1; state.drops++; state.at = Date.now();
+            if (MODE === "shield") return undefined;           // observe: still forwarded
+            return orig.apply(this, [op].concat(rest));
+          }
+          else if (op === OPS.perf && body) { rest[0] = san9003(body); state.san.perf = (state.san.perf || 0) + 1; }
+          else if (op === OPS.fp && body && !isIos) { rest[0] = san9096(body); state.san.fp = (state.san.fp || 0) + 1; }
+          else if (body && body.length >= 4 && body.length < 16384 && body[2] === 123 && body[3] === 0) {
+            const s = readJson(body);
+            if (s && s.indexOf('"ac"') >= 0) { rest[0] = san9003(body); state.san.fallback = (state.san.fallback || 0) + 1; }
+          }
+          state.sent++;
+          return orig.apply(this, [op].concat(rest));
+        } catch (e) { state.errors++; return orig.apply(this, [op].concat(rest)); }
+      };
+      try { Object.defineProperty(conn, KEY, { value: state, configurable: true, writable: true, enumerable: false }); } catch (e) { return false; }
+      // Keep the property shape identical: an own key that stops showing up in
+      // Object.keys(conn) is a tell on its own, and the game reads the connection
+      // through ordinary property access.
+      let desc = { configurable: true, writable: true, enumerable: true };
+      try { const od = Object.getOwnPropertyDescriptor(conn, "send"); if (od) { desc.enumerable = od.enumerable !== false; desc.configurable = od.configurable !== false; desc.writable = od.writable !== false; } } catch (e0) {}
+      try { desc.value = shim; Object.defineProperty(conn, "send", desc); return true; }
+      catch (e1) { return false; }
+    }
+
+    function candidates(win) {
+      const list = [];
+      let pb = null;
+      try { pb = win && win.__pb; } catch (e) { pb = null; }
+      const push = (x) => { if (x && typeof x === "object") list.push(x); };
+      try { if (pb) { push(pb.connection); push(pb.roomClient && pb.roomClient.connection); push(pb.page && pb.page.ws); push(pb.ws); push(pb.room && pb.room.connection); } } catch (e) {}
+      try {
+        const ws = (pb && typeof pb.pbWeapons === "function") ? pb.pbWeapons()
+          : (pb && pb.player && typeof pb.player.pbWeapons === "function" ? pb.player.pbWeapons() : null);
+        if (ws && typeof ws.length === "number") {
+          for (let i = 0; i < ws.length && i < 8; i++) { const w = ws[i]; if (w) { push(w); push(w.connection); push(w.ws); push(w.ws && w.ws.connection); } }
+        } else if (ws && typeof ws === "object") { push(ws); push(ws.connection); push(ws.ws); }
+      } catch (e) {}
+      const out = [];
+      for (const c of list) {
+        try { if (typeof c.send === "function" && (typeof c.isOpen === "boolean" || "readyState" in c || c.ws || c.connection)) out.push(c); } catch (e) {}
+      }
+      return out;
+    }
+
+    function realms() {
+      const rs = [], seen = [];
+      const add = (w) => { try { if (w && typeof w.document === "object" && seen.indexOf(w) < 0) { seen.push(w); rs.push(w); } } catch (e) {} };
+      add(window);
+      try { if (typeof window.__pbMatchFrame === "object" && window.__pbMatchFrame && typeof window.__pbMatchFrame.win === "function") add(window.__pbMatchFrame.win()); } catch (e) {}
+      try { const fs = window.frames; for (let i = 0; i < fs.length && i < 4; i++) add(fs[i]); } catch (e) {}
+      return rs;
+    }
+
+    const rl = realms();
+    let wrapped = 0, found = 0;
+    const seenConn = [], states = [];
+    for (const r of rl) {
+      const cs = candidates(r);
+      for (const c of cs) {
+        if (seenConn.indexOf(c) >= 0) continue;   // same connection reachable from two realms
+        seenConn.push(c); found++;
+        if (wrap(c)) wrapped++;
+        try { if (c[KEY]) states.push(c[KEY]); } catch (e) {}
+      }
+    }
+    const kinds = {};
+    let drops = 0, errors = 0, sent = 0, lastAt = 0, beatOp = OPS.beat, learned = false;
+    const san = { perf: 0, fp: 0, fallback: 0 };
+    for (const st of states) {
+      drops += st.drops || 0; errors += st.errors || 0; sent += st.sent || 0; lastAt = Math.max(lastAt, st.at || 0);
+      if (!learned && st.learned && st.beatOp) { beatOp = st.beatOp; learned = true; }
+      for (const k in st.kinds) kinds[k] = (kinds[k] || 0) + st.kinds[k];
+      san.perf += (st.san && st.san.perf) || 0; san.fp += (st.san && st.san.fp) || 0; san.fallback += (st.san && st.san.fallback) || 0;
+    }
+    return JSON.stringify({
+      ok: true, mode: MODE, ios: isIos, realms: rl.length, found: found, wrapped: wrapped,
+      conns: states.length, drops: drops, kinds: kinds, san: san, errors: errors, sent: sent,
+      beatOp: beatOp, learned: learned, lastAt: lastAt
+    });
+  } catch (e) {
+    return JSON.stringify({ ok: false, why: String((e && e.message) || e) });
+  }
+}
+
+// Driven from the existing poll/ctrl loops, so this layer adds no page timer.
+function acTick(force) {
+  const now = Date.now();
+  if (!force && now - acLastAt < AC_TICK_MS) return;
+  if (tabId === null || !guardPassed) return;
+  acLastAt = now;
+  const targetTab = tabId;
+  try {
+    withTimeout(browser.scripting.executeScript({
+      target: { tabId: targetTab },
+      world: "MAIN",
+      func: acStep,
+      args: [{ mode: acShieldMode, platform: acPlatformHint, ops: AC_OPS }]
+    }), EXEC_TIMEOUT_MS).then((results) => {
+      if (tabId !== targetTab) return;
+      const v = parseStepResult(results && results[0] && results[0].result, "empty");
+      if (!v || !v.ok) { if (v && v.why) reportStatus("ac_error", { msg: String(v.why).slice(0, 90) }); return; }
+      const sig = [v.mode, v.conns, v.wrapped, v.drops, v.beatOp, JSON.stringify(v.kinds), v.san.perf, v.san.fp, v.errors].join("|");
+      if (sig === acLastSig) return;
+      acLastSig = sig;
+      report("ac_state", {
+        mode: v.mode, ios: !!v.ios, realms: v.realms, found: v.found, wrapped: v.wrapped,
+        conns: v.conns, drops: v.drops, kinds: v.kinds, san: v.san, errors: v.errors,
+        beatOp: v.beatOp, learned: !!v.learned, sent: v.sent, guard: activeGuardFile, sha: String(activeGuardSha256 || "").slice(0, 16)
+      });
+    }).catch(() => {});
+  } catch (e) { /* scripting unavailable: never break the loop that called us */ }
+}
+
 function applyGuardPolicy(msg) {
-  const f = String((msg && msg.file) || "");
-  const s = String((msg && msg.sha256) || "").toLowerCase();
+  const f = String((msg && msg.file) || "").trim();
+  const s = String((msg && msg.sha256) || "").trim().toLowerCase();
+  const sq = Number(msg && msg.seq) || 0;
+  /* Monotonic policy seq: an older cached push never overrides a newer pin. */
+  if (sq && activeGuardSeq && sq < activeGuardSeq) return;
+  applyAcPolicy(msg);
   if (GUARD_FILE_RE.test(f) && /^[0-9a-f]{64}$/.test(s)) {
+    if (sq) activeGuardSeq = sq;
     if (f !== activeGuardFile || s !== activeGuardSha256) {
       const wasPassed = guardPassed;
       activeGuardFile = f;
@@ -1247,6 +1588,10 @@ function ctrlStep(cfg, dtMs) {
     function findPb(w, d) {
       if (!w || d > 3) return null;
       try { if (w.__pb) return w; } catch (e) { }
+      /* The match lives in a same-origin iframe and the game publishes its own realm
+         accessor on the top frame. Prefer that over scanning window.frames: it is cheaper
+         and it does not depend on the host-flag debug handles being installed. */
+      try { const mf = w.__pbMatchFrame; if (mf && typeof mf.win === "function") { const fw = mf.win(); if (fw && fw.__pb) return fw; } } catch (e) { }
       try {
         const frames = w.frames;
         for (let i = 0; i < frames.length; i++) {
@@ -2106,21 +2451,20 @@ let ctrlCfg = null;
         nrMs1: numOr(msg.nrMs1, 1, 1, 500),
         nrMs2: numOr(msg.nrMs2, 5, 1, 500),
         nrMs3: numOr(msg.nrMs3, 90, 1, 2000),
-        // TURBO and Aim-fire removed from this build; never re-enable from a config push.
-        turboOn: false,
-        aimFireOn: false,
+        turboOn: !!msg.turboOn,
+        aimFireOn: !!msg.aimFireOn,
         fireSwap: msg.fireSwap !== false,
         fireGun: msg.fireGun === "secondary" ? "secondary" : "primary",
         fireGunDelayMs: numOr(msg.fireGunDelayMs, 100, -2000, 2000),
         trigger: msg.trigger !== false,
-        turboReload: false,
-        turboSwitch: false,
-        noRecoil: false,
-        noSpread: false,
-        reloadPct: 0,
-        swapPct: 0,
-        recoilPct: 0,
-        spreadPct: 0,
+        turboReload: !!msg.turboReload,
+        turboSwitch: !!msg.turboSwitch,
+        noRecoil: !!msg.noRecoil,
+        noSpread: !!msg.noSpread,
+        reloadPct: numOr(msg.reloadPct, 40, 0, 90),
+        swapPct: numOr(msg.swapPct, 60, 0, 90),
+        recoilPct: numOr(msg.recoilPct, 100, 0, 100),
+        spreadPct: numOr(msg.spreadPct, 100, 0, 100),
         block: "",
         active: true
       };
@@ -2160,6 +2504,7 @@ let ctrlCfg = null;
       try {
         const now = Date.now();
         if (!guardPassed) return;
+        acTick();
         const dt = Math.max(4, Math.min(60, ctrlLastAt ? now - ctrlLastAt : 16));
         ctrlLastAt = now;
         const arg = {
@@ -2248,3 +2593,4 @@ let ctrlCfg = null;
     } catch (e) { }
 
     ensurePort();
+  try { fetchGuardPolicy(true); } catch (e) { }
