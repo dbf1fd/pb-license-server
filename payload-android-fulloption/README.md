@@ -57,3 +57,18 @@ npx --no-install wrangler kv key put --binding EMERGENCY_KV "payload:android-ful
 - Profile spoof does not change the real GeckoView engine/TLS/HTTP2 transport, IP/ASIC, or behavior/perf beyond profile tier/hz caps; server-side scoring is not in the client dump.
 - x86 emulators are capped at upper-mid/mid by design; no host-GPU flagship override.
 - Profile catalog/weights are fixed for V3; changing them later may alter deterministic mapping for HWID-only+cleared-storage cases if native `profileId` cache is gone.
+
+
+## 2026-01-02 - pbfo2 multi-layer payload (anti-crack)
+
+- `pack-ext.mjs` now also builds `dist/bg.pbf` (PBFILE2 container):
+  gzip -> HMAC-SHA256 XOR mask -> AES-256-GCM inner layer (APK secret + random salt/IV/AAD `pbf2:inner:android-fulloption`).
+  Header stores `PBFILE2\0`, plaintext length, plaintext SHA-256, salt and inner IV.
+- Worker `/api/v1/payload` for `android-fulloption` with `payload_enc=pbfo2` wraps the container in **two** per-session AES-256-GCM layers:
+  outer1 key = SHA-256(`pbfo2-outer1|token_sig_b64|hwid|KEY`), outer2 key = SHA-256(`pbfo2-outer2|token_sig_b64|hwid|KEY|nonce`).
+  New APK (`PayloadVault.java`) decrypts outer2 -> outer1 -> inner -> XOR -> gunzip; verifies inner/response SHA-256.
+- KV keys:
+  - `payload:android-fulloption:pbfo2` = `dist/bg.pbf` (42,450 B, SHA-256 `ea724fcd5e62ce68ca4f39af7944581a7c3db4e50f73640a348a95b360ff58a9`)
+  - R2 `payloads/android-fulloption/latest.pbf` same bytes (read-back verified)
+  - old `payload:android-fulloption:latest` (`dist/bg.js`) kept unchanged for legacy APKs (server returns pbfo1 when client does not request pbfo2).
+- PBStealthLite bumped to v1.1.6 (versionCode 9) and requests `payload_enc=pbfo2`.

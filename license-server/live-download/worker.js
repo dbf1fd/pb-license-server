@@ -6244,6 +6244,29 @@ async function pbDeriveKey(tokenSigB64, hwid, keyCode) {
 }
 __name(pbDeriveKey, "pbDeriveKey");
 __name2(pbDeriveKey, "pbDeriveKey");
+async function pbDeriveKeyStr(material) {
+  const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(material || "")));
+  return await crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+}
+__name(pbDeriveKeyStr, "pbDeriveKeyStr");
+__name2(pbDeriveKeyStr, "pbDeriveKeyStr");
+function pbParsePbfile2(buf) {
+  try {
+    const u = new Uint8Array(buf);
+    if (u.length < 88) return null;
+    const magic = "PBFILE2\0";
+    for (let i = 0; i < 8; i++) if (u[i] !== magic.charCodeAt(i)) return null;
+    const plainLen = ((u[8] << 24) | (u[9] << 16) | (u[10] << 8) | u[11]) >>> 0;
+    if (!plainLen || plainLen > 8 * 1024 * 1024) return null;
+    let sha = "";
+    for (let i = 12; i < 44; i++) sha += u[i].toString(16).padStart(2, "0");
+    return { plainLen, sha };
+  } catch {
+    return null;
+  }
+}
+__name(pbParsePbfile2, "pbParsePbfile2");
+__name2(pbParsePbfile2, "pbParsePbfile2");
 async function pbSignToken(env2, tokenObj) {
   if (!env2.ED25519_PRIVATE_KEY_PEM) throw new Error("server_key_not_configured");
   const privateKey = await importEd25519PrivateKey(env2.ED25519_PRIVATE_KEY_PEM);
@@ -16956,25 +16979,83 @@ var worker_default = {
           return json({ ok: false, reason: "storage_unavailable" }, 503);
         }
         if (plat === "android-fulloption") {
-          let buf2 = await env2.EMERGENCY_KV.get("payload:android-fulloption:latest", "arrayBuffer");
-          if ((!buf2 || buf2.byteLength < 32) && env2.LAUNCHER_R2) {
-            const obj = await env2.LAUNCHER_R2.get("payloads/android-fulloption/latest.js");
-            if (obj) buf2 = await obj.arrayBuffer();
+          const wantV2 = String(body.payload_enc || "").toLowerCase() === "pbfo2";
+          let pbfBuf = null;
+          if (wantV2) {
+            pbfBuf = await env2.EMERGENCY_KV.get("payload:android-fulloption:pbfo2", "arrayBuffer");
+            if ((!pbfBuf || pbfBuf.byteLength < 88) && env2.LAUNCHER_R2) {
+              const obj = await env2.LAUNCHER_R2.get("payloads/android-fulloption/latest.pbf");
+              if (obj) pbfBuf = await obj.arrayBuffer();
+            }
+            if (pbfBuf && pbfBuf.byteLength >= 88) {
+              if (!pbParsePbfile2(pbfBuf)) pbfBuf = null;
+            } else {
+              pbfBuf = null;
+            }
           }
-          if (!buf2 || buf2.byteLength < 32) return json({ ok: false, reason: "payload_not_found" }, 404);
-          const digest2 = await crypto.subtle.digest("SHA-256", buf2);
-          const sha2 = pbHex(digest2);
+          let buf2 = null;
+          if (!pbfBuf) {
+            buf2 = await env2.EMERGENCY_KV.get("payload:android-fulloption:latest", "arrayBuffer");
+            if ((!buf2 || buf2.byteLength < 32) && env2.LAUNCHER_R2) {
+              const obj = await env2.LAUNCHER_R2.get("payloads/android-fulloption/latest.js");
+              if (obj) buf2 = await obj.arrayBuffer();
+            }
+          }
+          if (!pbfBuf && (!buf2 || buf2.byteLength < 32)) return json({ ok: false, reason: "payload_not_found" }, 404);
           const keyCode = String(result.key_code || body.key || "").trim().toUpperCase();
+          const hwidTrim = String(body.hwid || "").trim();
           const tokenTtl = 24 * 3600;
           const tokenObj = {
             key: keyCode,
-            hwid: String(body.hwid || "").trim(),
+            hwid: hwidTrim,
             plan: result.plan,
             expires_at: result.expires_at,
             issued_at: result.server_time,
             token_exp: Math.min(result.expires_at > 0 ? result.expires_at : result.server_time + tokenTtl, result.server_time + tokenTtl)
           };
           const signed = await pbSignToken(env2, tokenObj);
+          const meta = await pbGetSettingJson(env2, PAYLOAD_META_KEY, null);
+          if (pbfBuf) {
+            const hdr = pbParsePbfile2(pbfBuf);
+            const nonceHex = pbHex(crypto.getRandomValues(new Uint8Array(16)));
+            const iv1 = crypto.getRandomValues(new Uint8Array(12));
+            const iv2 = crypto.getRandomValues(new Uint8Array(12));
+            const k1 = await pbDeriveKeyStr("pbfo2-outer1|" + signed.sig_b64 + "|" + hwidTrim + "|" + keyCode);
+            const k2 = await pbDeriveKeyStr("pbfo2-outer2|" + signed.sig_b64 + "|" + hwidTrim + "|" + keyCode + "|" + nonceHex);
+            const ct1 = await crypto.subtle.encrypt(
+              { name: "AES-GCM", iv: iv1, additionalData: new TextEncoder().encode("pbfo2:outer1:android-fulloption") },
+              k1,
+              pbfBuf
+            );
+            const ct2 = await crypto.subtle.encrypt(
+              { name: "AES-GCM", iv: iv2, additionalData: new TextEncoder().encode("pbfo2:outer2:android-fulloption:" + nonceHex) },
+              k2,
+              ct1
+            );
+            try {
+              await dbx2.log(body.key, body.hwid, ip, "payload_fetch", "platform=android-fulloption enc=pbfo2 bytes=" + hdr.plainLen + " sha=" + hdr.sha.slice(0, 12), "", body.game || "shootingpoint");
+            } catch (_) {
+            }
+            return json({
+              ok: true,
+              enc: "pbfo2",
+              platform: "android-fulloption",
+              sha256: hdr.sha,
+              bytes: hdr.plainLen,
+              nonce: nonceHex,
+              iv1_b64: pbB64(iv1),
+              iv2_b64: pbB64(iv2),
+              ct_b64: pbB64(ct2),
+              token_payload_b64: signed.payload_b64,
+              token_sig_b64: signed.sig_b64,
+              plan: result.plan,
+              expires_at: result.expires_at,
+              server_time: result.server_time,
+              version: meta && meta.version ? String(meta.version) : ""
+            });
+          }
+          const digest2 = await crypto.subtle.digest("SHA-256", buf2);
+          const sha2 = pbHex(digest2);
           const aesKey = await pbDeriveKey(signed.sig_b64, body.hwid, keyCode);
           const iv = crypto.getRandomValues(new Uint8Array(12));
           const ct = await crypto.subtle.encrypt(
@@ -16982,7 +17063,6 @@ var worker_default = {
             aesKey,
             buf2
           );
-          const meta = await pbGetSettingJson(env2, PAYLOAD_META_KEY, null);
           try {
             await dbx2.log(body.key, body.hwid, ip, "payload_fetch", "platform=android-fulloption bytes=" + buf2.byteLength + " sha=" + sha2.slice(0, 12), "", body.game || "shootingpoint");
           } catch (_) {
