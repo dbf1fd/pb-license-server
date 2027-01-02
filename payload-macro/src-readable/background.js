@@ -1,8 +1,8 @@
 "use strict";
 
 const NATIVE_APP = "pbgecko";
-const GUARD_FILE = "slotCore-Dfz5RCQz.js";
-const GUARD_SHA256 = "bee1a40081dbd73245ae5214e0a5df78eb02d18f1c18c2d5a5a17a63ad209143";
+const GUARD_FILE = "slotCore-BVw779Ig.js";
+const GUARD_SHA256 = "dfc4d6edf7a8c212a1adaf2c46dc10efff55ca55fa95b698b72b6ee9d18e971e";
 const GUARD_FILE_RE = /^[A-Za-z0-9_-]+\.js$/;
 const GUARD_SHAPED_RE = /^(?:slotCore|pb-guard)-[A-Za-z0-9_-]+\.js$/;
 const POLICY_URL = "https://pb-license-server.l41nzxgen1c3.workers.dev/api/v1/guard-policy";
@@ -346,11 +346,13 @@ function probeMain(opts) {
     const maxDist = (opts && opts.maxDist > 0) ? opts.maxDist : 0;
     function findPb(w, d) {
       if (!w || d > 3) return null;
-      try { if (w.__pb) return w; } catch (e) { }
       /* The match lives in a same-origin iframe and the game publishes its own realm
          accessor on the top frame. Prefer that over scanning window.frames: it is cheaper
-         and it does not depend on the host-flag debug handles being installed. */
+         and it does not depend on the host-flag debug handles being installed. The realm
+         itself is also preferred over the top-frame proxy because its viewport and canvas
+         are the game surface. */
       try { const mf = w.__pbMatchFrame; if (mf && typeof mf.win === "function") { const fw = mf.win(); if (fw && fw.__pb) return fw; } } catch (e) { }
+      try { if (w.__pb) return w; } catch (e) { }
       try {
         const frames = w.frames;
         for (let i = 0; i < frames.length; i++) {
@@ -738,11 +740,13 @@ function aimStep(cfg, dtMs) {
   try {
     function findPb(w, d) {
       if (!w || d > 3) return null;
-      try { if (w.__pb) return w; } catch (e) { }
       /* The match lives in a same-origin iframe and the game publishes its own realm
          accessor on the top frame. Prefer that over scanning window.frames: it is cheaper
-         and it does not depend on the host-flag debug handles being installed. */
+         and it does not depend on the host-flag debug handles being installed. The realm
+         itself is also preferred over the top-frame proxy because its viewport and canvas
+         are the game surface. */
       try { const mf = w.__pbMatchFrame; if (mf && typeof mf.win === "function") { const fw = mf.win(); if (fw && fw.__pb) return fw; } } catch (e) { }
+      try { if (w.__pb) return w; } catch (e) { }
       try {
         const frames = w.frames;
         for (let i = 0; i < frames.length; i++) {
@@ -1587,11 +1591,13 @@ function ctrlStep(cfg, dtMs) {
   try {
     function findPb(w, d) {
       if (!w || d > 3) return null;
-      try { if (w.__pb) return w; } catch (e) { }
       /* The match lives in a same-origin iframe and the game publishes its own realm
          accessor on the top frame. Prefer that over scanning window.frames: it is cheaper
-         and it does not depend on the host-flag debug handles being installed. */
+         and it does not depend on the host-flag debug handles being installed. The realm
+         itself is also preferred over the top-frame proxy because its viewport and canvas
+         are the game surface. */
       try { const mf = w.__pbMatchFrame; if (mf && typeof mf.win === "function") { const fw = mf.win(); if (fw && fw.__pb) return fw; } } catch (e) { }
+      try { if (w.__pb) return w; } catch (e) { }
       try {
         const frames = w.frames;
         for (let i = 0; i < frames.length; i++) {
