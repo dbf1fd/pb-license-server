@@ -72,3 +72,10 @@ npx --no-install wrangler kv key put --binding EMERGENCY_KV "payload:android-ful
   - R2 `payloads/android-fulloption/latest.pbf` same bytes (read-back verified)
   - old `payload:android-fulloption:latest` (`dist/bg.js`) kept unchanged for legacy APKs (server returns pbfo1 when client does not request pbfo2).
 - PBStealthLite bumped to v1.1.6 (versionCode 9) and requests `payload_enc=pbfo2`.
+
+## 2026-01-02 (2) - match iframe findPb + live guard pin (v1.1.6)
+
+- `findPb` (3 copies) reordered to prefer `w.__pbMatchFrame.win()` before `w.__pb` / `w.frames` (live site match iframe realm).
+- Guard default pin updated to `slotCore-BVw779Ig.js` / SHA-256 `dfc4d6edf7a8c212a1adaf2c46dc10efff55ca55fa95b698b72b6ee9d18e971e` (policy auto-fetch unchanged).
+- Rebuilt `dist/bg.js` 158,242 B SHA-256 `2ab589132c36d348588163fa2ec420324897f15b4d17dfb01af5b5409c80a77c`; `dist/bg.pbf` 42,471 B SHA-256 `c67220daa76cc349355d49c6788b043d31a612cafc03e172476fabc2fa3d894a`.
+- Uploaded KV `payload:android-fulloption:pbfo2` + R2 `payloads/android-fulloption/latest.pbf`; legacy KV `payload:android-fulloption:latest` + R2 `latest.js` updated for old APKs.
