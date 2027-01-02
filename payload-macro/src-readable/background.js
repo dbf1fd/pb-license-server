@@ -2397,6 +2397,7 @@ let ctrlCfg = null;
     let ctrlLastAt = 0;
     let ctrlLastSig = "";
     let ctrlLastReportAt = 0;
+    let ctrlLastGameFire = false;
     let ctrlStopAfterTick = false;
     let ctrlOnceSent = false;
     let ctrlNrOnceSent = false;
@@ -2487,6 +2488,7 @@ let ctrlCfg = null;
       if (fresh) {
         ctrlLastAt = 0;
         ctrlLastSig = "";
+        ctrlLastGameFire = false;
       }
       ctrlTimer = PENDING_TIMER;
       ctrlTick();
@@ -2563,6 +2565,13 @@ let ctrlCfg = null;
         if (r.ok && r.scopeOffDone) {
           ctrlCfg = null;
           ctrlStopAfterTick = true;
+        }
+        /* In-game fire button (touch) + FIRE/Q-SCOPE/NORECOIL holds drive aimbot:
+           report the holding state to native (GameViewController gameFireHeld). */
+        const gfNow = r.ok ? !!r.gameFire : false;
+        if (gfNow !== ctrlLastGameFire) {
+          ctrlLastGameFire = gfNow;
+          report("ctrl", { ok: !!r.ok, gameFire: gfNow, mode: String(r.mode || "") });
         }
       } catch (e) {
         // Native no longer consumes ctrl diagnostics.
